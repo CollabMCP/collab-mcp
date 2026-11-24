@@ -1,0 +1,83 @@
+{
+	"$schema": "https://biomejs.dev/schemas/2.6.7/schema.json",
+	"vcs": {
+		"enabled": true,
+		"clientKind": "git",
+		"useIgnoreFile": true
+	},
+	"files": {
+		"ignoreUnknown": false,
+		"includes": [
+			"**",
+			"!spec/test-vectors",
+			"!spec/schemas",
+			"!packages/crypto/src/generated",
+			"!packages/connector-claude-code/plugin/skills"
+		]
+	},
+	"formatter": {
+		"enabled": true,
+		"indentStyle": "tab"
+	},
+	"linter": {
+		"enabled": true,
+		"rules": {
+			"preset": "recommended",
+			"correctness": {
+				"useImportExtensions": {
+					"level": "error",
+					"options": {
+						"forceJsExtensions": false
+					}
+				}
+			}
+		}
+	},
+	"javascript": {
+		"formatter": {
+			"quoteStyle": "double"
+		}
+	},
+	"assist": {
+		"enabled": true,
+		"actions": {
+			"source": {
+				"organizeImports": "on"
+			}
+		}
+	},
+	"overrides": [
+		{
+			"includes": [
+				"packages/{protocol,crypto,client-core,cli,connector-core,connector-claude-code,connector-codex,connector-opencode,opencode-plugin}/src/**",
+				"!**/*.test.ts",
+				"!packages/client-core/src/testing/preload.ts"
+			],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedGlobals": {
+							"level": "error",
+							"options": {
+								"deniedGlobals": {
+									"Bun": "Node-compatible package: do not use Bun APIs here."
+								}
+							}
+						},
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"patterns": [
+									{
+										"group": ["bun:*", "bun"],
+										"message": "Node-compatible package: do not import Bun modules here."
+									}
+								]
+							}
+						}
+					}
+				}
+			}
+		}
+	]
+}

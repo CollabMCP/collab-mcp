@@ -1,0 +1,8 @@
+{
+	"mcpServers": {
+		"collab": {
+			"command": "${CLAUDE_PLUGIN_ROOT}/runtime/collab-claude",
+			"args": ["mcp"]
+		}
+	}
+}

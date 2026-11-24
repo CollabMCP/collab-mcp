@@ -1,0 +1,7 @@
+# Pinned so that the committed WebAssembly modules (../src/generated) can be
+# reproduced byte for byte: `bun run check:wasm` compares against this compiler.
+[toolchain]
+channel = "1.91.0"
+components = ["rustfmt", "clippy"]
+targets = ["wasm32-unknown-unknown"]
+profile = "minimal"

@@ -1,0 +1,15 @@
+{
+	"name": "@collab-mcp/e2e-claude",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"license": "Apache-2.0",
+	"description": "Test only: end-to-end runs of the collab plugin in real Claude Code sessions (headless and through a pseudo-terminal). Uses real model calls; runs only on request (bun run e2e:claude), never in CI or bun run check.",
+	"scripts": {
+		"e2e": "bun src/main.ts"
+	},
+	"dependencies": {
+		"@collab-mcp/client-core": "workspace:*",
+		"@collab-mcp/protocol": "workspace:*"
+	}
+}

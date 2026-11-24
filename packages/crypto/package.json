@@ -1,0 +1,21 @@
+{
+	"name": "@collab-mcp/crypto",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"license": "Apache-2.0",
+	"description": "The collab-mcp encryption core: implemented in Rust, compiled to WebAssembly, wrapped in TypeScript.",
+	"exports": {
+		".": "./src/index.ts",
+		"./testing": "./src/testing/unsafe-deterministic.ts"
+	},
+	"devDependencies": {
+		"@noble/curves": "^2.4.0",
+		"@noble/hashes": "^2.4.0"
+	},
+	"scripts": {
+		"build:wasm": "bun scripts/build-wasm.ts",
+		"check:wasm": "bun scripts/build-wasm.ts --check",
+		"check:rust": "cd crate && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo clippy --all-targets --features unsafe-testing -- -D warnings && cargo clippy --target wasm32-unknown-unknown --features unsafe-testing -- -D warnings && cargo test && cargo test --features unsafe-testing"
+	}
+}

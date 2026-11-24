@@ -1,0 +1,19 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "urn:collab-mcp:schema:v1:task-status",
+	"title": "task-status",
+	"type": "string",
+	"enum": [
+		"submitted",
+		"claimed",
+		"awaiting_approval",
+		"running",
+		"input_required",
+		"completed",
+		"failed",
+		"declined",
+		"expired",
+		"cancelled",
+		"rejected"
+	]
+}

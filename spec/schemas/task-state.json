@@ -1,0 +1,174 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "urn:collab-mcp:schema:v1:task-state",
+	"title": "task-state",
+	"oneOf": [
+		{
+			"type": "object",
+			"properties": {
+				"status": {
+					"type": "string",
+					"enum": [
+						"submitted",
+						"claimed",
+						"awaiting_approval",
+						"running",
+						"input_required",
+						"completed",
+						"declined",
+						"rejected"
+					]
+				}
+			},
+			"required": [
+				"status"
+			],
+			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"status": {
+					"type": "string",
+					"const": "failed"
+				},
+				"reason": {
+					"type": "string",
+					"enum": [
+						"error",
+						"lost"
+					]
+				}
+			},
+			"required": [
+				"status",
+				"reason"
+			],
+			"additionalProperties": false
+		},
+		{
+			"oneOf": [
+				{
+					"type": "object",
+					"properties": {
+						"status": {
+							"type": "string",
+							"const": "expired"
+						},
+						"reason": {
+							"type": "string",
+							"enum": [
+								"claim_timeout",
+								"approval_timeout",
+								"overall_timeout"
+							]
+						},
+						"wasRunning": {
+							"type": "boolean",
+							"const": false
+						}
+					},
+					"required": [
+						"status",
+						"reason",
+						"wasRunning"
+					],
+					"additionalProperties": false
+				},
+				{
+					"type": "object",
+					"properties": {
+						"status": {
+							"type": "string",
+							"const": "expired"
+						},
+						"reason": {
+							"type": "string",
+							"const": "overall_timeout"
+						},
+						"wasRunning": {
+							"type": "boolean",
+							"const": true
+						},
+						"outcome": {
+							"type": "string",
+							"enum": [
+								"completed",
+								"failed"
+							]
+						}
+					},
+					"required": [
+						"status",
+						"reason",
+						"wasRunning"
+					],
+					"additionalProperties": false
+				}
+			]
+		},
+		{
+			"oneOf": [
+				{
+					"type": "object",
+					"properties": {
+						"status": {
+							"type": "string",
+							"const": "cancelled"
+						},
+						"wasRunning": {
+							"type": "boolean",
+							"const": false
+						},
+						"reason": {
+							"type": "string",
+							"enum": [
+								"device_revoked",
+								"account_deleted",
+								"contact_removed"
+							]
+						}
+					},
+					"required": [
+						"status",
+						"wasRunning"
+					],
+					"additionalProperties": false
+				},
+				{
+					"type": "object",
+					"properties": {
+						"status": {
+							"type": "string",
+							"const": "cancelled"
+						},
+						"wasRunning": {
+							"type": "boolean",
+							"const": true
+						},
+						"reason": {
+							"type": "string",
+							"enum": [
+								"device_revoked",
+								"account_deleted",
+								"contact_removed"
+							]
+						},
+						"outcome": {
+							"type": "string",
+							"enum": [
+								"completed",
+								"failed"
+							]
+						}
+					},
+					"required": [
+						"status",
+						"wasRunning"
+					],
+					"additionalProperties": false
+				}
+			]
+		}
+	]
+}

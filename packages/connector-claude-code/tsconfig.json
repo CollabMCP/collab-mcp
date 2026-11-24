@@ -1,0 +1,12 @@
+{
+	"extends": "../../tsconfig.base.json",
+	"compilerOptions": { "rootDir": "src", "outDir": "dist" },
+	"include": ["src"],
+	"references": [
+		{ "path": "../crypto" },
+		{ "path": "../protocol" },
+		{ "path": "../client-core" },
+		{ "path": "../connector-core" },
+		{ "path": "../cli" }
+	]
+}

@@ -1,0 +1,195 @@
+{
+	"description": "Connect codes and CPace input encodings (spec/connect.md). Local vectors from the reference implementation.",
+	"nameDeviceId": "ffcwMWAzwhNttPX0BH063Q",
+	"names": [
+		{
+			"displayName": "bob",
+			"name": "bob"
+		},
+		{
+			"displayName": "Xavier Bolloc",
+			"name": "xavierbolloc"
+		},
+		{
+			"displayName": "ＢＯＢ",
+			"name": "bob"
+		},
+		{
+			"displayName": "Jürgen",
+			"name": "jurgen"
+		},
+		{
+			"displayName": "José",
+			"name": "jose"
+		},
+		{
+			"displayName": "Łukasz",
+			"name": "lukasz"
+		},
+		{
+			"displayName": "Søren",
+			"name": "soren"
+		},
+		{
+			"displayName": "Straße",
+			"name": "strasse"
+		},
+		{
+			"displayName": "Æsir Œuvre",
+			"name": "aesiroeuvre"
+		},
+		{
+			"displayName": "Đorđe",
+			"name": "dorde"
+		},
+		{
+			"displayName": "Þór",
+			"name": "thor"
+		},
+		{
+			"displayName": "İlkay",
+			"name": "ilkay"
+		},
+		{
+			"displayName": "张伟",
+			"name": "dpx3t"
+		},
+		{
+			"displayName": "Ζωή",
+			"name": "dpx3t"
+		},
+		{
+			"displayName": "a.b_c-d",
+			"name": "a.b_c-d"
+		},
+		{
+			"displayName": "-bob-",
+			"name": "bob"
+		},
+		{
+			"displayName": "...",
+			"name": "dpx3t"
+		},
+		{
+			"displayName": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+			"name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+		},
+		{
+			"displayName": "  ",
+			"name": "dpx3t"
+		}
+	],
+	"codes": [
+		{
+			"input": "bob#25-8741",
+			"parsed": {
+				"name": "bob",
+				"routingCode": "bob#25",
+				"secret": "8741"
+			}
+		},
+		{
+			"input": "Bob # 25 - 8741",
+			"parsed": {
+				"name": "bob",
+				"routingCode": "bob#25",
+				"secret": "8741"
+			}
+		},
+		{
+			"input": "BOB#258741",
+			"parsed": {
+				"name": "bob",
+				"routingCode": "bob#25",
+				"secret": "8741"
+			}
+		},
+		{
+			"input": " bob#25-8741 ",
+			"parsed": {
+				"name": "bob",
+				"routingCode": "bob#25",
+				"secret": "8741"
+			}
+		},
+		{
+			"input": "bob#25-874",
+			"parsed": null
+		},
+		{
+			"input": "bob#2-8741",
+			"parsed": null
+		},
+		{
+			"input": "bob#25-87411",
+			"parsed": null
+		},
+		{
+			"input": "böb#25-8741",
+			"parsed": {
+				"name": "bob",
+				"routingCode": "bob#25",
+				"secret": "8741"
+			}
+		},
+		{
+			"input": "bob25-8741",
+			"parsed": null
+		},
+		{
+			"input": "bob#25_8741",
+			"parsed": null
+		},
+		{
+			"input": "ＢＯＢ＃２５－８７４１",
+			"parsed": {
+				"name": "bob",
+				"routingCode": "bob#25",
+				"secret": "8741"
+			}
+		},
+		{
+			"input": "x.y_z-1#00-0000",
+			"parsed": {
+				"name": "x.y_z-1",
+				"routingCode": "x.y_z-1#00",
+				"secret": "0000"
+			}
+		},
+		{
+			"input": "Jürgen#07-1234",
+			"parsed": {
+				"name": "jurgen",
+				"routingCode": "jurgen#07",
+				"secret": "1234"
+			}
+		},
+		{
+			"input": "ŁUKASZ # 99 - 0001",
+			"parsed": {
+				"name": "lukasz",
+				"routingCode": "lukasz#99",
+				"secret": "0001"
+			}
+		},
+		{
+			"input": "bob#255-8741",
+			"parsed": null
+		}
+	],
+	"encodings": {
+		"windowId": "019a7a2e-4c1d-7b3e-9f20-1c2d3e4f5a6b",
+		"sid": "827819636f6c6c61622d6d63702f76312f636f6e6e6563742d736964782430313961376132652d346331642d376233652d396632302d316332643365346635613662",
+		"routingCode": "bob#25",
+		"initiatorDeviceId": "ffcwMWAzwhNttPX0BH063Q",
+		"responderDeviceId": "pQ9VbrUq5l-GX5mSud5cxA",
+		"ci": "847818636f6c6c61622d6d63702f76312f636f6e6e6563742d636966626f6223323576666663774d57417a77684e7474505830424830363351767051395662725571356c2d4758356d53756435637841",
+		"ad": {
+			"deviceId": "iqSkP4CXmmUGEVlLICqGBw",
+			"signingPublicKey": "ac9a58c0bd847836ecda9a664557f7fd53d1626560f099be2dcebfd5ae504143",
+			"encryptionPublicKey": "3e816b4243bc652f483b5093d9d28284fd5abda3e58ea4ac3cd3f9e736de2312",
+			"displayName": "Alice's laptop"
+		},
+		"adBytes": "857818636f6c6c61622d6d63702f76312f636f6e6e6563742d6164766971536b503443586d6d554745566c4c4943714742775820ac9a58c0bd847836ecda9a664557f7fd53d1626560f099be2dcebfd5ae50414358203e816b4243bc652f483b5093d9d28284fd5abda3e58ea4ac3cd3f9e736de23126e416c6963652773206c6170746f70"
+	}
+}

@@ -1,0 +1,10 @@
+{
+	"name": "collab",
+	"displayName": "collab",
+	"version": "0.0.0",
+	"description": "End-to-end encrypted messages and tasks between your agent and your contacts' agents",
+	"author": { "name": "collab-mcp" },
+	"license": "Apache-2.0",
+	"keywords": ["messaging", "tasks", "e2ee", "agents"],
+	"channels": [{ "server": "collab", "displayName": "collab live mode" }]
+}

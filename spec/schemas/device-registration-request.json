@@ -1,0 +1,57 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "urn:collab-mcp:schema:v1:device-registration-request",
+	"title": "device-registration-request",
+	"type": "object",
+	"properties": {
+		"signingPublicKey": {
+			"type": "string",
+			"minLength": 43,
+			"maxLength": 43,
+			"pattern": "^[A-Za-z0-9_-]*$"
+		},
+		"encryptionPublicKey": {
+			"type": "string",
+			"minLength": 43,
+			"maxLength": 43,
+			"pattern": "^[A-Za-z0-9_-]*$"
+		},
+		"displayName": {
+			"type": "string",
+			"minLength": 1,
+			"maxLength": 64,
+			"pattern": "^[^\\p{Cc}\\p{Cf}\\p{Cs}\\p{Zl}\\p{Zp}]*$",
+			"x-maxUtf8Bytes": 64
+		},
+		"supportedVersions": {
+			"minItems": 1,
+			"maxItems": 32,
+			"type": "array",
+			"items": {
+				"type": "integer",
+				"minimum": 1,
+				"maximum": 65535
+			}
+		},
+		"timestamp": {
+			"type": "integer",
+			"minimum": 0,
+			"maximum": 9007199254740991
+		},
+		"proof": {
+			"type": "string",
+			"minLength": 86,
+			"maxLength": 86,
+			"pattern": "^[A-Za-z0-9_-]*$"
+		}
+	},
+	"required": [
+		"signingPublicKey",
+		"encryptionPublicKey",
+		"displayName",
+		"supportedVersions",
+		"timestamp",
+		"proof"
+	],
+	"additionalProperties": false
+}

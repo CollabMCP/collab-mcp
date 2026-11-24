@@ -1,0 +1,34 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "urn:collab-mcp:schema:v1:task-hints",
+	"title": "task-hints",
+	"type": "object",
+	"properties": {
+		"projectName": {
+			"type": "string",
+			"minLength": 1,
+			"maxLength": 256,
+			"pattern": "^[^\\p{Cc}\\p{Cf}\\p{Cs}\\p{Zl}\\p{Zp}]*$",
+			"x-maxUtf8Bytes": 256
+		},
+		"repoRemote": {
+			"type": "string",
+			"minLength": 1,
+			"maxLength": 2048,
+			"pattern": "^[^\\p{Cc}\\p{Cf}\\p{Cs}\\p{Zl}\\p{Zp}]*$",
+			"x-maxUtf8Bytes": 2048
+		},
+		"filePaths": {
+			"maxItems": 50,
+			"type": "array",
+			"items": {
+				"type": "string",
+				"minLength": 1,
+				"maxLength": 1024,
+				"pattern": "^[^\\p{Cc}\\p{Cf}\\p{Cs}\\p{Zl}\\p{Zp}]*$",
+				"x-maxUtf8Bytes": 1024
+			}
+		}
+	},
+	"additionalProperties": false
+}

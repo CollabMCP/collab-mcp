@@ -1,0 +1,11 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "urn:collab-mcp:schema:v1:message-delivery-state",
+	"title": "message-delivery-state",
+	"type": "string",
+	"enum": [
+		"sent",
+		"delivered",
+		"read"
+	]
+}

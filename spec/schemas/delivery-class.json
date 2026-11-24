@@ -1,0 +1,10 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "urn:collab-mcp:schema:v1:delivery-class",
+	"title": "delivery-class",
+	"type": "string",
+	"enum": [
+		"durable",
+		"live_only"
+	]
+}

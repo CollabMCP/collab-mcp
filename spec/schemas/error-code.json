@@ -1,0 +1,22 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "urn:collab-mcp:schema:v1:error-code",
+	"title": "error-code",
+	"type": "string",
+	"enum": [
+		"unsupported_version",
+		"unauthorized",
+		"forbidden",
+		"not_found",
+		"invalid",
+		"invalid_transition",
+		"conflict",
+		"recipient_offline",
+		"rate_limited",
+		"quota_exceeded",
+		"payload_too_large",
+		"lease_lost",
+		"expired",
+		"internal"
+	]
+}

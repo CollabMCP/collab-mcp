@@ -1,0 +1,19 @@
+{
+	"name": "@collab-mcp/client-core",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"license": "Apache-2.0",
+	"engines": {
+		"node": ">=22.13.0",
+		"bun": ">=1.3.0"
+	},
+	"exports": {
+		".": "./src/index.ts",
+		"./testing": "./src/testing/workers.ts"
+	},
+	"dependencies": {
+		"@collab-mcp/protocol": "workspace:*",
+		"@collab-mcp/crypto": "workspace:*"
+	}
+}

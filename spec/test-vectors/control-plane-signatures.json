@@ -1,0 +1,41 @@
+{
+	"description": "Collab-Signature v1 and v2 values (spec/control-plane.md section 4). secret, audience and body are UTF-8; t is unix seconds; v2 is keyed by purpose. Computed with Python hmac, independently of the implementations.",
+	"cases": [
+		{
+			"secret": "example-webhook-secret-0123456789abcdef",
+			"audience": "collab-server",
+			"t": 1767225600,
+			"body": "{\"version\":1,\"id\":\"019b7a4e-0000-7000-8000-000000000001\",\"type\":\"canRegisterDevice\",\"sentAt\":1767225600000,\"request\":{\"accountId\":\"a1\",\"deviceId\":\"ffcwMWAzwhNttPX0BH063Q\",\"activeDevices\":2}}",
+			"v1": "31b02fcc47e1b267446a48be38f0afa626c76cd13c6c5fc072923c4232fdbe5d",
+			"v2": {
+				"hook-request": "adaa478eb1ce289e33903a7cb6ad45170c10c3d3aa7114626dc9f6e32871667e",
+				"hook-response": "c8b85c948b89713aec1a2eb934b30726a1f14914b9aa66324fcfbc0e175c8e5c",
+				"event": "85243f8eed87b9967999edf16afae63345f04bfa4c95d4135e942eab2309e8ef"
+			}
+		},
+		{
+			"secret": "example-webhook-secret-0123456789abcdef",
+			"audience": "relay-eu.example.org",
+			"t": 1767225600,
+			"body": "{\"requestId\":\"019b7a4e-0000-7000-8000-000000000001\",\"allow\":false,\"reason\":\"Ger\u00e4t abgelehnt\"}",
+			"v1": "ebc7c3380dfd63fd6498ec63e9011e5c50db8503ed4a66dd10f37b41f49d6304",
+			"v2": {
+				"hook-request": "ac9ffade5a0bb40e63cc1934944be82065bc55013f63aa3b69966c54dfb6d3db",
+				"hook-response": "6fc1b4dee646a8714ae70e678450fd01cc0028cab87f6bcd1b258f76eaf1a2f0",
+				"event": "f634fb4f1f8c205a24ced5b2ad96a51ec8afa583ad7dd9c92199e0167a7f9918"
+			}
+		},
+		{
+			"secret": "another-secret-with-32-characters!!",
+			"audience": "https://relay.example.org/a b",
+			"t": 1700000000,
+			"body": "",
+			"v1": "ab998c8839b0d4769360274af38c3dec5c1569e297eca946d59d1f131fc07f59",
+			"v2": {
+				"hook-request": "21e6b1ac4a383080cb5c0f346bd7427950ccd7be11ac97afe829370fea8ae2e4",
+				"hook-response": "bff972189b705f48ec92562d06e270caa56cc5c923bd3bfb8ed382deeeb437d1",
+				"event": "0a7f43b44520ac0d6d1b2295546050a346aaa832b3ff4eadbd489956e737640b"
+			}
+		}
+	]
+}

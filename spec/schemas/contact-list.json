@@ -1,0 +1,91 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "urn:collab-mcp:schema:v1:contact-list",
+	"title": "contact-list",
+	"type": "object",
+	"properties": {
+		"contacts": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {
+					"device": {
+						"type": "object",
+						"properties": {
+							"deviceId": {
+								"type": "string",
+								"pattern": "^[A-Za-z0-9_-]{21}[AQgw]$"
+							},
+							"signingPublicKey": {
+								"type": "string",
+								"minLength": 43,
+								"maxLength": 43,
+								"pattern": "^[A-Za-z0-9_-]*$"
+							},
+							"encryptionPublicKey": {
+								"type": "string",
+								"minLength": 43,
+								"maxLength": 43,
+								"pattern": "^[A-Za-z0-9_-]*$"
+							},
+							"displayName": {
+								"type": "string",
+								"minLength": 1,
+								"maxLength": 64,
+								"pattern": "^[^\\p{Cc}\\p{Cf}\\p{Cs}\\p{Zl}\\p{Zp}]*$",
+								"x-maxUtf8Bytes": 64
+							},
+							"supportedVersions": {
+								"minItems": 1,
+								"maxItems": 32,
+								"type": "array",
+								"items": {
+									"type": "integer",
+									"minimum": 1,
+									"maximum": 65535
+								}
+							},
+							"revoked": {
+								"type": "boolean"
+							}
+						},
+						"required": [
+							"deviceId",
+							"signingPublicKey",
+							"encryptionPublicKey",
+							"displayName",
+							"supportedVersions",
+							"revoked"
+						],
+						"additionalProperties": false
+					},
+					"sameAccount": {
+						"type": "boolean"
+					},
+					"createdAt": {
+						"type": "integer",
+						"minimum": 0,
+						"maximum": 9007199254740991
+					},
+					"link": {
+						"type": "string",
+						"enum": [
+							"connect",
+							"vouched"
+						]
+					}
+				},
+				"required": [
+					"device",
+					"sameAccount",
+					"createdAt"
+				],
+				"additionalProperties": false
+			}
+		}
+	},
+	"required": [
+		"contacts"
+	],
+	"additionalProperties": false
+}

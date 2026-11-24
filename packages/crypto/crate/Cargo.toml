@@ -1,0 +1,48 @@
+[package]
+name = "collab-mcp-crypto"
+version = "0.0.0"
+edition = "2021"
+rust-version = "1.85"
+license = "Apache-2.0"
+description = "collab-mcp encryption core: device keys, Ed25519 signatures, HPKE Auth, wrapped key storage, CPace"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+# TEST ONLY. Fixed-randomness helpers used to reproduce test vectors (the counterpart of
+# packages/crypto-conformance/src/reference/testing/unsafe-deterministic.ts). Never enable in a production build.
+unsafe-testing = []
+
+[dependencies]
+curve25519-dalek = { version = "5", default-features = false, features = ["alloc", "zeroize", "precomputed-tables"] }
+ed25519-dalek = { version = "3", default-features = false, features = ["alloc", "zeroize", "fast"] }
+x25519-dalek = { version = "3", default-features = false, features = ["zeroize", "precomputed-tables"] }
+chacha20poly1305 = { version = "0.11", default-features = false, features = ["alloc", "zeroize"] }
+hkdf = "0.13"
+hmac = { version = "0.13", features = ["zeroize"] }
+sha2 = { version = "0.11", default-features = false, features = ["zeroize"] }
+zeroize = { version = "1.8", features = ["derive"] }
+subtle = { version = "2.6", default-features = false }
+getrandom = "0.4"
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "=0.2.130"
+getrandom = { version = "0.4", features = ["wasm_js"] }
+
+[dev-dependencies]
+serde_json = "1"
+proptest = { version = "1", default-features = false, features = ["std"] }
+
+# Tests run the curve arithmetic tens of thousands of times: optimize the dependencies
+# and keep this crate itself in debug mode (overflow checks, debug assertions).
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = "debuginfo"

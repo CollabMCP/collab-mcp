@@ -1,0 +1,38 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "urn:collab-mcp:schema:v1:protocol-error",
+	"title": "protocol-error",
+	"type": "object",
+	"properties": {
+		"code": {
+			"type": "string",
+			"enum": [
+				"unsupported_version",
+				"unauthorized",
+				"forbidden",
+				"not_found",
+				"invalid",
+				"invalid_transition",
+				"conflict",
+				"recipient_offline",
+				"rate_limited",
+				"quota_exceeded",
+				"payload_too_large",
+				"lease_lost",
+				"expired",
+				"internal"
+			]
+		},
+		"message": {
+			"type": "string",
+			"minLength": 0,
+			"maxLength": 1024,
+			"pattern": "^[^\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f\\x7f-\\x9f\\p{Cs}]*$",
+			"x-maxUtf8Bytes": 1024
+		}
+	},
+	"required": [
+		"code"
+	],
+	"additionalProperties": false
+}

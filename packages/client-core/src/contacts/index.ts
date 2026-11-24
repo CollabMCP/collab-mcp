@@ -1,0 +1,27 @@
+export {
+	CONTACT_STATUSES,
+	type Contact,
+	type ContactBook,
+	ContactError,
+	type ContactHandle,
+	type ContactStatus,
+	type ContactStatusReason,
+	type ContactSyncResult,
+	createContactBook,
+	formatHandle,
+	type HandleSource,
+	isRemovedByPeer,
+	isTrustedContact,
+	type KeySource,
+	MAX_LOCAL_NAME_LENGTH,
+	readTrustControlPlaneVouches,
+	removedByPeerText,
+	TRUST_VOUCHES_META_KEY,
+	UNVERIFIED_HINT,
+} from "./contacts.ts";
+export {
+	describeTrustVouchesChange,
+	requestTrustVouchesChange,
+	TRUST_VOUCHES_ACTION,
+	type TrustVouchesChangeOutcome,
+} from "./trust-vouches.ts";

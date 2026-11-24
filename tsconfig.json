@@ -1,0 +1,16 @@
+{
+	"files": [],
+	"references": [
+		{ "path": "packages/protocol" },
+		{ "path": "packages/crypto" },
+		{ "path": "packages/crypto-conformance" },
+		{ "path": "packages/client-core" },
+		{ "path": "packages/cli" },
+		{ "path": "packages/connector-core" },
+		{ "path": "packages/connector-claude-code" },
+		{ "path": "packages/connector-codex" },
+		{ "path": "packages/opencode-plugin" },
+		{ "path": "packages/connector-opencode" },
+		{ "path": "packages/e2e-claude" }
+	]
+}

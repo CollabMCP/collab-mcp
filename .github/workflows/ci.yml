@@ -1,0 +1,82 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - run: bun install --frozen-lockfile
+      - run: bun run lint
+      - run: bun run typecheck
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+      - run: bun run test
+      - name: collab single binary
+        run: |
+          cd packages/cli
+          bun run build:binary
+          export COLLAB_DATA_DIR="$(mktemp -d)/data"
+          export COLLAB_KEYSTORE=file
+          dist/bin/collab version
+          dist/bin/collab status --json > status.json
+          jq -e '.store.driver == "bun" and .device.created == true' status.json
+          out="$(echo '{}' | dist/bin/collab hook stop)"
+          test -z "$out"
+  rust:
+    # The Rust encryption core: lint, tests, and that the committed WebAssembly
+    # modules (packages/crypto/src/generated) are what the crate builds to.
+    # The toolchain version comes from packages/crypto/crate/rust-toolchain.toml.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - run: bun install --frozen-lockfile
+      - name: toolchain
+        working-directory: packages/crypto/crate
+        run: rustup show active-toolchain || rustup toolchain install
+      - run: cargo install wasm-bindgen-cli --version 0.2.130 --locked
+      - name: cargo fmt, clippy, test
+        working-directory: packages/crypto
+        run: bun run check:rust
+      - name: committed WebAssembly modules match the crate
+        working-directory: packages/crypto
+        run: bun run check:wasm
+  node:
+    # Node-compatibility of the runtime code on the oldest supported Node
+    # (engines: >=22.18.0) and the current one.
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["22.18.0", "26"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - run: bun install --frozen-lockfile
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: crypto Node smoke test
+        run: node packages/crypto/scripts/node-smoke.mjs
+      - name: client-core Node smoke test (node:sqlite)
+        run: bun run smoke:node
+      - name: collab CLI under Node
+        run: bun test packages/cli/src/node.test.ts
+        env:
+          COLLAB_REQUIRE_NODE: "1"

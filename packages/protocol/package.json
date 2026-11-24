@@ -1,0 +1,22 @@
+{
+	"name": "@collab-mcp/protocol",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"license": "Apache-2.0",
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"dependencies": {
+		"@collab-mcp/crypto": "workspace:*",
+		"cborg": "^7.0.0",
+		"zod": "^4.6.7"
+	},
+	"scripts": {
+		"export-schemas": "bun scripts/export-json-schema.ts"
+	},
+	"devDependencies": {
+		"@noble/ciphers": "^2.4.0",
+		"@noble/hashes": "^2.4.0"
+	}
+}

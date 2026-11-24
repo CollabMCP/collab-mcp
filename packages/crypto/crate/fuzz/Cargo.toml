@@ -1,0 +1,58 @@
+[package]
+name = "collab-mcp-crypto-fuzz"
+version = "0.0.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+collab-mcp-crypto = { path = "..", features = ["unsafe-testing"] }
+
+# Not part of any workspace: built only by cargo-fuzz (nightly).
+[workspace]
+
+[[bin]]
+name = "verify"
+path = "fuzz_targets/verify.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "open"
+path = "fuzz_targets/open.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "unwrap"
+path = "fuzz_targets/unwrap.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "cpace_responder"
+path = "fuzz_targets/cpace_responder.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "cpace_initiator"
+path = "fuzz_targets/cpace_initiator.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "connect_secret"
+path = "fuzz_targets/connect_secret.rs"
+test = false
+doc = false
+bench = false

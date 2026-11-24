@@ -1,0 +1,54 @@
+{
+	"hooks": {
+		"SessionStart": [
+			{
+				"hooks": [
+					{
+						"type": "command",
+						"command": "${CLAUDE_PLUGIN_ROOT}/runtime/collab-claude",
+						"args": ["hook", "session-start", "--adapter", "claude-code"],
+						"timeout": 15
+					},
+					{
+						"type": "command",
+						"command": "${CLAUDE_PLUGIN_ROOT}/runtime/collab-claude",
+						"args": ["watch"],
+						"asyncRewake": true,
+						"timeout": 86400
+					}
+				]
+			}
+		],
+		"UserPromptSubmit": [
+			{
+				"hooks": [
+					{
+						"type": "command",
+						"command": "${CLAUDE_PLUGIN_ROOT}/runtime/collab-claude",
+						"args": ["hook", "user-prompt-submit", "--adapter", "claude-code"],
+						"timeout": 5
+					}
+				]
+			}
+		],
+		"Stop": [
+			{
+				"hooks": [
+					{
+						"type": "command",
+						"command": "${CLAUDE_PLUGIN_ROOT}/runtime/collab-claude",
+						"args": ["hook", "stop", "--adapter", "claude-code"],
+						"timeout": 5
+					},
+					{
+						"type": "command",
+						"command": "${CLAUDE_PLUGIN_ROOT}/runtime/collab-claude",
+						"args": ["watch"],
+						"asyncRewake": true,
+						"timeout": 86400
+					}
+				]
+			}
+		]
+	}
+}
