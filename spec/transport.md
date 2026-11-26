@@ -391,7 +391,7 @@ Removing a contact (`DELETE /v1/contacts/:id`) is a block. In one transaction th
 server deletes the contact between the two devices (in both directions, and its vouch),
 deletes every item queued between them in either direction, cancels their active tasks
 (reason `contact_removed`, `tasks.md` "Removed contacts") and emits `contact.removed`
-(`control-plane.md` section 7); then it pushes `task_status` of the cancelled tasks to
+with `by: "device"` (`control-plane.md` section 7); then it pushes `task_status` of the cancelled tasks to
 both devices. From then on a `send` between them is `forbidden` (section 5.1 check 6)
 until they connect again with a code (or the control plane links them again). Clients
 call it when the user removes a contact, after marking the contact removed locally; a
@@ -399,8 +399,16 @@ call it when the user removes a contact, after marking the contact removed local
 
 ### 6.3 Contact changes seen by the other device
 
-After a removal the server sends `{ t: "contacts_changed" }` (no other fields) to every
-connected instance of the removed device. The frame carries no data: the server tells
+The server sends `{ t: "contacts_changed" }` (no other fields) to every connected
+instance (on any server of a cluster) of a device whose contact list changed without
+its doing:
+
+- after a device removed a contact (section 6.2): to the removed device;
+- after the control plane created a vouched contact (`POST /admin/v1/contacts`) or
+  removed a contact (`DELETE /admin/v1/contacts/:deviceA/:deviceB`,
+  `control-plane.md` section 6): to both devices.
+
+The frame carries no data: the server tells
 the device nothing it could not read from `GET /v1/contacts`. On receiving it, a client
 syncs its contact list (rate limited; a malicious server can only make it sync). An
 instance that was offline syncs at its next `welcome`, as always. A notice that

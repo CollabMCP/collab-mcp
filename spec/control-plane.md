@@ -381,7 +381,8 @@ missing key: 401. Responses are JSON with `Cache-Control: no-store`. Error bodie
 | `POST /accounts/:accountId/unsuspend` | -                                     | 200 `{ accountId, status: "active", disconnected: 0 }`                             | 404                                                |
 | `DELETE /accounts/:accountId`         | -                                     | 200 `{ accountId, deleted: true, devices, disconnected }`, 204 (nothing to delete) | 404 (built-in: unknown id)                         |
 | `POST /devices/:deviceId/revoke`      | -                                     | 200 `{ deviceId, revoked: true, disconnected }`                                    | 404, 409 `already_revoked`                         |
-| `POST /contacts`                      | `{ deviceA, deviceB }`                | 201 `{ deviceA, deviceB, sameAccount, vouched: true }`                             | 400, 404 (device), 409 `exists` / `device_revoked` |
+| `POST /contacts`                      | `{ deviceA, deviceB }`                | 201 `{ deviceA, deviceB, sameAccount, vouched: true, notified }`                   | 400, 404 (device), 409 `exists` / `device_revoked` |
+| `DELETE /contacts/:deviceA/:deviceB`  | - (query `scope=vouched` or `any`)    | 200 `{ deviceA, deviceB, sameAccount, vouched, removed: true, notified }`          | 400, 404 (no such contact), 409 `not_vouched`      |
 
 Semantics:
 
@@ -428,7 +429,33 @@ Semantics:
   the users, vouches for the devices' keys. Emits `contact.created`. The contact list
   reports such links with `link: "vouched"` (transport.md section 6). Clients trust a
   vouched link only when they were configured locally to trust control-plane vouches
-  (default off); the flag alone does not protect against a malicious server.
+  (default off); the flag alone does not protect against a malicious server. After the
+  commit the server sends `contacts_changed` (transport.md section 6.3) to every
+  connected instance of both devices, on any server of a cluster, so they sync their
+  contact lists at once; `notified` counts the instances reached (0 when both are
+  offline: they sync at their next `welcome`). On a device that trusts vouches the new
+  contact is then usable (trust `vouched`), with no local name and no account handle:
+  it is addressed by its device id until the user names it; the device's own display
+  name is shown as untrusted text only. Elsewhere it is listed as unverified.
+- Remove contact (`DELETE /contacts/:deviceA/:deviceB`, ids in either order): the
+  control plane withdraws a link, for example when a member leaves an organization.
+  With `scope=vouched` (the default) only a vouched contact is removed; a contact the
+  users made themselves (connect code) is left alone and answered with 409
+  `not_vouched`. `scope=any` removes it whatever its origin. The removal has the same
+  effect on the server as a device's removal (transport.md section 6.2): in one
+  transaction the contact and its vouch are deleted, the items queued between the two
+  devices are deleted, their active tasks are cancelled (reason `contact_removed`) and
+  `contact.removed` is emitted with `by: "control_plane"`; then `task_status` of the
+  cancelled tasks and `contacts_changed` go to both devices (`notified` as above). It
+  is not a block: nothing about the pair is remembered, `POST /contacts` may link them
+  again, and so may a connect code. A contact the server does not have (never linked,
+  or already removed) is 404 `not_found`, so a retry after a lost response is safe
+  (treat 404 as done). Unknown or malformed device ids are 404 too; the same id twice
+  is 400. The clients see the pair disappear from the contact list: a trusted contact
+  is marked removed (`server_missing`, shown as "no longer reachable", transport.md
+  section 6.3), and comes back (vouched, with its local name) when it is linked again
+  and the device trusts vouches. A pair that was vouched and then connected with a
+  code keeps `link: "vouched"` on the server, so `scope=vouched` removes it too.
 
 ## 7. Events (server -> control plane)
 
@@ -451,16 +478,22 @@ header `Collab-Event-Id: <id>`, body:
 | `device.registered` | `{ accountId, deviceId }`                                              |
 | `device.revoked`    | `{ accountId, deviceId }`                                              |
 | `contact.created`   | `{ deviceA, deviceB, sameAccount }` (`deviceA < deviceB`)              |
-| `contact.removed`   | `{ deviceA, deviceB, sameAccount }`: one device removed the other      |
+| `contact.removed`   | `{ deviceA, deviceB, sameAccount, by }` (`by` below)                   |
 | `usage`             | `{ accountId, periodStart, periodEnd, messages, bytes }` (counts only) |
 | `account.deleted`   | `{ accountId }`                                                        |
 
 In `usage`, `messages` counts every item the account's devices sent through the relay,
 whatever its kind (messages, task events, results, receipts and signals). Events carry
 ids and counts only, never content. Receivers acknowledge event types
-they do not know (2xx) and ignore them; new types may be added. A control plane that
-auto-links devices must not link two devices again after a `contact.removed` unless a
-user asks for it. Delivery is at least once: any 2xx
+they do not know (2xx) and ignore them; new types may be added, and new fields in the
+`data` of known types (receivers ignore fields they do not know). In
+`contact.removed`, `by` is `"device"` when one device removed the other
+(`DELETE /v1/contacts/:id`, a user's decision) and `"control_plane"` when the admin API
+removed it (`DELETE /contacts/:deviceA/:deviceB`). Servers before `by` was added omit
+it; treat a missing `by` as `"device"`. A control plane that auto-links devices must not
+link two devices again after a `contact.removed` with `by: "device"` (or without `by`)
+unless a user asks for it; after its own removal (`by: "control_plane"`) it may link
+them again. Delivery is at least once: any 2xx
 acknowledges the event; the receiver deduplicates by `id` (an event may be delivered
 again after a server crash between delivery and acknowledgement). Events of one type
 are sent in creation order but may overtake each other after retries.

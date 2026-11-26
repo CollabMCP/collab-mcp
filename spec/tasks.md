@@ -527,6 +527,7 @@ accounts). A later `task_status_query` for such a task answers `not_found`.
 ### Removed contacts
 
 When a device removes a contact (`DELETE /v1/contacts/:deviceId`, `transport.md`
-section 6.2), every active task between the two devices (in either direction) is
+section 6.2), or the control plane removes it (`DELETE
+/admin/v1/contacts/:deviceA/:deviceB`, `control-plane.md` section 6), every active task between the two devices (in either direction) is
 cancelled with reason `contact_removed` in the same transaction and the status is
 pushed to both devices. The final records are kept for the usual retention.
