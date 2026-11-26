@@ -188,6 +188,7 @@ export async function openRuntime(
 			dispatcher,
 			connectPrompter: options.prompter,
 			now,
+			env: { ...options.env },
 			...(notifier ? { notifier } : {}),
 			...options.sessionOptions,
 		});

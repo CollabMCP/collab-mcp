@@ -3,6 +3,7 @@ import {
 	formatHandle,
 	isRemovedByPeer,
 	requestTrustVouchesChange,
+	TRUST_VOUCHES_ENV,
 	UNVERIFIED_HINT,
 } from "@collab-mcp/client-core";
 import type { CliContext, Command, ParsedInput } from "../command.ts";
@@ -87,6 +88,7 @@ async function runList(ctx: CliContext, input: ParsedInput): Promise<number> {
 			{
 				contacts: list.map((c) => contactJson(c, vouches)),
 				trustControlPlaneVouches: vouches,
+				trustControlPlaneVouchesPinned: book.trustVouchesPinned(),
 			},
 			() =>
 				list.length
@@ -181,7 +183,9 @@ const trustVouchesCommand: Command = {
 		"Off by default: only contacts connected with a code are used. On: contacts",
 		"the control plane vouches for are trusted too, without a code. Turning",
 		"it on needs your confirmation in the terminal; turning it off does not.",
-		"Without an argument it shows the current setting.",
+		"Without an argument it shows the current setting. While the environment",
+		"variable COLLAB_TRUST_CONTROL_PLANE_VOUCHES is set (1: on, anything else:",
+		"off) it decides and cannot be changed here.",
 	].join("\n"),
 	args: [{ name: "state", description: "on or off" }],
 	async run(ctx, input) {
@@ -192,16 +196,27 @@ const trustVouchesCommand: Command = {
 		return withCliSession(ctx, async (cs) => {
 			const book = cs.session.contacts;
 			const current = book.trustsControlPlaneVouches();
+			const pinned = book.trustVouchesPinned();
 			const show = (on: boolean, changed: boolean) =>
-				ctx.out.result({ trustControlPlaneVouches: on, changed }, () =>
-					on
-						? "Contacts vouched for by the control plane are trusted."
-						: "Only contacts connected with a code are trusted.",
+				ctx.out.result(
+					{ trustControlPlaneVouches: on, pinned, changed },
+					() =>
+						`${
+							on
+								? "Contacts vouched for by the control plane are trusted."
+								: "Only contacts connected with a code are trusted."
+						}${pinned ? ` (set by ${TRUST_VOUCHES_ENV})` : ""}`,
 				);
 			const wanted = state === undefined ? current : state === "on";
 			if (wanted === current) {
 				show(current, false);
 				return 0;
+			}
+			if (pinned) {
+				throw new CliError(
+					"pinned",
+					`not changed: ${TRUST_VOUCHES_ENV} sets this for this device; change or unset it where the client is started`,
+				);
 			}
 			// Turning it on needs a confirmed prompt (client-core); off does not.
 			if (wanted && !cs.prompter.canPrompt()) {

@@ -160,6 +160,41 @@ describe("prompts inside an agent harness", () => {
 		expect(off.code).toBe(0);
 	});
 
+	test("COLLAB_TRUST_CONTROL_PLANE_VOUCHES pins trust-vouches; status and contacts report it", async () => {
+		const pinned = { ...env, COLLAB_TRUST_CONTROL_PLANE_VOUCHES: "1" };
+		const show = await run(["contacts", "trust-vouches", "--json"], {
+			env: pinned,
+		});
+		expect(JSON.parse(show.stdout)).toEqual({
+			trustControlPlaneVouches: true,
+			pinned: true,
+			changed: false,
+		});
+		const off = await run(["contacts", "trust-vouches", "off", "--json"], {
+			env: pinned,
+		});
+		expect(off.code).toBe(1);
+		expect(JSON.parse(off.stdout).error.code).toBe("pinned");
+		const status = await run(["status", "--json"], { env: pinned });
+		expect(JSON.parse(status.stdout).trustControlPlaneVouches).toEqual({
+			on: true,
+			pinned: true,
+		});
+		const list = await run(["contacts", "--offline", "--json"], {
+			env: pinned,
+		});
+		expect(JSON.parse(list.stdout)).toMatchObject({
+			trustControlPlaneVouches: true,
+			trustControlPlaneVouchesPinned: true,
+		});
+		// Nothing was stored: without the variable the stored setting (off) applies.
+		const plain = await run(["status", "--json"], { env });
+		expect(JSON.parse(plain.stdout).trustControlPlaneVouches).toEqual({
+			on: false,
+			pinned: false,
+		});
+	});
+
 	test("tasks open --unattended is refused in an agent harness, whatever else is given", async () => {
 		for (const name of ["CLAUDECODE", "AI_AGENT", "CLAUDE_CODE_ENTRYPOINT"]) {
 			const r = await run(

@@ -50,6 +50,7 @@ export async function openCliSession(ctx: CliContext): Promise<CliSession> {
 			instanceId: newId(),
 			interactive: prompter.canPrompt(),
 			connectPrompter: prompter,
+			env: ctx.env,
 			...(deviceName ? { deviceName } : {}),
 		});
 		let closed = false;

@@ -109,8 +109,9 @@ export interface Contact {
 }
 
 export class ContactError extends Error {
-	readonly code: "invalid_input" | "not_found";
-	constructor(code: "invalid_input" | "not_found", message: string) {
+	/** `pinned`: the trust-vouches setting is fixed by the environment. */
+	readonly code: "invalid_input" | "not_found" | "pinned";
+	constructor(code: "invalid_input" | "not_found" | "pinned", message: string) {
 		super(message);
 		this.name = "ContactError";
 		this.code = code;
@@ -220,7 +221,29 @@ function checkDeviceId(id: unknown): DeviceId {
 	return id;
 }
 
-/** True when this device trusts control-plane vouches (local setting, default off). */
+/**
+ * Environment variable a deployment's installer (the trusted parent process
+ * that starts the client, never the agent) sets to fix the trust-vouches
+ * setting without a dialog: `1` trusts control-plane vouches, any other
+ * non-empty value does not. Read once when a contact book is created; nothing
+ * is written, so unsetting it falls back to the stored setting.
+ */
+export const TRUST_VOUCHES_ENV = "COLLAB_TRUST_CONTROL_PLANE_VOUCHES";
+
+/**
+ * The environment's pin of the trust-vouches setting: true (`1`), false (any
+ * other non-empty value: an unclear value never loosens trust), or undefined
+ * (unset or empty: the stored setting applies).
+ */
+export function trustVouchesPin(
+	env: Readonly<Record<string, string | undefined>> = process.env,
+): boolean | undefined {
+	const raw = env[TRUST_VOUCHES_ENV]?.trim();
+	if (raw === undefined || raw === "") return undefined;
+	return raw === "1";
+}
+
+/** The stored trust-vouches setting ('1' = on; default off). Ignores the environment. */
 export function readTrustControlPlaneVouches(db: Db): boolean {
 	const row = db
 		.prepare("SELECT value FROM meta WHERE key = ?")
@@ -290,14 +313,22 @@ export interface ContactBook {
 	find(name: string): Contact[];
 	/** The policy engine's view: only trusted contacts; ownDevice only when user-confirmed. */
 	readonly directory: ContactDirectory;
-	/** The local opt-in to trust control-plane vouches (default off). */
-	trustsControlPlaneVouches(): boolean;
 	/**
-	 * Sets the local opt-in. Only the user or the deployment's installer may
-	 * call this, never anything the server says. Turning it off makes vouched
-	 * contacts unverified at once; turning it on takes effect at the next sync.
-	 * Connectors and the CLI use `requestTrustVouchesChange` (a confirmed
-	 * prompt) instead; this raw setter is for installers and tests.
+	 * Whether this device trusts control-plane vouches now: the environment's
+	 * pin (`COLLAB_TRUST_CONTROL_PLANE_VOUCHES`) if set, else the stored local
+	 * opt-in (default off).
+	 */
+	trustsControlPlaneVouches(): boolean;
+	/** True when `COLLAB_TRUST_CONTROL_PLANE_VOUCHES` fixes the setting. */
+	trustVouchesPinned(): boolean;
+	/**
+	 * Sets the stored local opt-in. Only the user or the deployment's
+	 * installer may call this, never anything the server says. Turning it off
+	 * makes vouched contacts unverified at once; turning it on takes effect at
+	 * the next sync. Connectors and the CLI use `requestTrustVouchesChange` (a
+	 * confirmed prompt) instead; this raw setter is for installers and tests.
+	 * While the environment pins the setting it throws `pinned` and writes
+	 * nothing.
 	 */
 	setTrustControlPlaneVouches(on: boolean): void;
 	setLocalName(deviceId: string, name: string): Contact;
@@ -337,10 +368,18 @@ export interface ContactBook {
 
 export function createContactBook(
 	store: Pick<Store, "db">,
-	options: { now?: () => number; ownDeviceId?: string } = {},
+	options: {
+		now?: () => number;
+		ownDeviceId?: string;
+		/** Read for `COLLAB_TRUST_CONTROL_PLANE_VOUCHES` (default process.env). */
+		env?: Readonly<Record<string, string | undefined>>;
+	} = {},
 ): ContactBook {
 	const now = options.now ?? Date.now;
 	const db = store.db;
+	const pin = trustVouchesPin(options.env);
+	/** The effective setting, read inside the caller's transaction. */
+	const trustIn = (tx: Db): boolean => pin ?? readTrustControlPlaneVouches(tx);
 
 	const get = (tx: Db, id: string): Contact | undefined => {
 		const row = tx
@@ -353,7 +392,7 @@ export function createContactBook(
 		if (!c) throw new ContactError("not_found", "unknown contact");
 		return c;
 	};
-	const trustVouches = () => readTrustControlPlaneVouches(db);
+	const trustVouches = () => trustIn(db);
 
 	const book: ContactBook = {
 		list(opts = {}) {
@@ -406,9 +445,16 @@ export function createContactBook(
 			},
 		}),
 		trustsControlPlaneVouches: trustVouches,
+		trustVouchesPinned: () => pin !== undefined,
 		setTrustControlPlaneVouches(on) {
 			if (typeof on !== "boolean") {
 				throw new ContactError("invalid_input", "expected a boolean");
+			}
+			if (pin !== undefined) {
+				throw new ContactError(
+					"pinned",
+					`trusting control-plane vouches is set by ${TRUST_VOUCHES_ENV} for this device (${pin ? "on" : "off"}); change it there`,
+				);
 			}
 			db.transaction((tx) => {
 				tx.prepare(
@@ -438,7 +484,7 @@ export function createContactBook(
 			const l = checkName(label, "label");
 			return db.transaction((tx) => {
 				const c = mustGet(tx, deviceId);
-				if (!isTrustedContact(c, readTrustControlPlaneVouches(tx))) {
+				if (!isTrustedContact(c, trustIn(tx))) {
 					throw new ContactError(
 						"invalid_input",
 						`only a verified contact can be an own device (${c.status === "unverified" ? UNVERIFIED_HINT : c.status})`,
@@ -545,7 +591,7 @@ export function createContactBook(
 			};
 			db.transaction((tx) => {
 				const t = now();
-				const trust = readTrustControlPlaneVouches(tx);
+				const trust = trustIn(tx);
 				const seen = new Set<string>();
 				for (const entry of list.contacts) {
 					const d = entry.device;

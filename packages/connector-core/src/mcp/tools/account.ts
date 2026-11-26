@@ -92,6 +92,7 @@ async function status(ctx: ToolContext): Promise<string> {
 		pauseStatusLine(currentPause(rt)),
 		`Dialogs: ${bridge.dialogStatus()}`,
 		`Dispatch mode: ${rt.dispatcher.mode}${readDispatchSettings(rt.store.db).mode ? " (device setting)" : ""}`,
+		`Control-plane vouches: ${rt.session.contacts.trustsControlPlaneVouches() ? "trusted" : "not trusted"}${rt.session.contacts.trustVouchesPinned() ? " (fixed by the deployment)" : " (device setting; only the user changes it, in a terminal)"}`,
 		`Workspace: ${p?.workspace.folders.join(", ") || "-"}`,
 		...(await keyLines(ctx)),
 		...(rt.harness.accountStatusLines?.(rt.env, process.platform, {

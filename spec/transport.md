@@ -380,7 +380,10 @@ could list any device with keys of its choice. A contact is trusted (sending, op
 policy, own-device label, name lookup) only when its keys were pinned by the connect flow
 (PAKE), or, as the single exception, when the device is configured locally to trust
 control-plane vouches AND the link is `vouched`. That setting is never taken from the
-server (not from discovery, not from the contact list) and is off by default. The
+server (not from discovery, not from the contact list) and is off by default. A
+deployment that starts the client from a trusted parent process may fix it in the
+client's environment (`COLLAB_TRUST_CONTROL_PLANE_VOUCHES`, client documentation); that
+is still a local setting, never one the server sends. The
 `link` flag alone gives no protection against a malicious server; the local opt-in is
 the security boundary. Every other listed contact is unverified: shown to the user as
 "unverified, connect with a code" and not used for anything. Its items are acked and

@@ -101,6 +101,11 @@ Bash deny rule below.
 | `COLLAB_RETENTION_DAYS`       | days decrypted content is kept on the device (1-3650, default 30)         |
 | `COLLAB_HOOK_ADAPTER`         | default `--adapter` for `collab hook`                                     |
 
+`COLLAB_TRUST_CONTROL_PLANE_VOUCHES`: `1` trusts contacts the control plane vouches for,
+any other non-empty value does not. While it is set it overrides `contacts
+trust-vouches` (nothing is stored, and the command answers `pinned`); for deployments
+that start the client from a trusted parent process.
+
 ## Security
 
 Prompts (connect confirmation, task approval, result check, trust-vouches) are your

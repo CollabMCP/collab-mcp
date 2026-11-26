@@ -115,12 +115,24 @@ Messages take the same path without the task engine. Spec:
 | the agent (model)                                            | doing the work it is asked to do                                       | policy changes, approvals, connect codes, trust settings: those are user dialogs                  |
 | user dialogs (MCP elicitation)                               | the user's decisions                                                   | -                                                                                                 |
 | Claude Code configuration, collab binary                     | trusted base (can answer dialogs, set `COLLAB_*`)                      | must not be changeable by the agent                                                               |
+| parent process of a headless client (hosting deployment)     | trusted base (sets `COLLAB_*`, such as the vouch pin below)            | must not be changeable by the agent                                                               |
 | device data dir (`device.db`, review files), plugin data dir | trusted base (policies, trust, held messages, the files behind checks) | must not be readable or writable by the agent                                                     |
 
 - A contact is trusted only when its keys were pinned by the connect flow (CPace with the
   code), or, if the user opted in locally, when the control plane vouched for it. Keys
   never change silently: different keys from the server put the contact in "needs
   reconnecting".
+- The opt-in to vouches is a stored device setting changed only in a confirmed terminal
+  dialog (`collab contacts trust-vouches on`), or fixed by the environment:
+  `COLLAB_TRUST_CONTROL_PLANE_VOUCHES=1` (on; any other non-empty value: off), read when
+  a process opens the device store. While it is set it overrides the stored setting,
+  nothing is written (unset, the stored setting applies again), and neither the CLI
+  nor a tool can change it (`pinned`). It is meant for a deployment that starts the
+  client headless as a child of a trusted server process (an installer that writes
+  `COLLAB_*` into the harness configuration is the same trusted base). Set it for
+  every process that opens the device store; a process without it uses the stored
+  setting. An agent that can start the client itself with this variable could equally
+  rewrite `device.db`: the boundary stays the harness and process configuration.
 - The server's "same account" flag and the account handle are hints. The own-device
   label is set only by the user.
 - Dialogs hold only against an agent that cannot run code or write files as the user

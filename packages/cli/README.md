@@ -104,7 +104,9 @@ keychain; `keychain` or unset: use it when available; anything else is a
 usage error), `COLLAB_DEVICE_NAME` (name registered with the server; default
 the host name), `COLLAB_HOOK_ADAPTER` (default adapter of `collab hook`
 when `--adapter` is not given; it never makes a process a hook run, see
-Hooks).
+Hooks), `COLLAB_TRUST_CONTROL_PLANE_VOUCHES` (`1`: trust control-plane
+vouches, any other non-empty value: do not; overrides `contacts
+trust-vouches` while set, which then answers `pinned`; nothing is stored).
 
 The browser is started without a shell: `open` (macOS), `rundll32.exe
 url.dll,FileProtocolHandler <url>` by absolute path (Windows, and WSL via

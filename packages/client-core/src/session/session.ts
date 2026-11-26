@@ -131,6 +131,11 @@ export interface ClientSessionOptions {
 	sendTimeoutMs?: number;
 	backoff?: BackoffOptions;
 	now?: () => number;
+	/**
+	 * Environment of the process (default process.env): read for
+	 * COLLAB_TRUST_CONTROL_PLANE_VOUCHES when the contact book is created.
+	 */
+	env?: Readonly<Record<string, string | undefined>>;
 }
 
 export type SessionEvent =
@@ -373,6 +378,7 @@ function assembleSession(
 	const contacts = createContactBook(store, {
 		now,
 		ownDeviceId: device.deviceId,
+		...(options.env ? { env: options.env } : {}),
 	});
 	const inbox = createInbox(store, {
 		now,

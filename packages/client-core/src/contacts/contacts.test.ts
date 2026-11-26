@@ -26,6 +26,8 @@ import {
 	createContactBook,
 	isRemovedByPeer,
 	removedByPeerText,
+	TRUST_VOUCHES_ENV,
+	trustVouchesPin,
 	UNVERIFIED_HINT,
 } from "./contacts.ts";
 import {
@@ -357,6 +359,108 @@ describe("trust rule", () => {
 			expect(r).toMatchObject({ status, on: false });
 		}
 		expect(book.trustsControlPlaneVouches()).toBe(false);
+	});
+
+	test("COLLAB_TRUST_CONTROL_PLANE_VOUCHES pins the setting while set, writes nothing", async () => {
+		expect(trustVouchesPin({})).toBeUndefined();
+		expect(trustVouchesPin({ [TRUST_VOUCHES_ENV]: " " })).toBeUndefined();
+		expect(trustVouchesPin({ [TRUST_VOUCHES_ENV]: "1" })).toBe(true);
+		expect(trustVouchesPin({ [TRUST_VOUCHES_ENV]: "0" })).toBe(false);
+		// An unclear value never loosens trust.
+		expect(trustVouchesPin({ [TRUST_VOUCHES_ENV]: "true" })).toBe(false);
+
+		const pinned = createContactBook(store, {
+			ownDeviceId: own.id,
+			env: { [TRUST_VOUCHES_ENV]: "1" },
+		});
+		expect(pinned.trustVouchesPinned()).toBe(true);
+		expect(pinned.trustsControlPlaneVouches()).toBe(true);
+		// The stored setting is untouched (still off).
+		expect(book.trustsControlPlaneVouches()).toBe(false);
+		expect(book.trustVouchesPinned()).toBe(false);
+
+		// A new vouched link becomes a trusted contact at the next sync, with no
+		// local name or handle: it is found by its device id only.
+		const p = peer();
+		expect(
+			pinned.applyServerList({ contacts: [entry(p, { link: "vouched" })] })
+				.added,
+		).toEqual([p.id]);
+		expect(pinned.get(p.id)).toMatchObject({
+			status: "active",
+			keySource: "vouched",
+			localName: "",
+			handle: null,
+		});
+		expect(pinned.trusted(p.id)).toBeDefined();
+		expect(pinned.find(p.id)).toHaveLength(1);
+		expect(pinned.find("laptop")).toEqual([]);
+
+		// Neither the raw setter nor a confirmed dialog can change it.
+		expect(() => pinned.setTrustControlPlaneVouches(false)).toThrow(
+			expect.objectContaining({ code: "pinned" }),
+		);
+		const asked: UserPromptRequest[] = [];
+		const confirm: UserPrompter = {
+			canPrompt: () => true,
+			async ask(request) {
+				asked.push(request);
+				return { kind: "policy_change", choice: "confirm" } as never;
+			},
+		};
+		expect(
+			await requestTrustVouchesChange(pinned, confirm, false),
+		).toMatchObject({ status: "pinned", on: true });
+		expect(asked).toEqual([]);
+		expect(pinned.trusted(p.id)).toBeDefined();
+
+		// Without the variable the stored setting (off) applies again: the
+		// vouched contact is not trusted, and the next sync downgrades it.
+		expect(book.trusted(p.id)).toBeUndefined();
+		book.applyServerList({ contacts: [entry(p, { link: "vouched" })] });
+		expect(book.get(p.id)).toMatchObject({
+			status: "unverified",
+			keySource: "server",
+		});
+
+		// Pinned off: a stored "on" does not count, and cannot be set either.
+		book.setTrustControlPlaneVouches(true);
+		const off = createContactBook(store, {
+			ownDeviceId: own.id,
+			env: { [TRUST_VOUCHES_ENV]: "0" },
+		});
+		expect(off.trustsControlPlaneVouches()).toBe(false);
+		off.applyServerList({ contacts: [entry(p, { link: "vouched" })] });
+		expect(off.trusted(p.id)).toBeUndefined();
+		expect(await requestTrustVouchesChange(off, confirm, true)).toMatchObject({
+			status: "pinned",
+			on: false,
+		});
+		expect(asked).toEqual([]);
+	});
+
+	test("a vouched contact the control plane withdrew comes back vouched when linked again", () => {
+		book.setTrustControlPlaneVouches(true);
+		const p = peer();
+		book.applyServerList({ contacts: [entry(p, { link: "vouched" })] });
+		book.setLocalName(p.id, "alice");
+		// Withdrawn (the server no longer lists it): removed, not by this user.
+		expect(book.applyServerList({ contacts: [] }).removed).toEqual([p.id]);
+		expect(book.get(p.id)).toMatchObject({
+			status: "removed",
+			statusReason: "server_missing",
+		});
+		expect(isRemovedByPeer(book.get(p.id) as never)).toBe(true);
+		// Linked again: trusted again at the next sync, the local name kept.
+		const r = book.applyServerList({
+			contacts: [entry(p, { link: "vouched" })],
+		});
+		expect(r.restored).toEqual([p.id]);
+		expect(book.trusted(p.id)).toMatchObject({ localName: "alice" });
+		// A contact this user removed stays removed whatever the server lists.
+		book.remove(p.id);
+		book.applyServerList({ contacts: [entry(p, { link: "vouched" })] });
+		expect(book.get(p.id)?.status).toBe("removed");
 	});
 
 	test("a link that is no longer vouched makes the contact unverified", () => {

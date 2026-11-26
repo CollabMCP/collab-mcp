@@ -2,6 +2,7 @@ import {
 	type AccountStatus,
 	accountStatus,
 	closeDevice,
+	createContactBook,
 	createDispatcher,
 	type DispatchMode,
 	type KeystoreStatus,
@@ -39,6 +40,12 @@ export interface StatusReport {
 	/** What is paused: the whole device (since), and paused running sessions. */
 	paused: ReturnType<typeof pauseStatus>;
 	account: AccountStatus;
+	/**
+	 * Whether contacts vouched for by the control plane are trusted (the
+	 * effective setting), and whether COLLAB_TRUST_CONTROL_PLANE_VOUCHES
+	 * fixes it.
+	 */
+	trustControlPlaneVouches: { on: boolean; pinned: boolean };
 	warnings: string[];
 }
 
@@ -76,6 +83,7 @@ function textReport(r: StatusReport): string[] {
 		`Dispatch:    ${r.dispatch.mode ?? "not set (each connector uses its default)"}`,
 		`Account:     ${accountLine(r.account)}`,
 		`Paused:      ${pauseStatusText(r.paused)}`,
+		`Vouches:     ${r.trustControlPlaneVouches.on ? "trusted (contacts the control plane links are used without a code)" : "not trusted (only contacts connected with a code)"}${r.trustControlPlaneVouches.pinned ? " (set by COLLAB_TRUST_CONTROL_PLANE_VOUCHES)" : ""}`,
 	);
 	if (r.warnings.length) {
 		lines.push("", "Warnings:", ...r.warnings.map((w) => `  - ${w}`));
@@ -106,6 +114,7 @@ export const statusCommand: Command = {
 				throw toCliError(error);
 			}
 			const st = storeStatus(store);
+			const contacts = createContactBook(store, { env: ctx.env });
 			if (st.deviceId === null) throw new Error("device missing after open");
 			const report: StatusReport = {
 				version: CLI_VERSION,
@@ -127,6 +136,10 @@ export const statusCommand: Command = {
 				dispatch: { mode: readDispatchSettings(store.db).mode ?? null },
 				paused: pauseStatus(createDispatcher({ store, defaultMode: "routed" })),
 				account: accountStatus(store),
+				trustControlPlaneVouches: {
+					on: contacts.trustsControlPlaneVouches(),
+					pinned: contacts.trustVouchesPinned(),
+				},
 				warnings: st.warnings,
 			};
 			ctx.out.result(report, () => textReport(report));

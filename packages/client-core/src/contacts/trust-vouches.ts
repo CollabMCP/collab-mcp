@@ -6,8 +6,10 @@
 // `policy_change` prompt whose description is generated here from local data
 // (never by the model). Turning it off only tightens trust and needs no
 // prompt. Connectors and the CLI use this function; the raw
-// `ContactBook.setTrustControlPlaneVouches` is for the deployment's installer
-// and tests only.
+// `ContactBook.setTrustControlPlaneVouches` is for tests (and installers that
+// own the device store). A deployment that starts the client as a child
+// process pins the setting instead with COLLAB_TRUST_CONTROL_PLANE_VOUCHES
+// (contacts.ts): while it is set, this function changes nothing (`pinned`).
 
 import {
 	POLICY_CHANGE_OPTIONS,
@@ -24,9 +26,12 @@ export interface TrustVouchesChangeOutcome {
 	 * `applied`: the setting is now `on`. `unchanged`: it already was.
 	 * `cannot_prompt`, `dismissed`, `rejected`: nothing changed (the user
 	 * was not asked, closed the prompt, or said no). `stale`: the setting
-	 * changed while the prompt was open; nothing was written.
+	 * changed while the prompt was open; nothing was written. `pinned`:
+	 * COLLAB_TRUST_CONTROL_PLANE_VOUCHES fixes the setting; nothing was
+	 * asked or written.
 	 */
 	status:
+		| "pinned"
 		| "applied"
 		| "unchanged"
 		| "cannot_prompt"
@@ -92,6 +97,8 @@ export async function requestTrustVouchesChange(
 		affected,
 	});
 	if (current === on) return result("unchanged");
+	// The deployment fixed it (trusted base): no dialog can override it.
+	if (book.trustVouchesPinned()) return result("pinned");
 	if (!on) {
 		book.setTrustControlPlaneVouches(false);
 		return result("applied");

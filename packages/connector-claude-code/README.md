@@ -126,7 +126,10 @@ Tools (12, strict zod inputs, short descriptions; Claude Code names them
   handle, then device id; never by the server's display name. "my laptop"
   matches only a confirmed own-device label; a handle matches as the full
   `handle@host`, or as the short handle when exactly one trusted contact
-  has it. Accepting vouches stays a CLI setting: no tool can turn it on.
+  has it. Accepting vouches stays a CLI setting: no tool can turn it on. A deployment
+  can fix it with `COLLAB_TRUST_CONTROL_PLANE_VOUCHES` (`1` on, anything else off) in
+  the environment the client starts with; then the CLI cannot change it either, and
+  the account status says so.
 - Item ids are chosen by senders and unique per sender only: `inbox read`
   and `send_message replyTo` fail with `ambiguous_item` when two senders
   used the id (pass `from`, or `to` for a reply, which scopes the lookup).

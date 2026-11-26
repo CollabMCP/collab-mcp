@@ -16,7 +16,9 @@ export {
 	MAX_LOCAL_NAME_LENGTH,
 	readTrustControlPlaneVouches,
 	removedByPeerText,
+	TRUST_VOUCHES_ENV,
 	TRUST_VOUCHES_META_KEY,
+	trustVouchesPin,
 	UNVERIFIED_HINT,
 } from "./contacts.ts";
 export {
