@@ -515,7 +515,8 @@ or "connect me with this colleague"), never automatically on `device.registered`
 Vouching every registered device makes trust in the user's other devices equal to
 possession of an account token. Clients trust vouched links only with a local opt-in
 (`transport.md` section 6.2), but a control plane that vouches carelessly undoes that
-protection for every user who opted in.
+protection for every user who opted in. Organization-managed deployments: see
+"Organization-managed links" below.
 
 Retries: exponential backoff starting at 5 seconds, doubling up to 1 hour, each delay
 multiplied by a random factor in [0.5, 1). After 30 failed attempts, or when an event
@@ -526,6 +527,37 @@ itself, never events that also concern another account).
 
 The built-in control plane has no event consumer: events are logged at debug level and
 deleted right away.
+
+### Organization-managed links
+
+A control plane may manage organizations whose members' devices are linked to each other
+automatically. For such a deployment the following replaces "initiated and confirmed"
+of the "Vouched links" rule above, and nothing else:
+
+- Joining an organization is the confirmation. A user joins by an action the user takes
+  or accepts in the control plane (creating the organization, accepting an invitation);
+  being added by someone else without the user's acceptance does not count. From then
+  on the control plane may create vouched contacts (`POST /contacts`) between the
+  user's devices and the devices of the other members of that organization.
+- New devices: a device registered by a member is linked only after the user confirmed
+  that device outside the relay (the `device.registered` notice of this section, or a
+  step-up through `canRegisterDevice`), never on `device.registered` alone.
+- Withdrawal: when two users no longer share an organization (a member leaves or is
+  removed, the organization is deleted), the control plane must remove the vouched
+  contacts it created between their devices (`DELETE /contacts/:deviceA/:deviceB`,
+  section 6, with `scope=vouched`). Contacts the users made themselves with a connect
+  code are not the organization's to remove.
+- Users decide over the control plane: after a `contact.removed` with `by: "device"`
+  (or without `by`), the control plane must not link that pair again, even while both
+  users share an organization, unless a user asks for it. A removal with
+  `by: "control_plane"` may be followed by a new link.
+- Disclosure: the control plane should tell users, before they join, that the devices
+  of the organization's members are linked automatically, and that a device trusts such
+  links only when it is set to trust control-plane vouches: the user then trusts the
+  control plane (and the server operator) to vouch for the members' keys, instead of
+  checking them with a connect code (`transport.md` section 6.2). A deployment that
+  starts its clients itself may set that trust for them
+  (`COLLAB_TRUST_CONTROL_PLANE_VOUCHES`, client documentation); it should say so too.
 
 ## 8. Built-in control plane
 
