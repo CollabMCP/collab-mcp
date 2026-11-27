@@ -541,7 +541,10 @@ of the "Vouched links" rule above, and nothing else:
   user's devices and the devices of the other members of that organization.
 - New devices: a device registered by a member is linked only after the user confirmed
   that device outside the relay (the `device.registered` notice of this section, or a
-  step-up through `canRegisterDevice`), never on `device.registered` alone.
+  step-up through `canRegisterDevice`), or when the control plane registered the device
+  itself: it started the login on behalf of a client it runs for the user, bound the
+  device id at authorization (`device_id`), and `canRegisterDevice` admits only that
+  device. Never on `device.registered` alone.
 - Withdrawal: when two users no longer share an organization (a member leaves or is
   removed, the organization is deleted), the control plane must remove the vouched
   contacts it created between their devices (`DELETE /contacts/:deviceA/:deviceB`,
