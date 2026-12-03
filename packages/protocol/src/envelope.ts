@@ -7,7 +7,7 @@ import {
 	seal,
 	sign,
 	verify,
-} from "@collab-mcp/crypto";
+} from "@collabmcp/crypto";
 import { z } from "zod";
 import { type CborValue, decodeCanonical, encodeCanonical } from "./cbor.ts";
 import { DeliveryClass } from "./delivery.ts";

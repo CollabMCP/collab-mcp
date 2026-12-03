@@ -7,7 +7,7 @@ import {
 	singleLine,
 	TaskHints,
 	ThreadId,
-} from "@collab-mcp/protocol";
+} from "@collabmcp/protocol";
 import type { Db } from "../store/db.ts";
 import { nameTaken } from "./repo.ts";
 import { deriveNeedsDialog } from "./rules.ts";

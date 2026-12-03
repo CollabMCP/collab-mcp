@@ -5,13 +5,13 @@
 // device ids are protocol-validated ids, not free text, and are listed
 // unframed so the agent can act on exactly these items.
 
-import { frameUntrusted } from "@collab-mcp/cli";
+import { frameUntrusted } from "@collabmcp/cli";
 import type {
 	ContactBook,
 	DispatchItem,
 	InboxItem,
 	ReportStyle,
-} from "@collab-mcp/client-core";
+} from "@collabmcp/client-core";
 
 export interface SummaryItem {
 	senderDeviceId: string;

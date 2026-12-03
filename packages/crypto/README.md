@@ -1,4 +1,4 @@
-# @collab-mcp/crypto
+# @collabmcp/crypto
 
 The collab-mcp encryption core (`spec/crypto.md`, `spec/pake.md`): device keys, Ed25519
 signatures, HPKE Auth mode, wrapped key storage and the CPace PAKE. It is implemented in
@@ -16,7 +16,7 @@ Using the package needs no Rust toolchain: the compiled WebAssembly modules are 
 | `crate/`                         | Cargo crate `collab-mcp-crypto`: the library and, for `wasm32`, the wasm-bindgen bindings    |
 | `crate/src/testing.rs`           | TEST ONLY fixed-randomness helpers, behind the cargo feature `unsafe-testing`                |
 | `src/`                           | TypeScript wrapper: argument type checks, opaque handle classes, error translation           |
-| `src/testing/`                   | TEST ONLY subpath `@collab-mcp/crypto/testing` (uses the `unsafe-testing` build)             |
+| `src/testing/`                   | TEST ONLY subpath `@collabmcp/crypto/testing` (uses the `unsafe-testing` build)              |
 | `src/generated/prod`, `/testing` | Build output: wasm-bindgen glue and the WebAssembly module as base64. Committed, do not edit |
 | `scripts/build-wasm.ts`          | Rebuilds `src/generated` (or checks that it is up to date)                                   |
 | `scripts/node-smoke.mjs`         | Loads the package under plain Node and runs every operation                                  |
@@ -58,7 +58,7 @@ failures, mutual interoperability, identical decisions on mutated inputs). One d
 is known: `randomBytes(n)` for `65536 < n <= 1048576` works here, as the spec says, and
 throws a `RangeError` in the reference (a limit of the library it calls).
 
-`@collab-mcp/crypto/testing` exports the fixed-randomness helpers used to build test
+`@collabmcp/crypto/testing` exports the fixed-randomness helpers used to build test
 vectors (`unsafeDeviceKeysFromSecrets`, `unsafeWrapDeviceKeysWithNonce`,
 `unsafeSealWithIkmE`, `unsafeOpenWithInfo`, `unsafeCpaceInitiatorWithScalar`,
 `unsafeCpaceResponderWithScalar`). They run in a second WebAssembly module; never import

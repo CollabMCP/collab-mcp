@@ -4,7 +4,7 @@ import type {
 	ConnectResult,
 	ConnectWindow,
 	PolicyProposalLimiter,
-} from "@collab-mcp/client-core";
+} from "@collabmcp/client-core";
 import type { RequestHandlerExtra } from "@modelcontextprotocol/sdk/shared/protocol.js";
 import type {
 	ServerNotification,

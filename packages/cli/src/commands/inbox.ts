@@ -2,8 +2,8 @@ import {
 	type InboxFilter,
 	type InboxItem,
 	MAX_LIST_LIMIT,
-} from "@collab-mcp/client-core";
-import { DeviceId, isUuidV7 } from "@collab-mcp/protocol";
+} from "@collabmcp/client-core";
+import { DeviceId, isUuidV7 } from "@collabmcp/protocol";
 import type { CliContext, Command, ParsedInput } from "../command.ts";
 import { CliError, UsageError } from "../errors.ts";
 import { toJsonLine } from "../output.ts";

@@ -7,7 +7,7 @@ import {
 	openRuntime as openCoreRuntime,
 	type ReportActivityResult,
 	reportActivity as reportCoreActivity,
-} from "@collab-mcp/connector-core";
+} from "@collabmcp/connector-core";
 import { claudeCodeProfile } from "../profile.ts";
 
 export {
@@ -26,7 +26,7 @@ export {
 	type RuntimePrompter,
 	readGitRemote,
 	resolveWorkspace,
-} from "@collab-mcp/connector-core";
+} from "@collabmcp/connector-core";
 export {
 	type ClaudeCodeEnv,
 	ENV,

@@ -2,13 +2,13 @@
 
 These packages are published to npm, all at the same version:
 
-| Package                      | What it is                                                   |
-| ---------------------------- | ------------------------------------------------------------ |
-| `@collab-mcp/crypto`         | the encryption core (Rust compiled to WebAssembly, embedded) |
-| `@collab-mcp/protocol`       | schemas, envelopes, the task state machine                   |
-| `@collab-mcp/client-core`    | device store, networking, contacts, tasks, policies          |
-| `@collab-mcp/cli`            | the `collab` command and the CLI commands as a library       |
-| `@collab-mcp/connector-core` | the harness-neutral MCP server, tools and dialogs            |
+| Package                     | What it is                                                   |
+| --------------------------- | ------------------------------------------------------------ |
+| `@collabmcp/crypto`         | the encryption core (Rust compiled to WebAssembly, embedded) |
+| `@collabmcp/protocol`       | schemas, envelopes, the task state machine                   |
+| `@collabmcp/client-core`    | device store, networking, contacts, tasks, policies          |
+| `@collabmcp/cli`            | the `collab` command and the CLI commands as a library       |
+| `@collabmcp/connector-core` | the harness-neutral MCP server, tools and dialogs            |
 
 The connectors and the plugin are not published this way.
 
@@ -52,7 +52,7 @@ or a deprecation first, named in the release notes.
 
 ## One-time setup
 
-Done once per package, by an owner of the npm organization:
+Done once per package, by an owner of the npm organization `collabmcp`:
 
 1. **The first version by hand.** npm can only configure trusted publishing on a package
    that exists, so the first version is published from a maintainer's machine, logged in
@@ -61,11 +61,11 @@ Done once per package, by an owner of the npm organization:
    ```
    bun run release:pack --version 0.1.0
    cd out/release/tarballs
-   npm publish collab-mcp-crypto-0.1.0.tgz --access public
-   npm publish collab-mcp-protocol-0.1.0.tgz --access public
-   npm publish collab-mcp-client-core-0.1.0.tgz --access public
-   npm publish collab-mcp-cli-0.1.0.tgz --access public
-   npm publish collab-mcp-connector-core-0.1.0.tgz --access public
+   npm publish collabmcp-crypto-0.1.0.tgz --access public
+   npm publish collabmcp-protocol-0.1.0.tgz --access public
+   npm publish collabmcp-client-core-0.1.0.tgz --access public
+   npm publish collabmcp-cli-0.1.0.tgz --access public
+   npm publish collabmcp-connector-core-0.1.0.tgz --access public
    ```
 
    Then tag that commit `v0.1.0` and push the tag; the workflow finds every package

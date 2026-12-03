@@ -8,7 +8,7 @@
 // anything a message carries. The real directory arrives with the contacts
 // work package (WP3.3); until then `emptyContactDirectory` fails closed.
 
-import { DEVICE_ID_PATTERN, type DeviceId } from "@collab-mcp/protocol";
+import { DEVICE_ID_PATTERN, type DeviceId } from "@collabmcp/protocol";
 import { PolicyError } from "./errors.ts";
 
 /** What this device knows locally about a contact device. */

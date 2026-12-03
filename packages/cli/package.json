@@ -1,5 +1,5 @@
 {
-	"name": "@collab-mcp/cli",
+	"name": "@collabmcp/cli",
 	"version": "0.0.0",
 	"private": true,
 	"type": "module",
@@ -20,7 +20,7 @@
 		"build:binary": "bun scripts/build-binary.ts"
 	},
 	"dependencies": {
-		"@collab-mcp/protocol": "workspace:*",
-		"@collab-mcp/client-core": "workspace:*"
+		"@collabmcp/protocol": "workspace:*",
+		"@collabmcp/client-core": "workspace:*"
 	}
 }

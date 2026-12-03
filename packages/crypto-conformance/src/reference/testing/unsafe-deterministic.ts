@@ -7,7 +7,7 @@
  * breaks confidentiality (ChaCha20 keystream reuse), and fixed device secrets
  * are not secret.
  *
- * Other packages reach it only through the `@collab-mcp/crypto/testing`
+ * Other packages reach it only through the `@collabmcp/crypto/testing`
  * subpath, and only from tests and test-only vector builders (each package
  * has a test that enforces this).
  */

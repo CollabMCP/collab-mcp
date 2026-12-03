@@ -13,8 +13,8 @@ import {
 	type TaskRecord,
 	type UserPrompter,
 	type WithheldReason,
-} from "@collab-mcp/client-core";
-import { isUuidV7, MAX_RESULT_OUTPUT_BYTES } from "@collab-mcp/protocol";
+} from "@collabmcp/client-core";
+import { isUuidV7, MAX_RESULT_OUTPUT_BYTES } from "@collabmcp/protocol";
 import type { CliContext, Command, ParsedInput } from "../command.ts";
 import { toCliError } from "../device.ts";
 import { CliError, EXIT, UsageError } from "../errors.ts";

@@ -1,6 +1,6 @@
 // HTTP calls to the relay server's /v1 API (spec/transport.md section 6).
 
-import type { DeviceKeys } from "@collab-mcp/crypto";
+import type { DeviceKeys } from "@collabmcp/crypto";
 import {
 	buildDeviceRegistration,
 	ContactList,
@@ -8,7 +8,7 @@ import {
 	ErrorCode,
 	SUPPORTED_PROTOCOL_VERSIONS,
 	signDeviceRequest,
-} from "@collab-mcp/protocol";
+} from "@collabmcp/protocol";
 import {
 	DEFAULT_HTTP_TIMEOUT_MS,
 	errorText,

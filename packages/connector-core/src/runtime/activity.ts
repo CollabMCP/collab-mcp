@@ -2,7 +2,7 @@
 // runs in its own short-lived process, finds the MCP server's instance by
 // the harness session id and records user activity on it.
 
-import type { Store } from "@collab-mcp/client-core";
+import type { Store } from "@collabmcp/client-core";
 import type { Env, HarnessProfile } from "../harness.ts";
 import { openConnectorDispatcher, openConnectorStore } from "./device.ts";
 

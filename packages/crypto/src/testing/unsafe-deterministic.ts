@@ -1,7 +1,7 @@
 /**
  * TEST ONLY. Deterministic variants of key generation, wrapping, sealing and
  * CPace with fixed, caller-chosen "randomness", used to reproduce test vectors.
- * The first three functions are the exports of `@collab-mcp/crypto/testing`;
+ * The first three functions are the exports of `@collabmcp/crypto/testing`;
  * the others exist for the cross-implementation tests.
  *
  * Never import this module from production code and never export it from
@@ -107,7 +107,7 @@ export function unsafeSealWithIkmE(
 	);
 }
 
-// ---- not part of @collab-mcp/crypto/testing: for the cross-implementation tests ----
+// ---- not part of @collabmcp/crypto/testing: for the cross-implementation tests ----
 
 /** HPKE Auth open with an explicit `info` (the public `open` fixes `info`). */
 export function unsafeOpenWithInfo(

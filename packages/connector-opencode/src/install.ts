@@ -3,7 +3,7 @@
 // $XDG_CONFIG_HOME/opencode, else ~/.config/opencode):
 //
 // - plugins/collab.js: the self-contained plugin (src of
-//   @collab-mcp/opencode-plugin) and this install's options. The plugin
+//   @collabmcp/opencode-plugin) and this install's options. The plugin
 //   registers the MCP server and the permission rules for collab's tools.
 // - opencode.json: global `policies` deny rules (project config cannot relax
 //   them) that keep OpenCode's file and shell tools away from the collab data
@@ -29,12 +29,12 @@ import {
 } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, isAbsolute, join, resolve } from "node:path";
-import { agentEnvironmentVar, CliError, type Command } from "@collab-mcp/cli";
-import { resolveDataDir } from "@collab-mcp/client-core";
+import { agentEnvironmentVar, CliError, type Command } from "@collabmcp/cli";
+import { resolveDataDir } from "@collabmcp/client-core";
 import {
 	type CollabPluginOptions,
 	collabPlugin,
-} from "@collab-mcp/opencode-plugin";
+} from "@collabmcp/opencode-plugin";
 import { DIALOGS_ENV, DIALOGS_WARNING } from "./profile.ts";
 
 export { DIALOGS_WARNING } from "./profile.ts";

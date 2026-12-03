@@ -6,7 +6,7 @@ import {
 	devicePublicKeys,
 	sign,
 	verify,
-} from "@collab-mcp/crypto";
+} from "@collabmcp/crypto";
 import { z } from "zod";
 import { type CborValue, decodeCanonical, encodeCanonical } from "./cbor.ts";
 import { MAX_ENVELOPE_BYTES } from "./envelope.ts";

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { CLI_VERSION, packageName } from "./index.ts";
 
 test("package is wired", () => {
-	expect(packageName).toBe("@collab-mcp/cli");
+	expect(packageName).toBe("@collabmcp/cli");
 });
 
 test("CLI_VERSION matches package.json", () => {

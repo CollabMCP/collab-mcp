@@ -11,13 +11,13 @@ import { join } from "node:path";
 import {
 	watchLogDetail as coreWatchLogDetail,
 	writeAtomic,
-} from "@collab-mcp/connector-core";
+} from "@collabmcp/connector-core";
 
 export {
 	parseWatchLog,
 	sessionPrefix,
 	type WatchLogEntry,
-} from "@collab-mcp/connector-core";
+} from "@collabmcp/connector-core";
 
 /** `COLLAB_WATCH_DEBUG=1`: also log watcher starts and normal ends. */
 export const WATCH_DEBUG_ENV = "COLLAB_WATCH_DEBUG";

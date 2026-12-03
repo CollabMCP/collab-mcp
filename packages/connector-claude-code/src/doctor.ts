@@ -19,9 +19,9 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readlinkSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { CLI_VERSION, type Command, HOOK_LOG_FILE } from "@collab-mcp/cli";
-import { resolveDataDir } from "@collab-mcp/client-core";
-import { type DeviceView, openDeviceView } from "@collab-mcp/connector-core";
+import { CLI_VERSION, type Command, HOOK_LOG_FILE } from "@collabmcp/cli";
+import { resolveDataDir } from "@collabmcp/client-core";
+import { type DeviceView, openDeviceView } from "@collabmcp/connector-core";
 import {
 	compareVersions,
 	DEFAULT_PROBE,

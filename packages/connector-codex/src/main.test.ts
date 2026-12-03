@@ -6,7 +6,7 @@ import { afterAll, beforeAll, expect, test } from "bun:test";
 import { spawn, spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { tempRoot } from "@collab-mcp/connector-core/testing";
+import { tempRoot } from "@collabmcp/connector-core/testing";
 
 const PKG = fileURLToPath(new URL("..", import.meta.url));
 const MAIN = join(PKG, "src/main.ts");

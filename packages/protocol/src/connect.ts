@@ -7,7 +7,7 @@ import {
 	constantTimeEqual,
 	deviceIdFromSigningKey,
 	randomBytes,
-} from "@collab-mcp/crypto";
+} from "@collabmcp/crypto";
 import { z } from "zod";
 import { type CborValue, decodeCanonical, encodeCanonical } from "./cbor.ts";
 import { DeviceId, UuidV7 } from "./ids.ts";

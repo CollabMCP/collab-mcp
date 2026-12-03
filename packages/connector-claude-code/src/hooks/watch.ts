@@ -43,12 +43,12 @@ import {
 	describeError,
 	type InputStream,
 	readHookPayload,
-} from "@collab-mcp/cli";
+} from "@collabmcp/cli";
 import {
 	DB_FILE_NAME,
 	readReportStyle,
 	resolveDataDir,
-} from "@collab-mcp/client-core";
+} from "@collabmcp/client-core";
 import {
 	ancestorPids,
 	claimNewItems,
@@ -62,7 +62,7 @@ import {
 	processIdentityOf,
 	processNameOf,
 	renderSummary,
-} from "@collab-mcp/connector-core";
+} from "@collabmcp/connector-core";
 import { HARNESS_NAME } from "../runtime/env.ts";
 import { claudeCodeAdapter } from "./adapter.ts";
 import {

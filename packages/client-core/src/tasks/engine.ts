@@ -47,7 +47,7 @@ import {
 	TaskServerFrame,
 	type TaskState,
 	type TaskStatusFrame,
-} from "@collab-mcp/protocol";
+} from "@collabmcp/protocol";
 import type { BaseDispatcher } from "../dispatch/dispatcher.ts";
 import { DispatchError } from "../dispatch/types.ts";
 import { type InboxItem, TOMBSTONE_RETENTION_MS } from "../inbox/inbox.ts";

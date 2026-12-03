@@ -20,14 +20,14 @@ import type {
 	ContactBook,
 	DispatchEvent,
 	ReportStyle,
-} from "@collab-mcp/client-core";
+} from "@collabmcp/client-core";
 import {
 	CONTACT_CONTENT_RULE,
 	fromDispatchItem,
 	nextStepsText,
 	QUIET_RULE,
 	renderSummary,
-} from "@collab-mcp/connector-core";
+} from "@collabmcp/connector-core";
 
 export const CHANNELS_ENV = "COLLAB_CHANNELS";
 

@@ -11,7 +11,7 @@ import {
 	readDispatchSettings,
 	type StoreStatus,
 	storeStatus,
-} from "@collab-mcp/client-core";
+} from "@collabmcp/client-core";
 import type { Command } from "../command.ts";
 import { createCliKeystore, openCliStore, toCliError } from "../device.ts";
 import { CLI_VERSION } from "../version.ts";

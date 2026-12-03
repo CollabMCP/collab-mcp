@@ -6,7 +6,7 @@
 // themselves; the confirmation dialog then states that the agent supplied
 // the code (an injected agent can pass an attacker's code).
 
-import type { ConnectResult } from "@collab-mcp/client-core";
+import type { ConnectResult } from "@collabmcp/client-core";
 import { z } from "zod";
 import type { ConnectorRuntime } from "../../runtime/runtime.ts";
 import { defineTool, type ServerState, type ToolContext } from "../context.ts";

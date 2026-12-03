@@ -1,4 +1,4 @@
-// Runs the shared suite (suite.ts) against the package (@collab-mcp/crypto,
+// Runs the shared suite (suite.ts) against the package (@collabmcp/crypto,
 // Rust compiled to WebAssembly) and against the TypeScript reference
 // implementation kept in ./reference.
 

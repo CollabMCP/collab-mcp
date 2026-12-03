@@ -1,5 +1,5 @@
 {
-	"name": "@collab-mcp/connector-codex",
+	"name": "@collabmcp/connector-codex",
 	"version": "0.0.0",
 	"private": true,
 	"type": "module",
@@ -20,10 +20,10 @@
 		"build:binary": "bun scripts/build-binary.ts"
 	},
 	"dependencies": {
-		"@collab-mcp/cli": "workspace:*",
-		"@collab-mcp/client-core": "workspace:*",
-		"@collab-mcp/connector-core": "workspace:*",
-		"@collab-mcp/protocol": "workspace:*",
+		"@collabmcp/cli": "workspace:*",
+		"@collabmcp/client-core": "workspace:*",
+		"@collabmcp/connector-core": "workspace:*",
+		"@collabmcp/protocol": "workspace:*",
 		"@modelcontextprotocol/sdk": "^1.32.2",
 		"smol-toml": "^1.9.1",
 		"zod": "^4.6.7"

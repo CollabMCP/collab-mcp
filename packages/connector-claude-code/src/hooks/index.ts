@@ -1,4 +1,4 @@
-import type { HookRegistry } from "@collab-mcp/cli";
+import type { HookRegistry } from "@collabmcp/cli";
 import {
 	type ClaudeCodeAdapterOptions,
 	createClaudeCodeAdapter,

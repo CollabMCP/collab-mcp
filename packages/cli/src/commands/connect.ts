@@ -1,4 +1,4 @@
-import type { ConnectResult } from "@collab-mcp/client-core";
+import type { ConnectResult } from "@collabmcp/client-core";
 import type { Command } from "../command.ts";
 import { CliError } from "../errors.ts";
 import { sanitizeForTerminal } from "../prompt/terminal.ts";

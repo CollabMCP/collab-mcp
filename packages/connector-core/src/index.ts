@@ -4,7 +4,7 @@
 // state and what is new for a session. Connector packages add a
 // HarnessProfile and their harness's formats.
 
-export const packageName = "@collab-mcp/connector-core";
+export const packageName = "@collabmcp/connector-core";
 
 export * from "./harness.ts";
 export * from "./hooks/handlers.ts";

@@ -6,7 +6,7 @@ import type {
 	PolicyChangePrompt,
 	ResultCheckPrompt,
 	TaskApprovalPrompt,
-} from "@collab-mcp/client-core";
+} from "@collabmcp/client-core";
 import { sink, stdinOf } from "../fixtures/io.ts";
 import {
 	agentEnvironmentVar,

@@ -1,7 +1,7 @@
 // Structured data (spec/signals.md): what the agent passes as `data` of a
 // message or as a signal, and how received data is shown (as untrusted text).
 
-import { ItemData } from "@collab-mcp/protocol";
+import { ItemData } from "@collabmcp/protocol";
 import { z } from "zod";
 import { ToolError } from "../errors.ts";
 

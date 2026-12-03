@@ -22,7 +22,7 @@ import {
 	type CallMeta,
 	type CallSession,
 	cleanEnvValue,
-} from "@collab-mcp/connector-core";
+} from "@collabmcp/connector-core";
 
 export const SANDBOX_STATE_CAPABILITY = "codex/sandbox-state";
 export const SANDBOX_LAUNCHER_META = "codex/sandbox-launcher";

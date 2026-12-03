@@ -14,8 +14,8 @@ import {
 	type SessionEvent,
 	type Store,
 	UNVERIFIED_HINT,
-} from "@collab-mcp/client-core";
-import { newId } from "@collab-mcp/protocol";
+} from "@collabmcp/client-core";
+import { newId } from "@collabmcp/protocol";
 import type { CliContext } from "./command.ts";
 import { createCliKeystore, openCliStore, toCliError } from "./device.ts";
 import { CliError, UsageError } from "./errors.ts";

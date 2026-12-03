@@ -10,7 +10,7 @@ import {
 	unwrapDeviceKeys,
 	WRAPPING_KEY_LENGTH,
 	wrapDeviceKeys,
-} from "@collab-mcp/crypto";
+} from "@collabmcp/crypto";
 import { isKeyRef, newKeyRef } from "../keystore/encoding.ts";
 import type { KeyStorageKind, Keystore } from "../keystore/types.ts";
 import type { Db } from "./db.ts";

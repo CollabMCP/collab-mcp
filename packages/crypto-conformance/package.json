@@ -1,13 +1,13 @@
 {
-	"name": "@collab-mcp/crypto-conformance",
+	"name": "@collabmcp/crypto-conformance",
 	"version": "0.0.0",
 	"private": true,
 	"type": "module",
 	"license": "Apache-2.0",
-	"description": "Test-only: the conformance suite of the encryption core (@collab-mcp/crypto) and differential tests against an independent TypeScript reference implementation kept here. Never published.",
+	"description": "Test-only: the conformance suite of the encryption core (@collabmcp/crypto) and differential tests against an independent TypeScript reference implementation kept here. Never published.",
 	"exports": {},
 	"dependencies": {
-		"@collab-mcp/crypto": "workspace:*",
+		"@collabmcp/crypto": "workspace:*",
 		"@noble/ciphers": "^2.4.0",
 		"@noble/curves": "^2.4.0",
 		"@noble/hashes": "^2.4.0"

@@ -12,7 +12,7 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { scaled } from "@collab-mcp/client-core/testing";
+import { scaled } from "@collabmcp/client-core/testing";
 import { createDefaultRegistry } from "../cli.ts";
 import { createHookCommand, DEFAULT_HOOK_BUDGETS } from "../commands/hook.ts";
 import { run, stdinOf, tempDir } from "../fixtures/io.ts";

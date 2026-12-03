@@ -14,7 +14,7 @@ import {
 	createDispatcher,
 	type Dispatcher,
 	type InstanceProfile,
-} from "@collab-mcp/client-core";
+} from "@collabmcp/client-core";
 import type { CliContext, Command, ParsedInput } from "../command.ts";
 import { openCliStore, toCliError } from "../device.ts";
 import { CliError, UsageError } from "../errors.ts";

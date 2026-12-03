@@ -38,7 +38,7 @@ import {
 	cpaceResponder,
 	type DevicePublicKeys,
 	randomBytes,
-} from "@collab-mcp/crypto";
+} from "@collabmcp/crypto";
 import {
 	AccountHandle,
 	CONNECT_CONFIRM_TIMEOUT_MS,
@@ -65,7 +65,7 @@ import {
 	parseConnectCode,
 	type RawFrame,
 	ServerHost,
-} from "@collab-mcp/protocol";
+} from "@collabmcp/protocol";
 import type { Contact, ContactBook } from "../contacts/contacts.ts";
 import {
 	escapeName,

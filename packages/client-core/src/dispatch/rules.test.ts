@@ -8,7 +8,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { newId } from "@collab-mcp/protocol";
+import { newId } from "@collabmcp/protocol";
 import { SENDER } from "./fixtures/harness.ts";
 import {
 	canTake,

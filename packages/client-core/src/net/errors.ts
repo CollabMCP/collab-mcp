@@ -1,4 +1,4 @@
-import type { ErrorCode } from "@collab-mcp/protocol";
+import type { ErrorCode } from "@collabmcp/protocol";
 
 export type NetErrorCode =
 	/** The server could not be reached, or answered 5xx. */

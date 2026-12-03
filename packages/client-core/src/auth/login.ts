@@ -6,7 +6,7 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import { DEVICE_ID_PATTERN } from "@collab-mcp/protocol";
+import { DEVICE_ID_PATTERN } from "@collabmcp/protocol";
 import type { Store } from "../store/store.ts";
 import { configureServer, readAccount, writeTokens } from "./account.ts";
 import { discoverServer, type FetchOptions } from "./discovery.ts";

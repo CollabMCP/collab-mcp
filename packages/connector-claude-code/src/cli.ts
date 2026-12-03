@@ -9,7 +9,7 @@ import {
 	type HookRegistry,
 	type RunCliOptions,
 	runCli,
-} from "@collab-mcp/cli";
+} from "@collabmcp/cli";
 import { allowToolsCommand } from "./allow-tools.ts";
 import { doctorCommand } from "./doctor.ts";
 import { registerClaudeCodeHooks } from "./hooks/index.ts";

@@ -12,7 +12,7 @@ import {
 	type ReportStyle,
 	readReportStyle,
 	writeReportStyle,
-} from "@collab-mcp/client-core";
+} from "@collabmcp/client-core";
 import { z } from "zod";
 import { defineTool } from "../context.ts";
 import { ToolError } from "../errors.ts";

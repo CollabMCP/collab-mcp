@@ -27,8 +27,8 @@ import {
 	type TaskHandle,
 	type UserPrompter,
 	type Workspace,
-} from "@collab-mcp/client-core";
-import { newId } from "@collab-mcp/protocol";
+} from "@collabmcp/client-core";
+import { newId } from "@collabmcp/protocol";
 import type { Env, HarnessEnv, HarnessProfile } from "../harness.ts";
 import { hookStateDir, writeConnectionMarker } from "../hooks/state.ts";
 import {

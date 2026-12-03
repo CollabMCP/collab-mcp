@@ -1,10 +1,10 @@
-# @collab-mcp/connector-opencode
+# @collabmcp/connector-opencode
 
 collab for OpenCode 2 (2.3 or later; OpenCode 1.x plugins do not run in 2.x):
-the shared connector (`@collab-mcp/connector-core`) with an OpenCode
+the shared connector (`@collabmcp/connector-core`) with an OpenCode
 profile, the `opencode` hook adapter, an idle watcher and an installer, plus
 the OpenCode plugin in `packages/opencode-plugin`
-(`@collab-mcp/opencode-plugin`). Everything runs from one binary,
+(`@collabmcp/opencode-plugin`). Everything runs from one binary,
 `collab-opencode` (`src/main.ts`; `bun run build:binary` builds
 `dist/bin/collab-opencode`). Verified against the OpenCode 2.3.2 source and
 docs and loaded into a real OpenCode 2.3.0 server (plugin load, MCP server

@@ -4,7 +4,7 @@ import {
 	readSendReceipts,
 	writeContactSendReceipts,
 	writeSendReceipts,
-} from "@collab-mcp/client-core";
+} from "@collabmcp/client-core";
 import type { Command } from "../command.ts";
 import { openCliStore, toCliError } from "../device.ts";
 import { UsageError } from "../errors.ts";

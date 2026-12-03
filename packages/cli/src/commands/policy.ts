@@ -13,8 +13,8 @@ import {
 	readReportStyle,
 	storeStatus,
 	writeReportStyle,
-} from "@collab-mcp/client-core";
-import { DEVICE_ID_PATTERN } from "@collab-mcp/protocol";
+} from "@collabmcp/client-core";
+import { DEVICE_ID_PATTERN } from "@collabmcp/protocol";
 import type { Command } from "../command.ts";
 import { openCliStore, toCliError } from "../device.ts";
 import { UsageError } from "../errors.ts";

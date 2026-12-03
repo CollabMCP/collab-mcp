@@ -9,7 +9,7 @@ import {
 	TaskError,
 	type TaskHandle,
 	type TaskRecord,
-} from "@collab-mcp/client-core";
+} from "@collabmcp/client-core";
 import { z } from "zod";
 import { deferKeys, itemKey } from "../../hooks/state.ts";
 import type { ConnectorRuntime } from "../../runtime/runtime.ts";

@@ -10,7 +10,7 @@
 // sent anywhere), so nobody else can test guesses of a key against an id.
 
 import { createHmac, randomBytes } from "node:crypto";
-import { base64UrlDecode, base64UrlEncode } from "@collab-mcp/protocol";
+import { base64UrlDecode, base64UrlEncode } from "@collabmcp/protocol";
 import type { Db } from "../store/db.ts";
 
 export const MAX_IDEMPOTENCY_KEY_LENGTH = 128;

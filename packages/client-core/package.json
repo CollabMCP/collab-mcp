@@ -1,5 +1,5 @@
 {
-	"name": "@collab-mcp/client-core",
+	"name": "@collabmcp/client-core",
 	"version": "0.0.0",
 	"private": true,
 	"type": "module",
@@ -13,7 +13,7 @@
 		"./testing": "./src/testing/workers.ts"
 	},
 	"dependencies": {
-		"@collab-mcp/protocol": "workspace:*",
-		"@collab-mcp/crypto": "workspace:*"
+		"@collabmcp/protocol": "workspace:*",
+		"@collabmcp/crypto": "workspace:*"
 	}
 }

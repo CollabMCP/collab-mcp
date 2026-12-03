@@ -10,7 +10,7 @@ import {
 	type UserPromptKind,
 	type UserPromptRequest,
 	type UserPromptResponse,
-} from "@collab-mcp/client-core";
+} from "@collabmcp/client-core";
 import type { InputStream, Writer } from "../command.ts";
 
 /** What a CLI command adds to a core prompt (shown as part of it). */

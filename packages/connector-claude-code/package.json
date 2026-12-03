@@ -1,5 +1,5 @@
 {
-	"name": "@collab-mcp/connector-claude-code",
+	"name": "@collabmcp/connector-claude-code",
 	"version": "0.0.0",
 	"private": true,
 	"type": "module",
@@ -22,11 +22,11 @@
 		"build:plugin": "bun scripts/build-plugin.ts"
 	},
 	"dependencies": {
-		"@collab-mcp/cli": "workspace:*",
-		"@collab-mcp/client-core": "workspace:*",
-		"@collab-mcp/connector-core": "workspace:*",
-		"@collab-mcp/crypto": "workspace:*",
-		"@collab-mcp/protocol": "workspace:*",
+		"@collabmcp/cli": "workspace:*",
+		"@collabmcp/client-core": "workspace:*",
+		"@collabmcp/connector-core": "workspace:*",
+		"@collabmcp/crypto": "workspace:*",
+		"@collabmcp/protocol": "workspace:*",
 		"@modelcontextprotocol/sdk": "^1.32.2",
 		"zod": "^4.6.7"
 	}

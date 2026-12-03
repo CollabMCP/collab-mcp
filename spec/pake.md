@@ -131,7 +131,7 @@ the code. This is prevented three times over:
    available to be reflected while A is still waiting for Tb.
 3. The connect flow checks that the peer AD is not the device's own AD (see below).
 
-## API (`@collab-mcp/crypto`)
+## API (`@collabmcp/crypto`)
 
 The API is a pair of role-bound, single-use session objects. The ISK never leaves
 the module: the objects choose the correct peer role for verification themselves and

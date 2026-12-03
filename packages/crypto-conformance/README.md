@@ -1,8 +1,8 @@
-# @collab-mcp/crypto-conformance
+# @collabmcp/crypto-conformance
 
 Test-only package (private, never published). It holds:
 
-- the conformance suite of the encryption core, `@collab-mcp/crypto` (Rust compiled to
+- the conformance suite of the encryption core, `@collabmcp/crypto` (Rust compiled to
   WebAssembly), and
 - `src/reference`: an independent TypeScript implementation of the same specification on
   `@noble/*`. It was the production implementation until the Rust module replaced it and

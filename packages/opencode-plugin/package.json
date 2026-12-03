@@ -1,5 +1,5 @@
 {
-	"name": "@collab-mcp/opencode-plugin",
+	"name": "@collabmcp/opencode-plugin",
 	"version": "0.0.0",
 	"private": true,
 	"type": "module",

@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { appendHookLog } from "@collab-mcp/cli";
-import type { DeviceView } from "@collab-mcp/connector-core";
+import { appendHookLog } from "@collabmcp/cli";
+import type { DeviceView } from "@collabmcp/connector-core";
 import {
 	collectDoctorReport,
 	type DoctorOptions,

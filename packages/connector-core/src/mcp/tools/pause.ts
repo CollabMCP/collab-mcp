@@ -8,7 +8,7 @@
 // a dialog. The pause itself stays visible: status line, account status and
 // one line at the next prompt (hooks/handlers.ts).
 
-import { isPaused, readReportStyle } from "@collab-mcp/client-core";
+import { isPaused, readReportStyle } from "@collabmcp/client-core";
 import { claimNewItems } from "../../hooks/pending.ts";
 import { deviceViewOf } from "../../hooks/store.ts";
 import {

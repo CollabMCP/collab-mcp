@@ -5,8 +5,8 @@ import {
 	createDispatcher,
 	emptyContactDirectory,
 	openStore,
-} from "@collab-mcp/client-core";
-import { newId } from "@collab-mcp/protocol";
+} from "@collabmcp/client-core";
+import { newId } from "@collabmcp/protocol";
 import { z } from "zod";
 import {
 	type Harness,

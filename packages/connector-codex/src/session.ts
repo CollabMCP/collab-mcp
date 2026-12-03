@@ -15,8 +15,8 @@ import {
 	describeError,
 	type HookEventName,
 	type HookHandlerContext,
-} from "@collab-mcp/cli";
-import { readReportStyle } from "@collab-mcp/client-core";
+} from "@collabmcp/cli";
+import { readReportStyle } from "@collabmcp/client-core";
 import {
 	type CallMeta,
 	type ConnectorRuntime,
@@ -35,7 +35,7 @@ import {
 	renderSummary,
 	type ServerExtension,
 	watchLogDetail,
-} from "@collab-mcp/connector-core";
+} from "@collabmcp/connector-core";
 import { z } from "zod";
 import { codexExecutableOf, isModelCall } from "./meta.ts";
 import { HARNESS_ID } from "./profile.ts";

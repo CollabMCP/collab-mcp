@@ -1,5 +1,5 @@
-import { NetError, type SendResult } from "@collab-mcp/client-core";
-import { ItemData, isUuidV7, newId, sameItemData } from "@collab-mcp/protocol";
+import { NetError, type SendResult } from "@collabmcp/client-core";
+import { ItemData, isUuidV7, newId, sameItemData } from "@collabmcp/protocol";
 import type { Command } from "../command.ts";
 import { CliError, EXIT, UsageError } from "../errors.ts";
 import { peerJson, peerLabel } from "../render.ts";

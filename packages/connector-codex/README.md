@@ -1,7 +1,7 @@
-# @collab-mcp/connector-codex
+# @collabmcp/connector-codex
 
 collab for the OpenAI Codex CLI: the shared connector
-(`@collab-mcp/connector-core`) with a Codex profile, a hook tool for Codex's
+(`@collabmcp/connector-core`) with a Codex profile, a hook tool for Codex's
 lifecycle hooks, an idle watcher and an installer. Everything runs from one
 binary, `collab-codex` (`src/main.ts`; `bun run build:binary` builds
 `dist/bin/collab-codex`). Verified against the Codex 0.170 source and docs.

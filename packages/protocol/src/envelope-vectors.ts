@@ -3,7 +3,7 @@
  * index.ts. See spec/envelopes.md section 12.
  *
  * Fully deterministic: the HPKE ephemeral key of each case is derived from a
- * fixed `ikmE` with the test-only `@collab-mcp/crypto/testing` helper, so
+ * fixed `ikmE` with the test-only `@collabmcp/crypto/testing` helper, so
  * every field (including enc and ciphertext) is a function of the inputs.
  * That subpath must only be imported by test-only code like this module.
  */
@@ -14,8 +14,8 @@ import {
 	HPKE_INFO,
 	sign,
 	unwrapDeviceKeys,
-} from "@collab-mcp/crypto";
-import { unsafeSealWithIkmE } from "@collab-mcp/crypto/testing";
+} from "@collabmcp/crypto";
+import { unsafeSealWithIkmE } from "@collabmcp/crypto/testing";
 import { xchacha20poly1305 } from "@noble/ciphers/chacha.js";
 import { hkdf } from "@noble/hashes/hkdf.js";
 import { sha256 } from "@noble/hashes/sha2.js";

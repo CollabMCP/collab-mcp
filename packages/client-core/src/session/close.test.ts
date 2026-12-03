@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { CryptoError, sign, verify } from "@collab-mcp/crypto";
+import { CryptoError, sign, verify } from "@collabmcp/crypto";
 import { createKeystore } from "../keystore/keystore.ts";
 import { NetError } from "../net/errors.ts";
 import { openStore, type Store } from "../store/store.ts";

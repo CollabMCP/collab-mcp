@@ -10,7 +10,7 @@ import {
 	type Env,
 	type HarnessProfile,
 	readCollabEnv,
-} from "@collab-mcp/connector-core";
+} from "@collabmcp/connector-core";
 import { callSessionOf, dataDirProtection, isModelCall } from "./meta.ts";
 
 export const HARNESS_ID = "codex";

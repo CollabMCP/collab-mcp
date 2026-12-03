@@ -10,7 +10,7 @@ import {
 	type Keystore,
 	openStore,
 	type Store,
-} from "@collab-mcp/client-core";
+} from "@collabmcp/client-core";
 import type { Env } from "../harness.ts";
 
 /** The connector runs several sessions per device: routed is its default. */

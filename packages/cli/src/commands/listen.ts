@@ -2,7 +2,7 @@ import {
 	contentRetentionMs,
 	createTaskEngine,
 	type SessionEvent,
-} from "@collab-mcp/client-core";
+} from "@collabmcp/client-core";
 import type { CliContext, Command } from "../command.ts";
 import { toJsonLine } from "../output.ts";
 import { sanitizeForTerminal } from "../prompt/terminal.ts";

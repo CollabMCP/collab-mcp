@@ -6,7 +6,7 @@ import {
 	deviceIdFromSigningKey,
 	devicePublicKeys,
 	generateDeviceKeys,
-} from "@collab-mcp/crypto";
+} from "@collabmcp/crypto";
 import { decodeCanonical, encodeCanonical } from "./cbor.ts";
 import {
 	CONNECT_AD_DOMAIN,

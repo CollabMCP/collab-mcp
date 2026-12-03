@@ -4,7 +4,7 @@ import {
 	devicePublicKeys,
 	disposeDeviceKeys,
 	generateDeviceKeys,
-} from "@collab-mcp/crypto";
+} from "@collabmcp/crypto";
 import {
 	decodeFrame,
 	encodeFrame,
@@ -12,7 +12,7 @@ import {
 	type OutgoingFrame,
 	type RawFrame,
 	verifyConnectChallenge,
-} from "@collab-mcp/protocol";
+} from "@collabmcp/protocol";
 import type { TokenManager } from "../auth/tokens.ts";
 import {
 	type ConnectionEvent,

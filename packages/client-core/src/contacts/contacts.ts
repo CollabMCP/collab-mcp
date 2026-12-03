@@ -19,7 +19,7 @@
 // when the user confirmed it locally for a trusted contact; the server's
 // same-account flag is a hint.
 
-import { constantTimeEqual, deviceIdFromSigningKey } from "@collab-mcp/crypto";
+import { constantTimeEqual, deviceIdFromSigningKey } from "@collabmcp/crypto";
 import {
 	AccountHandle,
 	base64UrlDecode,
@@ -28,7 +28,7 @@ import {
 	type DeviceId,
 	ServerHost,
 	SupportedProtocolVersions,
-} from "@collab-mcp/protocol";
+} from "@collabmcp/protocol";
 import type { ContactDirectory, ContactRecord } from "../policy/contacts.ts";
 import type { Db, Row } from "../store/db.ts";
 import type { Store } from "../store/store.ts";

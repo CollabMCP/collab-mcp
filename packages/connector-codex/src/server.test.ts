@@ -6,8 +6,8 @@ import {
 	type HarnessOptions,
 	startHarness,
 	tempRoot,
-} from "@collab-mcp/connector-core/testing";
-import { newId } from "@collab-mcp/protocol";
+} from "@collabmcp/connector-core/testing";
+import { newId } from "@collabmcp/protocol";
 import type { ElicitResult } from "@modelcontextprotocol/sdk/types.js";
 import { codexProfile } from "./profile.ts";
 import { type CodexMcpServer, createCodexMcpServer } from "./server.ts";

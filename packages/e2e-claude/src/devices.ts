@@ -21,8 +21,8 @@ import {
 	type UserPrompter,
 	type UserPromptRequest,
 	writeReportStyle,
-} from "@collab-mcp/client-core";
-import { newId } from "@collab-mcp/protocol";
+} from "@collabmcp/client-core";
+import { newId } from "@collabmcp/protocol";
 import { pause, waitUntil } from "./util.ts";
 
 /** Above the connector's 400 ms fast-accept limit: a person reading. */

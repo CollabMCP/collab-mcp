@@ -7,7 +7,7 @@
 // It ends on its own after 20 s.
 
 import { writeFileSync } from "node:fs";
-import { ancestorPids } from "@collab-mcp/connector-core";
+import { ancestorPids } from "@collabmcp/connector-core";
 import {
 	DEFAULT_PROBE,
 	findClaudeProcess,

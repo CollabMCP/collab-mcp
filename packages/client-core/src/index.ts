@@ -1,4 +1,4 @@
-export const packageName = "@collab-mcp/client-core";
+export const packageName = "@collabmcp/client-core";
 export * from "./auth/index.ts";
 export * from "./connect/index.ts";
 export * from "./contacts/index.ts";

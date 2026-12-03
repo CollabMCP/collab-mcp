@@ -16,7 +16,7 @@
 // (symlinks, atomic write, unreadable files) is in settings-file.ts.
 
 import { posix, win32 } from "node:path";
-import { CliError, type Command, UsageError } from "@collab-mcp/cli";
+import { CliError, type Command, UsageError } from "@collabmcp/cli";
 import { LAUNCHER_NAME, WINDOWS_LAUNCHER_NAME } from "./hooks/launcher.ts";
 import {
 	claudeConfigDir,

@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { isUuidV7 } from "@collab-mcp/protocol";
+import { isUuidV7 } from "@collabmcp/protocol";
 import { openStore, type Store } from "../store/store.ts";
 import {
 	IDEMPOTENCY_SECRET_META_KEY,

@@ -5,9 +5,9 @@
 
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import type { Command, Output } from "@collab-mcp/cli";
-import { DB_FILE_NAME, resolveDataDir } from "@collab-mcp/client-core";
-import { hookStateDir } from "@collab-mcp/connector-core";
+import type { Command, Output } from "@collabmcp/cli";
+import { DB_FILE_NAME, resolveDataDir } from "@collabmcp/client-core";
+import { hookStateDir } from "@collabmcp/connector-core";
 import { DEFAULT_PROBE, trackProcess } from "./hooks/watch.ts";
 import {
 	sessionPrefix,

@@ -30,8 +30,8 @@ describe("publishedManifest", () => {
 			"packages/connector-core",
 		);
 		const deps = out.dependencies as Record<string, string>;
-		expect(deps["@collab-mcp/client-core"]).toBe("1.2.3");
-		expect(deps["@collab-mcp/crypto"]).toBe("1.2.3");
+		expect(deps["@collabmcp/client-core"]).toBe("1.2.3");
+		expect(deps["@collabmcp/crypto"]).toBe("1.2.3");
 		expect(deps["@modelcontextprotocol/sdk"]).toBe(
 			manifest("connector-core").dependencies["@modelcontextprotocol/sdk"],
 		);

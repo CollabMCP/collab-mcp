@@ -12,7 +12,7 @@ import {
 	deviceIdFromSigningKey,
 	devicePublicKeys,
 	generateDeviceKeys,
-} from "@collab-mcp/crypto";
+} from "@collabmcp/crypto";
 import {
 	type ConnectFailureReason,
 	connectCi,
@@ -21,7 +21,7 @@ import {
 	newId,
 	parseConnectCode,
 	type RawFrame,
-} from "@collab-mcp/protocol";
+} from "@collabmcp/protocol";
 import { type ContactBook, createContactBook } from "../contacts/contacts.ts";
 import { openStore, type Store } from "../store/store.ts";
 import {

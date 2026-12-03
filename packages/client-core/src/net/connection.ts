@@ -3,7 +3,7 @@
 // backoff and jitter, token refresh before every (re)connect, close codes.
 // Uses the global WebSocket (Node 22+, Bun).
 
-import type { DeviceKeys } from "@collab-mcp/crypto";
+import type { DeviceKeys } from "@collabmcp/crypto";
 import {
 	ChallengeFrame,
 	CLOSE_CODES,
@@ -20,7 +20,7 @@ import {
 	SUPPORTED_PROTOCOL_VERSIONS,
 	signConnectChallenge,
 	WelcomeFrame,
-} from "@collab-mcp/protocol";
+} from "@collabmcp/protocol";
 import { errorText } from "../auth/discovery.ts";
 import { AuthError } from "../auth/errors.ts";
 import type { TokenManager } from "../auth/tokens.ts";

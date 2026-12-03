@@ -3,7 +3,7 @@
 // deterministically; the watcher is covered by the interactive scenarios.
 
 import { join } from "node:path";
-import { newId } from "@collab-mcp/protocol";
+import { newId } from "@collabmcp/protocol";
 import type { Harness } from "./harness.ts";
 import { HeadlessSession, type Turn } from "./headless.ts";
 import {

@@ -40,7 +40,7 @@ import {
 	type UserPromptRequest,
 	type UserPromptResponse,
 	writeReviewFile,
-} from "@collab-mcp/client-core";
+} from "@collabmcp/client-core";
 import type { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import type {
 	ElicitRequestFormParams,

@@ -1,6 +1,6 @@
 // Row mapping for the dispatcher tables (schema version 3). Internal.
 
-import type { TaskHints } from "@collab-mcp/protocol";
+import type { TaskHints } from "@collabmcp/protocol";
 import type { Db, Row } from "../store/db.ts";
 import type {
 	DispatchEvent,

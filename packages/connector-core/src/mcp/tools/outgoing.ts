@@ -12,7 +12,7 @@ import {
 	type ContentSendApproval,
 	requestContentCheck,
 	type TaskRecord,
-} from "@collab-mcp/client-core";
+} from "@collabmcp/client-core";
 import type { ToolContext } from "../context.ts";
 import { ToolError } from "../errors.ts";
 

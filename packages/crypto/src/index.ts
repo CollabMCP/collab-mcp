@@ -1,8 +1,8 @@
-// @collab-mcp/crypto: the encryption core (spec/crypto.md, spec/pake.md).
+// @collabmcp/crypto: the encryption core (spec/crypto.md, spec/pake.md).
 // Implemented in Rust (crate/), compiled to WebAssembly (src/generated) and
 // wrapped here. The export list is pinned by tests in this package and in
 // packages/crypto-conformance.
-export const packageName = "@collab-mcp/crypto";
+export const packageName = "@collabmcp/crypto";
 
 export { constantTimeEqual, randomBytes } from "./bytes.ts";
 export {

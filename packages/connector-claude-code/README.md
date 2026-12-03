@@ -1,4 +1,4 @@
-# @collab-mcp/connector-claude-code
+# @collabmcp/connector-claude-code
 
 The Claude Code plugin `collab`: MCP server, hooks, slash commands (skills),
 optional live mode via channels, and a status line segment. It only
@@ -7,7 +7,7 @@ binary, `collab-claude` (`src/main.ts`).
 
 The harness-neutral parts (MCP server and tools, dialogs, per-session
 runtime, hook handlers, summary texts, report state) live in
-`@collab-mcp/connector-core` (`packages/connector-core`), shared with the
+`@collabmcp/connector-core` (`packages/connector-core`), shared with the
 Codex and OpenCode connectors. This package adds the Claude Code profile
 (`src/profile.ts`: harness id `claude-code`, texts, `CLAUDE_*` environment,
 the `claude` process as harness pid), the hook adapter, the watcher, the

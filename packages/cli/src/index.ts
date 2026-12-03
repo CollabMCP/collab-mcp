@@ -1,7 +1,7 @@
 // Public API of the CLI package, for packages that plug in commands or hook
 // adapters (see README.md).
 
-export const packageName = "@collab-mcp/cli";
+export const packageName = "@collabmcp/cli";
 
 export {
 	CommandLineError,

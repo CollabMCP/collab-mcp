@@ -1,12 +1,12 @@
 // The API of the encryption core as one structural type, generic in the
 // (opaque, implementation-specific) device key handle. Two implementations are
-// assigned to it below without a cast: the package itself (@collab-mcp/crypto,
+// assigned to it below without a cast: the package itself (@collabmcp/crypto,
 // Rust compiled to WebAssembly) and the independent TypeScript implementation
 // on @noble/* kept in ./reference for differential testing. The reference is
 // test-only: nothing outside this package imports it.
 
-import * as rustApi from "@collab-mcp/crypto";
-import * as rustTesting from "@collab-mcp/crypto/testing";
+import * as rustApi from "@collabmcp/crypto";
+import * as rustTesting from "@collabmcp/crypto/testing";
 import * as tsApi from "./reference/index.ts";
 import * as tsTesting from "./reference/testing/unsafe-deterministic.ts";
 

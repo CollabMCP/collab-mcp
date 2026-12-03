@@ -22,7 +22,7 @@ import {
 	openStore,
 	type ReportStyle,
 	writeReportStyle,
-} from "@collab-mcp/client-core";
+} from "@collabmcp/client-core";
 import { type ClaudeAuth, resolveAuth } from "./auth.ts";
 import {
 	type ClaudeDevice,

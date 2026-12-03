@@ -1,5 +1,5 @@
 // The collab MCP server for Claude Code: the shared server
-// (@collab-mcp/connector-core) with the Claude Code profile and live mode
+// (@collabmcp/connector-core) with the Claude Code profile and live mode
 // via channels (opt-in, COLLAB_CHANNELS=1). One process per Claude Code
 // session.
 
@@ -10,7 +10,7 @@ import {
 	createCollabMcpServer as createCoreServer,
 	type ServerExtension,
 	startMcpServer as startCoreServer,
-} from "@collab-mcp/connector-core";
+} from "@collabmcp/connector-core";
 import {
 	CHANNEL_INSTRUCTIONS,
 	channelsEnabled,
@@ -22,7 +22,7 @@ export {
 	type CollabMcpServer,
 	SERVER_NAME,
 	TOOLS,
-} from "@collab-mcp/connector-core";
+} from "@collabmcp/connector-core";
 
 /** Live mode: `claude/channel` events for items assigned to this session. */
 const channelsExtension: ServerExtension = (host) =>

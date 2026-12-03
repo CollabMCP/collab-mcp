@@ -1,8 +1,8 @@
 // Public API of the Claude Code connector: the shared connector
-// (@collab-mcp/connector-core) with the Claude Code profile bound, plus the
+// (@collabmcp/connector-core) with the Claude Code profile bound, plus the
 // Claude Code parts (hook adapter, launcher, status line, channels, CLI).
 
-export * from "@collab-mcp/connector-core";
+export * from "@collabmcp/connector-core";
 export * from "./channels/index.ts";
 export * from "./cli.ts";
 export * from "./hooks/adapter.ts";
@@ -39,4 +39,4 @@ export {
 	statuslineCount,
 } from "./statusline.ts";
 
-export const packageName = "@collab-mcp/connector-claude-code";
+export const packageName = "@collabmcp/connector-claude-code";

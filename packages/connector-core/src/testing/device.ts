@@ -5,13 +5,13 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { openStore, type ReceivePolicy } from "@collab-mcp/client-core";
+import { openStore, type ReceivePolicy } from "@collabmcp/client-core";
 import {
 	deviceIdFromSigningKey,
 	devicePublicKeys,
 	generateDeviceKeys,
-} from "@collab-mcp/crypto";
-import { type ItemPayload, newId } from "@collab-mcp/protocol";
+} from "@collabmcp/crypto";
+import { type ItemPayload, newId } from "@collabmcp/protocol";
 import { type DeviceView, deviceViewOf } from "../hooks/store.ts";
 
 export const SESSION_ID = "6a1c2a8e-test-session";

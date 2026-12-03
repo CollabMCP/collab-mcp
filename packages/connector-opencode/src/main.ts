@@ -16,7 +16,7 @@ import {
 	installHookGuard,
 	isHookProcess,
 	logUncaughtHookError,
-} from "@collab-mcp/cli/hook-guard";
+} from "@collabmcp/cli/hook-guard";
 
 const argv = process.argv.slice(2);
 const mcpMode = argv[0] === "mcp";
@@ -52,7 +52,7 @@ if (mcpMode) {
 	let code: number;
 	try {
 		const { createConnectorCli } = await import("./cli.ts");
-		const { runCli } = await import("@collab-mcp/cli");
+		const { runCli } = await import("@collabmcp/cli");
 		const { registry, hooks } = createConnectorCli();
 		code = await runCli(argv, { registry, hooks });
 	} catch (error) {

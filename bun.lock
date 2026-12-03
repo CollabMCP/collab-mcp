@@ -11,86 +11,86 @@
       },
     },
     "packages/cli": {
-      "name": "@collab-mcp/cli",
+      "name": "@collabmcp/cli",
       "version": "0.0.0",
       "bin": {
         "collab": "./src/main.ts",
       },
       "dependencies": {
-        "@collab-mcp/client-core": "workspace:*",
-        "@collab-mcp/protocol": "workspace:*",
+        "@collabmcp/client-core": "workspace:*",
+        "@collabmcp/protocol": "workspace:*",
       },
     },
     "packages/client-core": {
-      "name": "@collab-mcp/client-core",
+      "name": "@collabmcp/client-core",
       "version": "0.0.0",
       "dependencies": {
-        "@collab-mcp/crypto": "workspace:*",
-        "@collab-mcp/protocol": "workspace:*",
+        "@collabmcp/crypto": "workspace:*",
+        "@collabmcp/protocol": "workspace:*",
       },
     },
     "packages/connector-claude-code": {
-      "name": "@collab-mcp/connector-claude-code",
+      "name": "@collabmcp/connector-claude-code",
       "version": "0.0.0",
       "bin": {
         "collab-claude": "./src/main.ts",
       },
       "dependencies": {
-        "@collab-mcp/cli": "workspace:*",
-        "@collab-mcp/client-core": "workspace:*",
-        "@collab-mcp/connector-core": "workspace:*",
-        "@collab-mcp/crypto": "workspace:*",
-        "@collab-mcp/protocol": "workspace:*",
+        "@collabmcp/cli": "workspace:*",
+        "@collabmcp/client-core": "workspace:*",
+        "@collabmcp/connector-core": "workspace:*",
+        "@collabmcp/crypto": "workspace:*",
+        "@collabmcp/protocol": "workspace:*",
         "@modelcontextprotocol/sdk": "^1.32.2",
         "zod": "^4.6.7",
       },
     },
     "packages/connector-codex": {
-      "name": "@collab-mcp/connector-codex",
+      "name": "@collabmcp/connector-codex",
       "version": "0.0.0",
       "bin": {
         "collab-codex": "./src/main.ts",
       },
       "dependencies": {
-        "@collab-mcp/cli": "workspace:*",
-        "@collab-mcp/client-core": "workspace:*",
-        "@collab-mcp/connector-core": "workspace:*",
-        "@collab-mcp/protocol": "workspace:*",
+        "@collabmcp/cli": "workspace:*",
+        "@collabmcp/client-core": "workspace:*",
+        "@collabmcp/connector-core": "workspace:*",
+        "@collabmcp/protocol": "workspace:*",
         "@modelcontextprotocol/sdk": "^1.32.2",
         "smol-toml": "^1.9.1",
         "zod": "^4.6.7",
       },
     },
     "packages/connector-core": {
-      "name": "@collab-mcp/connector-core",
+      "name": "@collabmcp/connector-core",
       "version": "0.0.0",
       "dependencies": {
-        "@collab-mcp/cli": "workspace:*",
-        "@collab-mcp/client-core": "workspace:*",
-        "@collab-mcp/crypto": "workspace:*",
-        "@collab-mcp/protocol": "workspace:*",
+        "@collabmcp/cli": "workspace:*",
+        "@collabmcp/client-core": "workspace:*",
+        "@collabmcp/crypto": "workspace:*",
+        "@collabmcp/protocol": "workspace:*",
         "@modelcontextprotocol/sdk": "^1.32.2",
         "zod": "^4.6.7",
       },
     },
     "packages/connector-opencode": {
-      "name": "@collab-mcp/connector-opencode",
+      "name": "@collabmcp/connector-opencode",
       "version": "0.0.0",
       "bin": {
         "collab-opencode": "./src/main.ts",
       },
       "dependencies": {
-        "@collab-mcp/cli": "workspace:*",
-        "@collab-mcp/client-core": "workspace:*",
-        "@collab-mcp/connector-core": "workspace:*",
-        "@collab-mcp/opencode-plugin": "workspace:*",
-        "@collab-mcp/protocol": "workspace:*",
+        "@collabmcp/cli": "workspace:*",
+        "@collabmcp/client-core": "workspace:*",
+        "@collabmcp/connector-core": "workspace:*",
+        "@collabmcp/opencode-plugin": "workspace:*",
+        "@collabmcp/protocol": "workspace:*",
         "@modelcontextprotocol/sdk": "^1.32.2",
         "zod": "^4.6.7",
       },
     },
     "packages/crypto": {
-      "name": "@collab-mcp/crypto",
+      "name": "@collabmcp/crypto",
       "version": "0.0.0",
       "devDependencies": {
         "@noble/curves": "^2.4.0",
@@ -98,32 +98,32 @@
       },
     },
     "packages/crypto-conformance": {
-      "name": "@collab-mcp/crypto-conformance",
+      "name": "@collabmcp/crypto-conformance",
       "version": "0.0.0",
       "dependencies": {
-        "@collab-mcp/crypto": "workspace:*",
+        "@collabmcp/crypto": "workspace:*",
         "@noble/ciphers": "^2.4.0",
         "@noble/curves": "^2.4.0",
         "@noble/hashes": "^2.4.0",
       },
     },
     "packages/e2e-claude": {
-      "name": "@collab-mcp/e2e-claude",
+      "name": "@collabmcp/e2e-claude",
       "version": "0.0.0",
       "dependencies": {
-        "@collab-mcp/client-core": "workspace:*",
-        "@collab-mcp/protocol": "workspace:*",
+        "@collabmcp/client-core": "workspace:*",
+        "@collabmcp/protocol": "workspace:*",
       },
     },
     "packages/opencode-plugin": {
-      "name": "@collab-mcp/opencode-plugin",
+      "name": "@collabmcp/opencode-plugin",
       "version": "0.0.0",
     },
     "packages/protocol": {
-      "name": "@collab-mcp/protocol",
+      "name": "@collabmcp/protocol",
       "version": "0.0.0",
       "dependencies": {
-        "@collab-mcp/crypto": "workspace:*",
+        "@collabmcp/crypto": "workspace:*",
         "cborg": "^7.0.0",
         "zod": "^4.6.7",
       },
@@ -156,27 +156,27 @@
 
     "@biomejs/cli-win32-x64": ["@biomejs/cli-win32-x64@2.6.7", "", { "os": "win32", "cpu": "x64" }, "sha512-uYfH+n+IAtVz3lh7m6JxdjxfJ3WCvAJDE3spHIUbU955V42oKymlhiQiu92fAhXZb7KOjvRcrfImySQbc1MFFg=="],
 
-    "@collab-mcp/cli": ["@collab-mcp/cli@workspace:packages/cli"],
+    "@collabmcp/cli": ["@collabmcp/cli@workspace:packages/cli"],
 
-    "@collab-mcp/client-core": ["@collab-mcp/client-core@workspace:packages/client-core"],
+    "@collabmcp/client-core": ["@collabmcp/client-core@workspace:packages/client-core"],
 
-    "@collab-mcp/connector-claude-code": ["@collab-mcp/connector-claude-code@workspace:packages/connector-claude-code"],
+    "@collabmcp/connector-claude-code": ["@collabmcp/connector-claude-code@workspace:packages/connector-claude-code"],
 
-    "@collab-mcp/connector-codex": ["@collab-mcp/connector-codex@workspace:packages/connector-codex"],
+    "@collabmcp/connector-codex": ["@collabmcp/connector-codex@workspace:packages/connector-codex"],
 
-    "@collab-mcp/connector-core": ["@collab-mcp/connector-core@workspace:packages/connector-core"],
+    "@collabmcp/connector-core": ["@collabmcp/connector-core@workspace:packages/connector-core"],
 
-    "@collab-mcp/connector-opencode": ["@collab-mcp/connector-opencode@workspace:packages/connector-opencode"],
+    "@collabmcp/connector-opencode": ["@collabmcp/connector-opencode@workspace:packages/connector-opencode"],
 
-    "@collab-mcp/crypto": ["@collab-mcp/crypto@workspace:packages/crypto"],
+    "@collabmcp/crypto": ["@collabmcp/crypto@workspace:packages/crypto"],
 
-    "@collab-mcp/crypto-conformance": ["@collab-mcp/crypto-conformance@workspace:packages/crypto-conformance"],
+    "@collabmcp/crypto-conformance": ["@collabmcp/crypto-conformance@workspace:packages/crypto-conformance"],
 
-    "@collab-mcp/e2e-claude": ["@collab-mcp/e2e-claude@workspace:packages/e2e-claude"],
+    "@collabmcp/e2e-claude": ["@collabmcp/e2e-claude@workspace:packages/e2e-claude"],
 
-    "@collab-mcp/opencode-plugin": ["@collab-mcp/opencode-plugin@workspace:packages/opencode-plugin"],
+    "@collabmcp/opencode-plugin": ["@collabmcp/opencode-plugin@workspace:packages/opencode-plugin"],
 
-    "@collab-mcp/protocol": ["@collab-mcp/protocol@workspace:packages/protocol"],
+    "@collabmcp/protocol": ["@collabmcp/protocol@workspace:packages/protocol"],
 
     "@hono/node-server": ["@hono/node-server@2.1.8", "", { "peerDependencies": { "hono": "^4 || ^5.0.0-0" } }, "sha512-jdf7FHh6A1lzjpHHQUgxsg2GeER2vMetnAOfeActzcoli6jamlK+NAwL6Dsr5Fl3BS3tYUQzCdtZjU8Qxv7bEA=="],
 

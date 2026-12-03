@@ -10,8 +10,8 @@ import {
 	type HookRegistry,
 	type RunCliOptions,
 	runCli,
-} from "@collab-mcp/cli";
-import { createHookHandlers } from "@collab-mcp/connector-core";
+} from "@collabmcp/cli";
+import { createHookHandlers } from "@collabmcp/connector-core";
 import { opencodeAdapter } from "./adapter.ts";
 import { installCommand } from "./install.ts";
 import { HARNESS_ID, RESOLVE } from "./profile.ts";

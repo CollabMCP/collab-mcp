@@ -3,7 +3,7 @@ import {
 	readAccount,
 	resolveServerUrl,
 	SERVER_URL_ENV,
-} from "@collab-mcp/client-core";
+} from "@collabmcp/client-core";
 import type { Command } from "../command.ts";
 import { toCliError } from "../device.ts";
 import { UsageError } from "../errors.ts";

@@ -1,4 +1,4 @@
-# @collab-mcp/cli
+# @collabmcp/cli
 
 The `collab` developer CLI and the entry point for harness hooks. Runs under
 Node (22.18+, type stripping: `node src/main.ts`), Bun (`bun src/main.ts`) and
@@ -154,7 +154,7 @@ When a planned command's client-core feature lands, replace the stub module
 package can do the same at runtime:
 
 ```ts
-import { createDefaultRegistry, runCli } from "@collab-mcp/cli";
+import { createDefaultRegistry, runCli } from "@collabmcp/cli";
 
 const registry = createDefaultRegistry();
 registry.replace(inboxCommand); // swap a planned stub
@@ -220,14 +220,14 @@ Harness-specific output shapes belong to the connector. For Claude Code,
 (`hookSpecificOutput.additionalContext` for SessionStart, UserPromptSubmit
 and Stop; on Stop it continues the turn as non-error feedback, `limits: { maxContextChars:
 10_000 }`, `alreadyContinued` from `stop_hook_active`) and builds its own
-binary entry. Install the guard from `@collab-mcp/cli/hook-guard` (Node
+binary entry. Install the guard from `@collabmcp/cli/hook-guard` (Node
 builtins only) before loading anything else:
 
 ```ts
-import { installHookGuard, isHookProcess } from "@collab-mcp/cli/hook-guard";
+import { installHookGuard, isHookProcess } from "@collabmcp/cli/hook-guard";
 
 if (isHookProcess(process.argv.slice(2))) installHookGuard();
-const { createHookRegistry, runCli } = await import("@collab-mcp/cli");
+const { createHookRegistry, runCli } = await import("@collabmcp/cli");
 const hooks = createHookRegistry();
 hooks.addAdapter(claudeCodeAdapter);
 process.exitCode = await runCli(process.argv.slice(2), { hooks });

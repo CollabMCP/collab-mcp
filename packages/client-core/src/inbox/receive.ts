@@ -41,7 +41,7 @@
 // MAX_ITEM_AGE_MS ago are rejected: a replay that outlived its tombstone fails
 // closed instead of bringing a deleted item back.
 
-import type { DeviceKeys } from "@collab-mcp/crypto";
+import type { DeviceKeys } from "@collabmcp/crypto";
 import {
 	EnvelopeError,
 	type EnvelopeHeader,
@@ -50,7 +50,7 @@ import {
 	parseEnvelopeHeader,
 	type ReceiptState,
 	type ReplayGuard,
-} from "@collab-mcp/protocol";
+} from "@collabmcp/protocol";
 import type { ContactBook } from "../contacts/contacts.ts";
 import type { BaseDispatcher } from "../dispatch/dispatcher.ts";
 import { readDevicePause } from "../dispatch/pause.ts";

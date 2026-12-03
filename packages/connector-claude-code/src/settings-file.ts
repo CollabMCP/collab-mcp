@@ -19,7 +19,7 @@ import {
 } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
-import { CliError } from "@collab-mcp/cli";
+import { CliError } from "@collabmcp/cli";
 
 export type Json = Record<string, unknown>;
 

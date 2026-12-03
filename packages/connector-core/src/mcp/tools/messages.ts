@@ -11,8 +11,8 @@ import {
 	type SentItem,
 	type TaskRecord,
 	visibleControls,
-} from "@collab-mcp/client-core";
-import { type ItemPayload, sameItemData } from "@collab-mcp/protocol";
+} from "@collabmcp/client-core";
+import { type ItemPayload, sameItemData } from "@collabmcp/protocol";
 import { z } from "zod";
 import type { ConnectorRuntime } from "../../runtime/runtime.ts";
 import { defineTool } from "../context.ts";

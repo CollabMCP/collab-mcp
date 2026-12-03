@@ -34,8 +34,8 @@ import {
 } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, isAbsolute, join, resolve } from "node:path";
-import { agentEnvironmentVar, CliError, type Command } from "@collab-mcp/cli";
-import { resolveDataDir } from "@collab-mcp/client-core";
+import { agentEnvironmentVar, CliError, type Command } from "@collabmcp/cli";
+import { resolveDataDir } from "@collabmcp/client-core";
 import { parse as parseToml } from "smol-toml";
 import { CODEX_HOOK_EVENTS, HOOK_TOOL } from "./session.ts";
 

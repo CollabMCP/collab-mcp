@@ -18,7 +18,7 @@ import {
 	sealEnvelope,
 	type TaskHints,
 	utf8ByteLength,
-} from "@collab-mcp/protocol";
+} from "@collabmcp/protocol";
 import {
 	type AccountStatus,
 	accountStatus,

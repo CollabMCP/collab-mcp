@@ -1,4 +1,4 @@
-import type { TaskHints } from "@collab-mcp/protocol";
+import type { TaskHints } from "@collabmcp/protocol";
 import type {
 	InstanceProfile,
 	ItemKind,

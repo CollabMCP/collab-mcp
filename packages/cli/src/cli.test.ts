@@ -14,8 +14,8 @@ import {
 	openStore,
 	readAccount,
 	writeDispatchSettings,
-} from "@collab-mcp/client-core";
-import { newId } from "@collab-mcp/protocol";
+} from "@collabmcp/client-core";
+import { newId } from "@collabmcp/protocol";
 import type { StatusReport } from "./commands/status.ts";
 import { run, tempDir } from "./fixtures/io.ts";
 import { CLI_VERSION } from "./version.ts";

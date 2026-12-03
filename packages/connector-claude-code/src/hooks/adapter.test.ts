@@ -9,7 +9,7 @@ import {
 	frameUntrusted,
 	type HookInput,
 	runCli,
-} from "@collab-mcp/cli";
+} from "@collabmcp/cli";
 import {
 	CLAUDE_CODE_MAX_CONTEXT_CHARS,
 	claudeCodeAdapter,

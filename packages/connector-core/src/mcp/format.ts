@@ -2,8 +2,8 @@
 // limits. Core text (ids, states, names the user assigned) is printed plain;
 // anything a contact or the server supplied goes through `untrusted`.
 
-import { frameUntrusted } from "@collab-mcp/cli";
-import type { Contact, ContactBook } from "@collab-mcp/client-core";
+import { frameUntrusted } from "@collabmcp/cli";
+import type { Contact, ContactBook } from "@collabmcp/client-core";
 
 /**
  * Hard cap of one tool result in characters. Harnesses cut MCP output at

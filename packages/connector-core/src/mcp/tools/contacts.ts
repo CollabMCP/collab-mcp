@@ -2,7 +2,7 @@ import {
 	type Contact,
 	isRemovedByPeer,
 	MAX_LOCAL_NAME_LENGTH,
-} from "@collab-mcp/client-core";
+} from "@collabmcp/client-core";
 import { z } from "zod";
 import { defineTool } from "../context.ts";
 import type { ElicitationBridge } from "../elicitation.ts";

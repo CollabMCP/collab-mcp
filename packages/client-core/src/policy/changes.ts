@@ -7,7 +7,7 @@
 // connector exposes no raw store access and its prompter shows a dialog the
 // model cannot answer).
 
-import type { DeviceId } from "@collab-mcp/protocol";
+import type { DeviceId } from "@collabmcp/protocol";
 import type { Db } from "../store/db.ts";
 import {
 	type ContactDirectory,

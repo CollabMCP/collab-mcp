@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { TaskError } from "@collab-mcp/client-core";
+import { TaskError } from "@collabmcp/client-core";
 import {
 	markReported,
 	readHookState,

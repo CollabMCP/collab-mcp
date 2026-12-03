@@ -1,4 +1,4 @@
-export const packageName = "@collab-mcp/protocol";
+export const packageName = "@collabmcp/protocol";
 
 export * from "./cbor.ts";
 export * from "./connect.ts";

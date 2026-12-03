@@ -7,8 +7,8 @@ import {
 	type HookAdapter,
 	type HookEventName,
 	neutralAdapter,
-} from "@collab-mcp/cli";
-import { cleanEnvValue } from "@collab-mcp/connector-core";
+} from "@collabmcp/cli";
+import { cleanEnvValue } from "@collabmcp/connector-core";
 
 export const OPENCODE_ADAPTER_NAME = "opencode";
 /** Text added to a model request; kept small. */

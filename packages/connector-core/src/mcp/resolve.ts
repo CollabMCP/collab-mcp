@@ -16,8 +16,8 @@ import {
 	isRemovedByPeer,
 	type RoutedDispatcher,
 	removedByPeerText,
-} from "@collab-mcp/client-core";
-import { DEVICE_ID_PATTERN } from "@collab-mcp/protocol";
+} from "@collabmcp/client-core";
+import { DEVICE_ID_PATTERN } from "@collabmcp/protocol";
 import { ToolError } from "./errors.ts";
 import { localNameOf, quote, trustOf } from "./format.ts";
 

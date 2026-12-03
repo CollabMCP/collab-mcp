@@ -12,7 +12,7 @@ import {
 	describeError,
 	parseHookPayload,
 	readStdinCapped,
-} from "@collab-mcp/cli";
+} from "@collabmcp/cli";
 import {
 	type DeviceView,
 	findHookInstance,
@@ -20,7 +20,7 @@ import {
 	pauseOf,
 	type ResolveOptions,
 	waitingFor,
-} from "@collab-mcp/connector-core";
+} from "@collabmcp/connector-core";
 import { absolutePath, harnessSessionIdOf } from "./hooks/adapter.ts";
 import { HARNESS_NAME } from "./runtime/env.ts";
 

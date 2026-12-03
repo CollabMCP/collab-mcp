@@ -1,4 +1,4 @@
-// Node smoke test for @collab-mcp/crypto: loads the package through its
+// Node smoke test for @collabmcp/crypto: loads the package through its
 // exports map under plain Node (type stripping, no Bun APIs), which instantiates
 // the embedded WebAssembly module, and runs seal/open, wrap/unwrap, sign/verify
 // and a CPace run, then rebuilds spec/test-vectors/crypto.json with the
@@ -19,7 +19,7 @@ import {
 	unwrapDeviceKeys,
 	verify,
 	wrapDeviceKeys,
-} from "@collab-mcp/crypto";
+} from "@collabmcp/crypto";
 import { buildCryptoVectors } from "../src/test-vectors.ts";
 
 const enc = new TextEncoder();

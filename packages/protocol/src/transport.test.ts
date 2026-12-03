@@ -4,7 +4,7 @@ import {
 	devicePublicKeys,
 	generateDeviceKeys,
 	verify,
-} from "@collab-mcp/crypto";
+} from "@collabmcp/crypto";
 import { decodeCanonical, encodeCanonical } from "./cbor.ts";
 import { ENVELOPE_SIGNATURE_DOMAIN, MAX_ENVELOPE_BYTES } from "./envelope.ts";
 import { newId } from "./ids.ts";

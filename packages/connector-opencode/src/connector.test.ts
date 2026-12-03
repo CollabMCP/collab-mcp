@@ -12,21 +12,21 @@ import { PassThrough } from "node:stream";
 import {
 	emptyContactDirectory,
 	requestTaskApproval,
-} from "@collab-mcp/client-core";
-import { scaled } from "@collab-mcp/client-core/testing";
+} from "@collabmcp/client-core";
+import { scaled } from "@collabmcp/client-core/testing";
 import {
 	type ConnectorRuntime,
 	FAST_ACCEPT_MS,
 	findHookInstance,
-} from "@collab-mcp/connector-core";
+} from "@collabmcp/connector-core";
 import {
 	type Harness,
 	startHarness,
 	type TestDevice,
 	tempRoot,
 	testDevice,
-} from "@collab-mcp/connector-core/testing";
-import { newId } from "@collab-mcp/protocol";
+} from "@collabmcp/connector-core/testing";
+import { newId } from "@collabmcp/protocol";
 import type { ElicitResult } from "@modelcontextprotocol/sdk/types.js";
 import { opencodeAdapter } from "./adapter.ts";
 import { runConnectorCli } from "./cli.ts";

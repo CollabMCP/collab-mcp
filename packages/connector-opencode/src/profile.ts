@@ -20,7 +20,7 @@ import {
 	type HarnessProfile,
 	type ResolveOptions,
 	readCollabEnv,
-} from "@collab-mcp/connector-core";
+} from "@collabmcp/connector-core";
 
 export const HARNESS_ID = "opencode";
 export const DIALOGS_ENV = "COLLAB_OPENCODE_DIALOGS";

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { newId } from "@collab-mcp/protocol";
+import { newId } from "@collabmcp/protocol";
 import { SECRET, type TestDevice, testDevice } from "../fixtures/device.ts";
 import {
 	CHANNEL_INSTRUCTIONS,

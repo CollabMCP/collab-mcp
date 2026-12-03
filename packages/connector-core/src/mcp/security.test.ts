@@ -13,13 +13,13 @@ import {
 	requestQuestionCheck,
 	type TaskHandle,
 	type UserPrompter,
-} from "@collab-mcp/client-core";
+} from "@collabmcp/client-core";
 import {
 	deviceIdFromSigningKey,
 	devicePublicKeys,
 	generateDeviceKeys,
-} from "@collab-mcp/crypto";
-import { newId } from "@collab-mcp/protocol";
+} from "@collabmcp/crypto";
+import { newId } from "@collabmcp/protocol";
 import type {
 	ElicitRequest,
 	ElicitResult,

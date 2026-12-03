@@ -1,4 +1,4 @@
-export const packageName = "@collab-mcp/crypto (typescript reference)";
+export const packageName = "@collabmcp/crypto (typescript reference)";
 
 export { constantTimeEqual, randomBytes } from "./bytes.ts";
 export { CryptoError, type CryptoErrorCode } from "./errors.ts";

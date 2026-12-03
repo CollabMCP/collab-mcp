@@ -372,7 +372,7 @@ case is `DeriveKeyPair(ikmE)` (RFC 9180 section 7.1.3), as in the RFC 9180 vecto
 Ed25519 is deterministic. A reimplementation must reproduce every field byte-exactly,
 including `enc` and `ciphertext` (which checks its HPKE `info`, AAD placement and key
 schedule end to end), and open every envelope. The generator uses the test-only
-`@collab-mcp/crypto/testing` subpath (`unsafeSealWithIkmE`) for this; a fixed ephemeral
+`@collabmcp/crypto/testing` subpath (`unsafeSealWithIkmE`) for this; a fixed ephemeral
 key must never be used outside test vectors. The test rebuilds the file and compares it
 byte for byte. Device handles for fixed secrets are built through the public API by
 wrapping the secrets in the documented storage format (`crypto.md` section 5) and

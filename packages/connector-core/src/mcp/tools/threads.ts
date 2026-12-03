@@ -3,8 +3,8 @@ import {
 	contentNeedsApproval,
 	type MoveTarget,
 	type ThreadRef,
-} from "@collab-mcp/client-core";
-import { isUuidV7 } from "@collab-mcp/protocol";
+} from "@collabmcp/client-core";
+import { isUuidV7 } from "@collabmcp/protocol";
 import { z } from "zod";
 import type { ConnectorRuntime } from "../../runtime/runtime.ts";
 import { addNotice, defineTool, type ServerState } from "../context.ts";

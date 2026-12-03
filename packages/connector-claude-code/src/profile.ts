@@ -5,7 +5,7 @@ import {
 	type MappedError,
 	mapError as mapCoreError,
 	type StatusSession,
-} from "@collab-mcp/connector-core";
+} from "@collabmcp/connector-core";
 import { statuslineLine } from "./hooks/launcher.ts";
 import { DEFAULT_PROBE, trackProcess } from "./hooks/watch.ts";
 import {

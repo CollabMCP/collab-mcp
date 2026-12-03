@@ -15,13 +15,13 @@ import type {
 	QuestionCheckPrompt,
 	ResultCheckPrompt,
 	TaskApprovalPrompt,
-} from "@collab-mcp/client-core";
+} from "@collabmcp/client-core";
 import {
 	deviceIdFromSigningKey,
 	devicePublicKeys,
 	generateDeviceKeys,
-} from "@collab-mcp/crypto";
-import { newId } from "@collab-mcp/protocol";
+} from "@collabmcp/crypto";
+import { newId } from "@collabmcp/protocol";
 import type { ElicitResult } from "@modelcontextprotocol/sdk/types.js";
 import { type Harness, startHarness, tempRoot } from "../testing/harness.ts";
 import {

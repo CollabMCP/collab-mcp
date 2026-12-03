@@ -11,7 +11,7 @@
 // touched, every other key is kept, and a file that is not a JSON object is
 // left alone (the command fails and prints the rules to add by hand).
 
-import { CliError, type Command, UsageError } from "@collab-mcp/cli";
+import { CliError, type Command, UsageError } from "@collabmcp/cli";
 import {
 	isObject,
 	type Json,

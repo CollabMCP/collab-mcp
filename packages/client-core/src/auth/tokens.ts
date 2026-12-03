@@ -17,7 +17,7 @@
 // once while the lease lasts instead of ending in a reuse and a forced login.
 
 import { randomBytes } from "node:crypto";
-import { base64UrlDecode } from "@collab-mcp/protocol";
+import { base64UrlDecode } from "@collabmcp/protocol";
 import type { Store } from "../store/store.ts";
 import {
 	type AccountState,

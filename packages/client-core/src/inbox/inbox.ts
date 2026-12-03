@@ -35,7 +35,7 @@ import {
 	isMessageStateAdvance,
 	MAX_RECEIPT_ITEMS,
 	type ReceiptState,
-} from "@collab-mcp/protocol";
+} from "@collabmcp/protocol";
 import type { Db, Row, SqlValue } from "../store/db.ts";
 import { checkpointErased, type Store } from "../store/store.ts";
 

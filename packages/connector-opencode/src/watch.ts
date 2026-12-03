@@ -13,8 +13,8 @@
 // It ends when stdin closes or after its budget; errors are logged by code.
 
 import { createInterface } from "node:readline";
-import { type Command, describeError, type InputStream } from "@collab-mcp/cli";
-import { readReportStyle } from "@collab-mcp/client-core";
+import { type Command, describeError, type InputStream } from "@collabmcp/cli";
+import { readReportStyle } from "@collabmcp/client-core";
 import {
 	claimNewItems,
 	cleanEnvValue,
@@ -29,7 +29,7 @@ import {
 	renderSummary,
 	resolveHookInstance,
 	watchLogDetail,
-} from "@collab-mcp/connector-core";
+} from "@collabmcp/connector-core";
 import { OPENCODE_MAX_CONTEXT_CHARS } from "./adapter.ts";
 import { HARNESS_ID, RESOLVE } from "./profile.ts";
 

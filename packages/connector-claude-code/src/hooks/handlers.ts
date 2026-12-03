@@ -1,13 +1,13 @@
 // Hook handlers for Claude Code sessions: the shared handlers
-// (@collab-mcp/connector-core) for the `claude-code` harness, plus keeping
+// (@collabmcp/connector-core) for the `claude-code` harness, plus keeping
 // the status line launcher on the current plugin version at session start.
 
-import type { HookHandlerContext } from "@collab-mcp/cli";
+import type { HookHandlerContext } from "@collabmcp/cli";
 import {
 	type HookHandlerOptions as CoreHookHandlerOptions,
 	createHookHandlers,
 	type HookHandlers,
-} from "@collab-mcp/connector-core";
+} from "@collabmcp/connector-core";
 import { HARNESS_NAME } from "../runtime/env.ts";
 import { refreshStatuslineLauncher } from "./launcher.ts";
 import {

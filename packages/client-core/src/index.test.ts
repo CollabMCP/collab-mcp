@@ -2,5 +2,5 @@ import { expect, test } from "bun:test";
 import { packageName } from "./index.ts";
 
 test("package is wired", () => {
-	expect(packageName).toBe("@collab-mcp/client-core");
+	expect(packageName).toBe("@collabmcp/client-core");
 });

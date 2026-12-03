@@ -6,7 +6,7 @@ import {
 	generateDeviceKeys,
 	seal,
 	sign,
-} from "@collab-mcp/crypto";
+} from "@collabmcp/crypto";
 import { decodeCanonical, encodeCanonical } from "./cbor.ts";
 import {
 	decodeEnvelope,

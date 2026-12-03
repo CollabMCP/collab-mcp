@@ -6,12 +6,12 @@ import {
 	deviceIdFromSigningKey,
 	devicePublicKeys,
 	generateDeviceKeys,
-} from "@collab-mcp/crypto";
+} from "@collabmcp/crypto";
 import {
 	base64UrlEncode,
 	type ContactLink,
 	type ContactList,
-} from "@collab-mcp/protocol";
+} from "@collabmcp/protocol";
 import type {
 	UserPrompter,
 	UserPromptRequest,

@@ -10,7 +10,7 @@ import {
 	type HookRegistry,
 	type RunCliOptions,
 	runCli,
-} from "@collab-mcp/cli";
+} from "@collabmcp/cli";
 import { installCommand } from "./install.ts";
 
 export const BINARY_NAME = "collab-codex";

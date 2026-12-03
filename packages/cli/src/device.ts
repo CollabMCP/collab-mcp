@@ -11,7 +11,7 @@ import {
 	type Store,
 	StoreError,
 	TaskError,
-} from "@collab-mcp/client-core";
+} from "@collabmcp/client-core";
 import type { CliContext } from "./command.ts";
 import { CliError, UsageError } from "./errors.ts";
 

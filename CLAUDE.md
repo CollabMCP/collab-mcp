@@ -29,7 +29,7 @@ strategy or customer material here.
 - `packages/connector-opencode` (Apache-2.0): OpenCode connector (`collab-opencode`: MCP
   server with the OpenCode profile, hook adapter and idle watcher for the plugin,
   installer). Only translates between OpenCode and connector-core.
-- `packages/opencode-plugin` (Apache-2.0, `@collab-mcp/opencode-plugin`): the OpenCode
+- `packages/opencode-plugin` (Apache-2.0, `@collabmcp/opencode-plugin`): the OpenCode
   plugin; moves text between OpenCode and `collab-opencode`, never opens the device store.
 - `packages/e2e-claude` (Apache-2.0, private, test only): end-to-end test with real Claude Code
   sessions (`bun run e2e:claude`); never part of CI or `bun run check`, costs model calls.
@@ -54,9 +54,9 @@ Nothing here may depend on the server; it is reached over the network only.
   `connector-codex` and `connector-opencode` depend on `connector-core` (and on what it
   depends on); `connector-opencode` also on `opencode-plugin`, which depends on no
   internal package.
-- Import other packages by package name (`@collab-mcp/protocol`), never by relative path
+- Import other packages by package name (`@collabmcp/protocol`), never by relative path
   into another package's `src`.
-- Adding a workspace dependency: add `"@collab-mcp/x": "workspace:*"` to the package's
+- Adding a workspace dependency: add `"@collabmcp/x": "workspace:*"` to the package's
   `package.json` AND a `{ "path": "../x" }` reference in its `tsconfig.json`.
 - Adding an npm dependency: `bun add <pkg>` inside the package directory.
 
@@ -75,7 +75,7 @@ Nothing here may depend on the server; it is reached over the network only.
 - Tests with `bun test`, next to the code as `*.test.ts`. One package:
   `bun test packages/<name>`. Test files may use Bun APIs; source files of Node-compatible
   packages may not (Biome enforces it).
-- Multi-process tests use `@collab-mcp/client-core/testing` (start barrier, `killWorkers` in
+- Multi-process tests use `@collabmcp/client-core/testing` (start barrier, `killWorkers` in
   afterEach). Timeouts and deadlines in tests are scaled by `COLLAB_TEST_TIMEOUT_SCALE`
   (default 1) through `scaled(ms)`; never rely on fixed sleeps for ordering.
 - Test vectors live in `spec/test-vectors/*.json`; tests load them with a path relative to

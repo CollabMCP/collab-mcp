@@ -10,8 +10,8 @@ import {
 	type InboxItem,
 	type SentItem,
 	type TaskRecord,
-} from "@collab-mcp/client-core";
-import type { ItemPayload } from "@collab-mcp/protocol";
+} from "@collabmcp/client-core";
+import type { ItemPayload } from "@collabmcp/protocol";
 import type { CliContext } from "./command.ts";
 import { sanitizeForTerminal, untrustedBlock } from "./prompt/terminal.ts";
 import { contactName, contactTrust } from "./session.ts";

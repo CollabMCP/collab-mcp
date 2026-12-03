@@ -1,4 +1,4 @@
-import type { DeviceId } from "@collab-mcp/protocol";
+import type { DeviceId } from "@collabmcp/protocol";
 import type { PolicyError } from "./errors.ts";
 
 /**

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { DispatchError, TaskError } from "@collab-mcp/client-core";
-import { hookStateDir } from "@collab-mcp/connector-core";
+import { DispatchError, TaskError } from "@collabmcp/client-core";
+import { hookStateDir } from "@collabmcp/connector-core";
 import type { ElicitResult } from "@modelcontextprotocol/sdk/types.js";
 import { type Harness, startHarness, tempRoot } from "./fixtures/harness.ts";
 import { createCollabMcpServer } from "./mcp/server.ts";

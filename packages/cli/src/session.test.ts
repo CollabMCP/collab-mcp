@@ -5,7 +5,7 @@ import {
 	createContactBook,
 	openStore,
 	type Store,
-} from "@collab-mcp/client-core";
+} from "@collabmcp/client-core";
 import { CliError } from "./errors.ts";
 import { tempDir } from "./fixtures/io.ts";
 import { resolveContact } from "./session.ts";

@@ -5,7 +5,7 @@ import {
 	requestTrustVouchesChange,
 	TRUST_VOUCHES_ENV,
 	UNVERIFIED_HINT,
-} from "@collab-mcp/client-core";
+} from "@collabmcp/client-core";
 import type { CliContext, Command, ParsedInput } from "../command.ts";
 import { CliError, UsageError } from "../errors.ts";
 import { sanitizeForTerminal } from "../prompt/terminal.ts";

@@ -6,7 +6,7 @@ import {
 	type InboxItem,
 	isPaused,
 	type PauseState,
-} from "@collab-mcp/client-core";
+} from "@collabmcp/client-core";
 import {
 	claimKeys,
 	itemKey,

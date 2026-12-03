@@ -1,7 +1,7 @@
 // Public API of the OpenCode connector: the OpenCode profile, the MCP
 // server, the hook adapter, the idle watcher and the installer.
 
-export const packageName = "@collab-mcp/connector-opencode";
+export const packageName = "@collabmcp/connector-opencode";
 
 export * from "./adapter.ts";
 export * from "./cli.ts";

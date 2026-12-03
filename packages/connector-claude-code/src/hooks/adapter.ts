@@ -1,5 +1,5 @@
 // The `claude-code` hook adapter: maps Claude Code hook payloads to the
-// neutral hook model of @collab-mcp/cli and formats handler results as
+// neutral hook model of @collabmcp/cli and formats handler results as
 // Claude Code hook output.
 //
 // Claude Code facts (hooks reference): every payload carries `session_id`
@@ -15,7 +15,7 @@ import type {
 	HookAdapter,
 	HookEventName,
 	NormalizedHookFields,
-} from "@collab-mcp/cli";
+} from "@collabmcp/cli";
 
 export const CLAUDE_CODE_ADAPTER_NAME = "claude-code";
 /** Claude Code caps additionalContext at 10,000 characters. */

@@ -20,7 +20,7 @@
 
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import type { InstanceProfile } from "@collab-mcp/client-core";
+import type { InstanceProfile } from "@collabmcp/client-core";
 import type { DeviceView } from "./store.ts";
 
 export type InstanceMatch = "session" | "ancestor_pid" | "workspace";

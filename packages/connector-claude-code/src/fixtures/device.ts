@@ -6,11 +6,11 @@ import { PassThrough } from "node:stream";
 import {
 	type TestDevice,
 	testDevice as testCoreDevice,
-} from "@collab-mcp/connector-core/testing";
+} from "@collabmcp/connector-core/testing";
 import { runConnectorCli } from "../cli.ts";
 import { HARNESS_NAME } from "../runtime/env.ts";
 
-export { SECRET, type TestDevice } from "@collab-mcp/connector-core/testing";
+export { SECRET, type TestDevice } from "@collabmcp/connector-core/testing";
 
 export const SESSION_ID = "6a1c2a8e-claude-session";
 

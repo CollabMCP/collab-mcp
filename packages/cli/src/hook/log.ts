@@ -14,7 +14,7 @@ import {
 	allowInsecureDir,
 	ensureDataDir,
 	resolveDataDir,
-} from "@collab-mcp/client-core";
+} from "@collabmcp/client-core";
 
 export const HOOK_LOG_FILE = "hook-errors.log";
 /** The log is rotated (one previous file kept) beyond this size. */

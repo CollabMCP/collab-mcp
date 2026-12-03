@@ -10,12 +10,12 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { scaled } from "@collab-mcp/client-core/testing";
+import { scaled } from "@collabmcp/client-core/testing";
 import {
 	type DeviceView,
 	readHookState,
 	writeConnectionMarker,
-} from "@collab-mcp/connector-core";
+} from "@collabmcp/connector-core";
 import {
 	runConnector,
 	SECRET,

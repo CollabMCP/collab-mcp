@@ -8,7 +8,7 @@ import {
 	type McpServerOptions,
 	type StartMcpServerOptions,
 	startMcpServer,
-} from "@collab-mcp/connector-core";
+} from "@collabmcp/connector-core";
 import { codexProfile } from "./profile.ts";
 import {
 	type CodexSession,

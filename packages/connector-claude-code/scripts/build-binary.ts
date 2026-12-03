@@ -14,7 +14,7 @@ import { parseArgs } from "node:util";
 import {
 	OFFICIAL_SERVER_URL_DEFINE,
 	officialServerUrlDefine,
-} from "@collab-mcp/client-core";
+} from "@collabmcp/client-core";
 
 // Mirrors Bun.Build.CompileTarget.
 const TARGET_PATTERN =

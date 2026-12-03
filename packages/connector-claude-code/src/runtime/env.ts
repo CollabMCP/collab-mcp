@@ -21,9 +21,9 @@ import {
 	type Env,
 	type HarnessEnv,
 	readCollabEnv,
-} from "@collab-mcp/connector-core";
+} from "@collabmcp/connector-core";
 
-export type { Env } from "@collab-mcp/connector-core";
+export type { Env } from "@collabmcp/connector-core";
 
 export const HARNESS_NAME = "claude-code";
 

@@ -6,7 +6,7 @@ import {
 	type HarnessOptions as CoreHarnessOptions,
 	type Harness,
 	startHarness as startCoreHarness,
-} from "@collab-mcp/connector-core/testing";
+} from "@collabmcp/connector-core/testing";
 import { createCollabMcpServer, type McpServerOptions } from "../mcp/server.ts";
 import { claudeCodeProfile } from "../profile.ts";
 
@@ -14,7 +14,7 @@ export {
 	type ElicitHandler,
 	type Harness,
 	tempRoot,
-} from "@collab-mcp/connector-core/testing";
+} from "@collabmcp/connector-core/testing";
 
 export type HarnessOptions = Omit<
 	CoreHarnessOptions,

@@ -3,7 +3,7 @@
 
 import { randomBytes } from "node:crypto";
 import { createServer } from "node:net";
-import { scaled } from "@collab-mcp/client-core/testing";
+import { scaled } from "@collabmcp/client-core/testing";
 
 export { scaled };
 

@@ -13,7 +13,7 @@ import {
 	PolicyError,
 	StoreError,
 	TaskError,
-} from "@collab-mcp/client-core";
+} from "@collabmcp/client-core";
 import type { z } from "zod";
 import { ConnectorSetupError } from "../runtime/device.ts";
 import { redactLocalPaths } from "./format.ts";

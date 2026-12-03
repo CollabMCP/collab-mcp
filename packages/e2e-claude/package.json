@@ -1,5 +1,5 @@
 {
-	"name": "@collab-mcp/e2e-claude",
+	"name": "@collabmcp/e2e-claude",
 	"version": "0.0.0",
 	"private": true,
 	"type": "module",
@@ -9,7 +9,7 @@
 		"e2e": "bun src/main.ts"
 	},
 	"dependencies": {
-		"@collab-mcp/client-core": "workspace:*",
-		"@collab-mcp/protocol": "workspace:*"
+		"@collabmcp/client-core": "workspace:*",
+		"@collabmcp/protocol": "workspace:*"
 	}
 }

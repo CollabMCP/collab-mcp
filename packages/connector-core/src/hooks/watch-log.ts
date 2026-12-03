@@ -4,7 +4,7 @@
 // watcher ran and short facts (a version, an error code): never content,
 // names or paths.
 
-import { appendHookLog } from "@collab-mcp/cli";
+import { appendHookLog } from "@collabmcp/cli";
 
 /** The first 8 characters of a session id: enough to tell sessions apart. */
 export function sessionPrefix(id: string): string {

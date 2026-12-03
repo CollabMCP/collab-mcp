@@ -4,7 +4,7 @@
 import { execFile } from "node:child_process";
 import { isAbsolute, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { Workspace } from "@collab-mcp/client-core";
+import type { Workspace } from "@collabmcp/client-core";
 
 /** At most this many folders are registered (roots beyond it are ignored). */
 export const MAX_WORKSPACE_FOLDERS = 16;

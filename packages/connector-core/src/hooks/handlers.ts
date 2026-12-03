@@ -24,8 +24,8 @@ import {
 	type HookHandlerContext,
 	type HookInput,
 	type HookResult,
-} from "@collab-mcp/cli";
-import { readReportStyle } from "@collab-mcp/client-core";
+} from "@collabmcp/cli";
+import { readReportStyle } from "@collabmcp/client-core";
 import { type ResolveOptions, resolveHookInstance } from "./instance.ts";
 import { claimNewItems, newItemsFor, pauseOf } from "./pending.ts";
 import { claimKeys, pruneHookStates } from "./state.ts";

@@ -7,14 +7,14 @@ import {
 	deviceIdFromSigningKey,
 	devicePublicKeys,
 	generateDeviceKeys,
-} from "@collab-mcp/crypto";
+} from "@collabmcp/crypto";
 import {
 	base64UrlEncode,
 	type ItemPayload,
 	MemoryReplayGuard,
 	newId,
 	sealEnvelope,
-} from "@collab-mcp/protocol";
+} from "@collabmcp/protocol";
 import { type ContactBook, createContactBook } from "../contacts/contacts.ts";
 import { createDispatcher } from "../dispatch/dispatcher.ts";
 import { writeDevicePause } from "../dispatch/pause.ts";

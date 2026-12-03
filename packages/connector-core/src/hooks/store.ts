@@ -18,7 +18,7 @@ import {
 	openStore,
 	resolveDataDir,
 	type Store,
-} from "@collab-mcp/client-core";
+} from "@collabmcp/client-core";
 import { DEFAULT_DISPATCH_MODE } from "../runtime/device.ts";
 import { hookStateDir } from "./state.ts";
 import { UPDATE_ITEM_KINDS } from "./summary.ts";

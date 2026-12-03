@@ -9,9 +9,9 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createTaskLog } from "@collab-mcp/client-core";
-import { readHookState } from "@collab-mcp/connector-core";
-import { newId } from "@collab-mcp/protocol";
+import { createTaskLog } from "@collabmcp/client-core";
+import { readHookState } from "@collabmcp/connector-core";
+import { newId } from "@collabmcp/protocol";
 import {
 	runConnector,
 	SECRET,

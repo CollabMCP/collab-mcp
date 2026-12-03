@@ -9,7 +9,7 @@ import {
 	type McpServerOptions,
 	type StartMcpServerOptions,
 	startMcpServer,
-} from "@collab-mcp/connector-core";
+} from "@collabmcp/connector-core";
 import { profileFor } from "./profile.ts";
 
 export function createOpencodeMcpServer(

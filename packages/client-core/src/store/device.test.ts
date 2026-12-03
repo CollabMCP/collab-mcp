@@ -9,7 +9,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { CryptoError, sign, verify, WRAPPED_LENGTH } from "@collab-mcp/crypto";
+import { CryptoError, sign, verify, WRAPPED_LENGTH } from "@collabmcp/crypto";
 import { KeystoreError } from "../keystore/errors.ts";
 import { wrappingKeyFileName } from "../keystore/file.ts";
 import { createKeystore } from "../keystore/keystore.ts";

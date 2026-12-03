@@ -13,7 +13,7 @@ import {
 	TaskDeclinedPayload,
 	TaskResultPayload,
 	TaskState,
-} from "@collab-mcp/protocol";
+} from "@collabmcp/protocol";
 import type { Db, Row, SqlValue } from "../store/db.ts";
 
 export type TaskDirection = "out" | "in";

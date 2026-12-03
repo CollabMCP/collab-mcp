@@ -3,8 +3,8 @@ import {
 	normalizeServerUrl,
 	readDispatchSettings,
 	resolveServerUrl,
-} from "@collab-mcp/client-core";
-import { newId } from "@collab-mcp/protocol";
+} from "@collabmcp/client-core";
+import { newId } from "@collabmcp/protocol";
 import { z } from "zod";
 import { addNotice, defineTool, type ToolContext } from "../context.ts";
 import { renderMessage } from "../elicitation.ts";

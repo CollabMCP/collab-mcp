@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, test } from "bun:test";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { newId } from "@collab-mcp/protocol";
+import { newId } from "@collabmcp/protocol";
 import { openStore, type Store } from "../store/store.ts";
 import { contentRetentionMs } from "../tasks/log.ts";
 import {

@@ -62,10 +62,10 @@ function expectCode(fn: () => unknown, code: CryptoErrorCode): void {
 }
 
 test("package is wired", () => {
-	expect(packageName).toBe("@collab-mcp/crypto");
+	expect(packageName).toBe("@collabmcp/crypto");
 });
 
-test("exports are exactly those of @collab-mcp/crypto", () => {
+test("exports are exactly those of @collabmcp/crypto", () => {
 	expect(Object.keys(api).sort()).toEqual(
 		[
 			"CONFIRMATION_TAG_LENGTH",

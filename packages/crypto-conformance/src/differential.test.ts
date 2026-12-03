@@ -1,4 +1,4 @@
-// Differential tests between the package (@collab-mcp/crypto, Rust compiled to
+// Differential tests between the package (@collabmcp/crypto, Rust compiled to
 // WebAssembly) and the TypeScript reference in ./reference: the same inputs, valid,
 // invalid and randomly mutated, must give byte-identical outputs or the same
 // failure (error class, code and message), and everything one implementation
@@ -163,10 +163,8 @@ describe("identical surface", () => {
 		}
 		expect(constants).toBe(12);
 		expect(Object.keys(tsApi)).toContain("disposeDeviceKeys");
-		expect(ts.api.packageName).toBe(
-			"@collab-mcp/crypto (typescript reference)",
-		);
-		expect(rs.api.packageName).toBe("@collab-mcp/crypto");
+		expect(ts.api.packageName).toBe("@collabmcp/crypto (typescript reference)");
+		expect(rs.api.packageName).toBe("@collabmcp/crypto");
 	});
 
 	test("error classes have the same shape", () => {

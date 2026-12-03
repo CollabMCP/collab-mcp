@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { constantTimeEqual } from "@collab-mcp/crypto";
+import { constantTimeEqual } from "@collabmcp/crypto";
 import { assertKeyRef, assertWrappingKey } from "./encoding.ts";
 import { KeystoreError } from "./errors.ts";
 import { createFileBackend } from "./file.ts";

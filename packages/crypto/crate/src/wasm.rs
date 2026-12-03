@@ -2,7 +2,7 @@
 //!
 //! The exported functions are a thin, mechanical layer over the library API; the
 //! TypeScript wrapper in `packages/crypto/src` turns them into the public API of
-//! `@collab-mcp/crypto`. Conventions:
+//! `@collabmcp/crypto`. Conventions:
 //!
 //! - Private keys and CPace sessions are exported as opaque classes whose state lives in
 //!   WebAssembly memory. No export returns secret key material; the only way out is
