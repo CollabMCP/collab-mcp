@@ -1,0 +1,63 @@
+name: release
+# Publishes the client packages to npm when a version tag is pushed:
+#   git tag v0.1.0 && git push origin v0.1.0
+# The tag must be on main. All of PUBLISHED (scripts/release/pack.ts) go out
+# at the tag's version: a pre-release (v0.1.0-rc.1) under the npm dist-tag
+# "next", anything else under "latest". Publishing uses npm trusted
+# publishing (OIDC, no token), which also attaches provenance; each package
+# must name this workflow and the "npm" environment as its trusted publisher.
+# Releasing is in docs/releasing.md.
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+concurrency:
+  group: release
+  cancel-in-progress: false
+jobs:
+  check:
+    uses: ./.github/workflows/ci.yml
+  publish:
+    needs: check
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: the tag is on main
+        run: |
+          git fetch --quiet origin main
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || {
+            echo "::error::$GITHUB_REF_NAME is not on main"; exit 1; }
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.4
+      - run: bun install --frozen-lockfile
+      - name: pack
+        run: bun scripts/release/pack.ts --version "${GITHUB_REF_NAME#v}"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+          registry-url: https://registry.npmjs.org
+      - name: publish
+        run: |
+          # Trusted publishing needs npm 11.5.1 or later.
+          node -e 'const [a,b,c]=process.argv[1].split(".").map(Number); process.exit(a>11||(a===11&&(b>5||(b===5&&c>=1)))?0:1)' "$(npm --version)" || {
+            echo "::error::npm $(npm --version) cannot use trusted publishing"; exit 1; }
+          version="${GITHUB_REF_NAME#v}"
+          case "$version" in *-*) dist_tag=next ;; *) dist_tag=latest ;; esac
+          for name in $(bun -e 'import { PUBLISHED } from "./scripts/release/pack.ts"; console.log(PUBLISHED.join(" "))'); do
+            pkg="$(jq -r .name "out/release/stage/$name/package.json")"
+            # A rerun after a partial failure skips what is already out.
+            if npm view "$pkg@$version" version >/dev/null 2>&1; then
+              echo "$pkg@$version is already published"; continue
+            fi
+            tarball="out/release/tarballs/$(echo "${pkg#@}" | tr / -)-$version.tgz"
+            npm publish "$tarball" --access public --tag "$dist_tag" --provenance
+          done

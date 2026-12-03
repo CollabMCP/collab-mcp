@@ -35,6 +35,11 @@ strategy or customer material here.
   sessions (`bun run e2e:claude`); never part of CI or `bun run check`, costs model calls.
   Runs the relay from a checkout of the server repository (`COLLAB_E2E_SERVER_DIR`).
 - `spec/`: protocol and control plane contract specification, test vectors.
+- `scripts/release/`: builds the npm tarballs of the published packages (`protocol`,
+  `crypto`, `client-core`, `cli`, `connector-core`): compiled JavaScript and declarations,
+  one version for all. Published by `.github/workflows/release.yml` on a `v<semver>` tag;
+  see `docs/releasing.md`. A new import of another package's `src/` file from a published
+  package, or a new `exports` entry, must keep `bun run release:pack` working.
 
 The relay server, its integration tests and the control plane contract tests live in a
 separate (private) server repository, which includes this one as its `clients` submodule.

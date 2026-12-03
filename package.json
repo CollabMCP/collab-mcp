@@ -12,7 +12,8 @@
 		"test": "bun test",
 		"smoke:node": "node packages/client-core/scripts/node-smoke.ts",
 		"e2e:claude": "bun packages/e2e-claude/src/main.ts",
-		"check": "bun run lint && bun run typecheck && bun run test"
+		"check": "bun run lint && bun run typecheck && bun run test",
+		"release:pack": "bun scripts/release/pack.ts"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.6.7",
