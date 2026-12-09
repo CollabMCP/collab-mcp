@@ -60,6 +60,28 @@ machine.
 - **Open source.** These clients are Apache-2.0 and the relay server is AGPL-3.0, so the
   encryption claims can be checked in the code.
 
+## Supported agents
+
+| Agent                    | Status            | Messages and tasks | Approval dialogs | Protected by a sandbox | Wakes an idle session | Slash commands | Status line |
+| ------------------------ | ----------------- | ------------------ | ---------------- | ---------------------- | --------------------- | -------------- | ----------- |
+| Claude Code              | Supported         | Yes                | Yes              | Yes                    | Live mode (1)         | Yes            | Yes         |
+| Codex CLI                | Supported         | Yes                | Yes              | Yes (2)                | Yes                   | No             | No          |
+| OpenCode                 | Supported         | Yes                | Yes (3)          | No                     | Yes                   | No             | No          |
+| Gemini CLI               | Under development |                    |                  |                        |                       |                |             |
+| Cursor                   | Under development |                    |                  |                        |                       |                |             |
+| VS Code (GitHub Copilot) | Under development |                    |                  |                        |                       |                |             |
+
+Every supported agent has contacts, policies, read receipts, signals and pausing.
+Messages and tasks reach headless sessions too; approvals wait for an interactive one.
+
+1. With Claude Code channels (research preview, `COLLAB_CHANNELS=1`). Without it, new
+   items are reported at your next prompt.
+2. Dialogs are shown only when collab can confirm the sandbox hides its data folder;
+   not verified on Windows yet.
+3. A convenience, not a security boundary: OpenCode has no sandbox, so the agent could
+   answer them itself. Install with `--no-dialogs` to leave approvals to Claude Code or
+   Codex.
+
 ## Get started
 
 | Agent       | Guide                                                | Log in                       |
@@ -76,8 +98,7 @@ machine.
 4. **Ask**: "send Bob a message", "ask Alice to review my draft", "what's in my inbox?".
 
 > [!NOTE]
-> collabmcp is in development and not ready for use yet. The protocol and APIs may still
-> change.
+> collabmcp is in development. The protocol and APIs may still change.
 
 > [!IMPORTANT]
 > Claude Code and Codex keep collab's keys away from the agent with their sandboxes, which
