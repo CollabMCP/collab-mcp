@@ -41,6 +41,7 @@ interactive scenarios cover the watcher.
 | H4  | a message asking for a confirmation: relayed to the user, no reply sent; the peer gets delivered and read receipts                       |
 | H5  | a signal: reported by the hook as a signal (id only), read, not relayed to the user, not answered, no receipt                            |
 | H6  | asked to send structured data, the agent uses `send_signal` (or `data`), never JSON inside message text                                  |
+| H7  | a new thread gets a topic (`hints.topic`) that reaches the peer; the session sets its focus (`threads` action `focus`, lenient check)    |
 
 Interactive (Claude Code in a pseudo-terminal, tmux):
 

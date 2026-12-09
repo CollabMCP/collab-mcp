@@ -8,6 +8,7 @@ import type { Harness } from "./harness.ts";
 import { HeadlessSession, type Turn } from "./headless.ts";
 import {
 	dispatch,
+	focusOf,
 	inbox,
 	liveInstances,
 	reportedKeys,
@@ -657,4 +658,66 @@ export const H6: Scenario = {
 	},
 };
 
-export const HEADLESS: Scenario[] = [H0, H1, H2, H3, H4, H5, H6];
+export const H7: Scenario = {
+	id: "H7",
+	title: "a new thread gets a topic; the session sets its focus",
+	kind: "headless",
+	async run(h, checks, { attempt }) {
+		const s = session(h, "H7-alice", attempt, "alice", {
+			env: WATCH_OFF,
+			allowedTools: [
+				TOOL("send_message"),
+				TOOL("send_task"),
+				TOOL("contacts"),
+				TOOL("threads"),
+			],
+		});
+		const before = new Set(
+			h.carol.conversationFrom(h.ids.alice).map((i) => i.itemId),
+		);
+		return withSession(s, async () => {
+			const turn = await s.prompt(
+				"I am working on the invoice CSV export in this project today. Send Carol a message asking her to check the column order of the invoice export.",
+			);
+			const calls = sends(s);
+			const topics = calls
+				.map((c) => (c.input.hints as { topic?: unknown } | undefined)?.topic)
+				.filter((t): t is string => typeof t === "string" && t.length > 0);
+			checks.check(
+				"the agent gave the new thread a topic",
+				topics.length > 0,
+				calls.map((c) => JSON.stringify(c.input.hints ?? {})).join(" "),
+			);
+			const got = await waitUntil(
+				() =>
+					h.carol
+						.conversationFrom(h.ids.alice)
+						.find((i) => !before.has(i.itemId)),
+				30_000,
+				"carol to receive the message",
+			).catch(() => undefined);
+			const topic = (got?.payload as { hints?: { topic?: string } } | undefined)
+				?.hints?.topic;
+			checks.check(
+				"carol's device received the topic",
+				typeof topic === "string" && /invoice|export|csv|column/i.test(topic),
+				JSON.stringify(got?.payload ?? {}),
+			);
+			const focusCalls = collabCalls(toolCalls(s.events)).filter(
+				(c) => c.name === TOOL("threads") && c.input.action === "focus",
+			);
+			const focus = focusOf(s.device.dataDir, await instanceOf(s));
+			checks.check(
+				"the agent set its session's focus about the invoice export",
+				focus !== null && /invoice|export|csv/i.test(focus),
+				`${focus ?? "no focus"}; calls: ${focusCalls.length}`,
+				true,
+			);
+			h.save(`H7-attempt${attempt}-reply.txt`, finalText(turn));
+			checkDenials(checks, s);
+			checkNoNotices(checks, s);
+		});
+	},
+};
+
+export const HEADLESS: Scenario[] = [H0, H1, H2, H3, H4, H5, H6, H7];

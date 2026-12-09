@@ -83,6 +83,16 @@ export function dispatch(dataDir: string): DispatchRow[] {
 	);
 }
 
+/** The focus text of an instance (spec/topics.md), or null. */
+export function focusOf(dataDir: string, instanceId: string): string | null {
+	return withDb(dataDir, (db) => {
+		const r = db
+			.query("SELECT focus FROM dispatch_focus WHERE instance_id = ?")
+			.get(instanceId) as { focus?: unknown } | null;
+		return typeof r?.focus === "string" ? r.focus : null;
+	});
+}
+
 export function tasks(dataDir: string): TaskRow[] {
 	return withDb(dataDir, (db) =>
 		(
