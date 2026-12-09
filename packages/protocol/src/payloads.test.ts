@@ -6,6 +6,7 @@ import {
 	MAX_FILE_PATHS,
 	MAX_PROJECT_NAME_BYTES,
 	MAX_REPO_REMOTE_BYTES,
+	MAX_TOPIC_BYTES,
 	TaskHints,
 } from "./hints.ts";
 import { newId } from "./ids.ts";
@@ -384,6 +385,12 @@ describe("TaskHints", () => {
 		[{ projectName: "" }, false],
 		[{ projectName: "x".repeat(MAX_PROJECT_NAME_BYTES + 1) }, false],
 		[{ repoRemote: "https://example.com/a.git\n" }, false],
+		[{ topic: "release of the api" }, true],
+		[{ topic: "x".repeat(MAX_TOPIC_BYTES) }, true],
+		[{ topic: "x".repeat(MAX_TOPIC_BYTES + 1) }, false],
+		[{ topic: "" }, false],
+		[{ topic: "two\nlines" }, false],
+		[{ topic: "bidi \u202e text" }, false],
 		[{ unknown: 1 }, false],
 	])("%p -> %p", (value, ok) => {
 		expect(TaskHints.safeParse(value).success).toBe(ok);
@@ -428,6 +435,7 @@ describe("size budget", () => {
 		filePaths: Array.from({ length: MAX_FILE_PATHS }, () =>
 			s(MAX_FILE_PATH_BYTES),
 		),
+		topic: s(MAX_TOPIC_BYTES),
 	};
 	const data = {
 		type: `${s(MAX_DATA_TYPE_LENGTH - 2)}.x`,

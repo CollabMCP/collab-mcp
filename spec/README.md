@@ -29,6 +29,7 @@ contract.
 | 6   | [pake.md](pake.md)                   | CPace suite, roles, key confirmation, security argument                                          |
 | 7   | [tasks.md](tasks.md)                 | task states and events, deadlines, payloads and text rules, server task engine                   |
 | 8   | [signals.md](signals.md)             | structured data, read receipts, signals (data without a message)                                 |
+| 8a  | [topics.md](topics.md)               | thread topics and session focus: routing a thread to the session that works on its subject       |
 | 9   | [transport.md](transport.md)         | WebSocket frames and handshake, delivery, flow control, quotas, HTTP API                         |
 | 10  | [control-plane.md](control-plane.md) | discovery, OAuth login, access tokens, decision hooks, admin API, events, built-in control plane |
 | 11  | [schemas/](schemas/)                 | JSON Schemas exported from the Zod schemas (`urn:collab-mcp:schema:v1:<name>`)                   |
@@ -116,12 +117,6 @@ Not specified yet, or deliberately left for a later version:
   lost (a message between the servers of a cluster) is only made up for at
   the next `welcome` or bus reconnect; with the state in every renewal a worker would
   notice a cancellation or a final state within one heartbeat.
-- TODO: thread topics. A sender's agent gives a thread a short natural-language topic
-  (for example "release of project X"), carried with the thread id inside the encrypted
-  payload. The receiving side uses it to route the item to the session that works on
-  that topic (the right project or folder) instead of whichever session is free.
-  To be designed: who sets and changes the topic, how sessions declare what they work
-  on, matching rules and fallbacks, and what the user sees when no session matches.
 - TODO: out-of-band task approval. Approving a task request from the control plane's web
   dashboard (the user's own login, ideally with a fresh second factor) instead of a dialog
   in the harness, then sending the decision to the device. It is the only real barrier in

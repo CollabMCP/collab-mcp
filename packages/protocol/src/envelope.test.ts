@@ -62,7 +62,11 @@ const samples: Record<string, ItemPayload> = {
 		kind: "message",
 		threadId,
 		text: "hello bob \u{1f600}",
-		hints: { projectName: "collab", filePaths: ["src/a.ts"] },
+		hints: {
+			projectName: "collab",
+			filePaths: ["src/a.ts"],
+			topic: "release of the api",
+		},
 	},
 	task_request: {
 		kind: "task_request",
@@ -70,6 +74,7 @@ const samples: Record<string, ItemPayload> = {
 		threadId,
 		title: "Run tests",
 		instructions: "Please run bun test",
+		hints: { topic: "test suite" },
 		deliveryClass: "live_only",
 		deadlines: { claimMs: 30_000, overallMs: 3_600_000 },
 	},

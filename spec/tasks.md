@@ -270,6 +270,7 @@ that the worst case of every payload kind stays below the inline limit:
 | hints: project name            | 256           |
 | hints: repo remote             | 2,048         |
 | hints: file paths              | 50 x 1,024    |
+| hints: topic                   | 200           |
 
 Worst cases (all optional fields present, every string at its limit): hints about
 52 KiB; `data` about 64 KiB; `task_request` about 885 KiB (instructions, title, hints,
@@ -286,8 +287,8 @@ limit themselves.
 ### Text
 
 - Every string must be well formed: lone surrogates are rejected everywhere.
-- Single-line fields (title, project name, repo remote, file paths, file names, decline
-  reason) reject all control characters (C0, DEL, C1), format characters (Unicode
+- Single-line fields (title, project name, repo remote, file paths, topic, file names,
+  decline reason) reject all control characters (C0, DEL, C1), format characters (Unicode
   category Cf: bidi controls, zero-width characters, BOM) and line/paragraph separators.
   This prevents spoofing what the user approves (bidi "Trojan Source" tricks).
 - Multi-line fields (message text, instructions, notes, questions, answers, output)
