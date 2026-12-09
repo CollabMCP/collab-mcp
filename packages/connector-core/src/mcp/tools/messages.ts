@@ -234,12 +234,12 @@ const KINDS = [
 	"task_cancel",
 ] as const;
 
-/** Untrusted text of a payload (what the contact wrote), with its data. */
 /** The sender's thread topic, shown with the contact's text (spec/topics.md). */
 function topicLine(topic: string | undefined): string {
 	return topic ? `Topic: ${topic}\n\n` : "";
 }
 
+/** Untrusted text of a payload (what the contact wrote), with its data. */
 export function payloadText(payload: ItemPayload): string {
 	const text = payloadOwnText(payload);
 	const data = (payload as { data?: Parameters<typeof dataText>[0] }).data;

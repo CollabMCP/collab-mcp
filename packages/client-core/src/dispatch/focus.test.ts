@@ -53,7 +53,7 @@ describe("session focus", () => {
 			code(() => d.setInstanceFocus(a, { text: "x".repeat(201), by: "agent" })),
 		).toBe("invalid_focus");
 		expect(
-			code(() => d.setInstanceFocus(a, { text: "bidi ‮", by: "user" })),
+			code(() => d.setInstanceFocus(a, { text: "bidi \u202e", by: "user" })),
 		).toBe("invalid_focus");
 		expect(
 			code(() =>

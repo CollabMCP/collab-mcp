@@ -117,8 +117,9 @@ clears an instance's focus (one line, 1 to 200 bytes) in `dispatch_focus`
 cannot change a locked focus or lock it (`focus_locked`) and makes at most
 `MAX_AGENT_FOCUS_CHANGES` changes per hour (`focus_rate_limited`); the user
 can. `focusOf(id)` also reports `exposedAt`, when the session was first shown
-contact content: `acknowledge` sets it, connectors call `markExposed` for inbox
-text they show. Asking the user before an exposed session's agent changes its
+contact content: `acknowledge`, `takeItem` and claiming set it; connectors call
+`markExposed` for any text with an untrusted-data frame they show (tool results,
+hook text, live mode events). Asking the user before an exposed session's agent changes its
 focus is the connector's job. The focus, lock and exposure move to a newer
 instance of the same harness session and are deleted with the instance.
 
@@ -163,7 +164,7 @@ history after 30 days.
 | `dispatch_thread_history` | which instance handled which item of which thread `(sender_device_id, thread_id)`, and when (`assigned`, `acknowledged`, `claimed`, `taken`, `handled`)                                                  |
 | `dispatch_pins`           | `(sender_device_id, thread_id)` -> folder or instance, label as the user named it, handoff note, created, created by                                                                                     |
 | `dispatch_focus`          | per instance: focus text, locked, set at/by, exposed at, agent rate limit window (schema 13)                                                                                                             |
-| `dispatch_events`         | shared event log (assigned, reassigned, unassigned, pin_expired)                                                                                                                                         |
+| `dispatch_events`         | shared event log (assigned, reassigned, unassigned, pin_expired, focus_set)                                                                                                                              |
 
 Item states: `unassigned`, `assigned`, `acknowledged` (the instance engaged:
 no inactivity move), `claimed` (set by the task engine via `markClaimed`;

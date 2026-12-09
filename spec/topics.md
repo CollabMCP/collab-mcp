@@ -1,6 +1,7 @@
 # Thread topics
 
-Status: proposal (design for review). Amends protocol version 1 in place (draft, `versioning.md`).
+Status: draft, protocol version 1 (added to version 1 in place while the specification is
+a draft, `versioning.md`).
 
 A thread topic is a short natural-language label the sender's agent gives a thread, for
 example "release of the api" or "parser bug in the importer". The receiving device uses
@@ -152,8 +153,9 @@ Scoring, per interactive candidate:
    short fixed list of English stop words.
 2. Score = for each distinct topic word, 2 if it is a word of the focus text, else 1 if it
    is a word of a folder name or a remote's repository name, else 0. Summed. Generic
-   folder words ("app", "src", "server", "api", "web", "client", "code", "project",
-   "repo", "main") count 0 from folder names; they still count in a focus text.
+   words (for example "app", "src", "server", "api", "web", "client", "code", "project",
+   "repo", "main", "test") count 0 from folder and repository names; they still count in
+   a focus text.
 3. The candidates with the highest score above 0 remain; with no score above 0 the rule
    abstains.
 
@@ -195,20 +197,3 @@ line, length, no control or bidi characters), only compared word by word, and sh
 framed as contact data. A contact can at most influence which interactive session sees
 a new thread first, which it can do already with `projectName`. The focus is local; the
 defenses above keep contact text from setting it.
-
-## Phases
-
-Each phase ends with a review round (findings fixed before the next phase starts) and
-`bun run check` in both repositories.
-
-1. **Protocol** (`packages/protocol`, spec): `TaskHints.topic`, JSON schemas, schema tests,
-   size budget test and `tasks.md` table.
-2. **Dispatcher** (`client-core/src/dispatch`): focus columns and events, the `topic` rule
-   and scoring, the `rule_order` migration, the exposure flag used by defense 1.
-3. **Connectors and CLI**: `topic` and `hints` on the send tools (with idempotency and
-   the content check), `threads` action `focus` with its dialog, `collab focus` with
-   lock, exposure tracking, the topic shown with contact text, `threads list`,
-   `account status`, server instructions; user guide and CLI reference.
-4. **End to end**: integration tests against a real relay, the Claude Code e2e scenario, a
-   prompt-injection test (contact text asking the agent to change its focus), server
-   submodule bump.

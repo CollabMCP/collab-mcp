@@ -10,11 +10,24 @@ describe("words", () => {
 			"server",
 			"42",
 		]);
-		expect([...words("ＡＰＩ release")]).toEqual(["api", "release"]);
+		expect([...words("\uff21\uff30\uff29 release")]).toEqual([
+			"api",
+			"release",
+		]);
 		expect(words("a an of to").size).toBe(0);
 		// Combining marks stay in their word.
-		expect([...words("हिन्दी अनुवाद")]).toEqual(["हिन्दी", "अनुवाद"]);
-		expect([...words("İstanbul office")]).toEqual(["i\u0307stanbul", "office"]);
+		expect([
+			...words(
+				"\u0939\u093f\u0928\u094d\u0926\u0940 \u0905\u0928\u0941\u0935\u093e\u0926",
+			),
+		]).toEqual([
+			"\u0939\u093f\u0928\u094d\u0926\u0940",
+			"\u0905\u0928\u0941\u0935\u093e\u0926",
+		]);
+		expect([...words("\u0130stanbul office")]).toEqual([
+			"i\u0307stanbul",
+			"office",
+		]);
 	});
 });
 
