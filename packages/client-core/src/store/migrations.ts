@@ -607,6 +607,46 @@ export const MIGRATIONS: readonly Migration[] = [
 			`);
 		},
 	},
+	{
+		version: 13,
+		name: "session focus",
+		up(db) {
+			// dispatch_focus: what a session works on (spec/topics.md), per
+			// instance; removed with the instance. window_*: the agent's rate
+			// limit. exposed_at: when the session was first shown contact
+			// content. A stored custom rule order gets the new `topic` rule
+			// before `recent_activity` (a rule missing from it is disabled).
+			db.exec(`
+				CREATE TABLE dispatch_focus (
+					instance_id TEXT PRIMARY KEY NOT NULL,
+					focus TEXT CHECK (focus IS NULL OR length(focus) BETWEEN 1 AND 200),
+					locked INTEGER NOT NULL DEFAULT 0 CHECK (locked IN (0, 1)),
+					set_at INTEGER,
+					set_by TEXT CHECK (set_by IS NULL OR set_by IN ('agent', 'user')),
+					exposed_at INTEGER,
+					window_start INTEGER,
+					window_count INTEGER NOT NULL DEFAULT 0
+				) STRICT;
+			`);
+			const row = db
+				.prepare("SELECT value FROM dispatch_settings WHERE key = 'rule_order'")
+				.get();
+			if (!row) return;
+			let order: unknown;
+			try {
+				order = JSON.parse(String(row.value));
+			} catch {
+				return;
+			}
+			if (!Array.isArray(order) || order.includes("topic")) return;
+			const at = order.indexOf("recent_activity");
+			const next = [...order];
+			next.splice(at === -1 ? next.length : at, 0, "topic");
+			db.prepare(
+				"UPDATE dispatch_settings SET value = ? WHERE key = 'rule_order'",
+			).run(JSON.stringify(next));
+		},
+	},
 ];
 
 export const SCHEMA_VERSION_KEY = "schema_version";

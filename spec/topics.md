@@ -102,10 +102,11 @@ Defenses, all enforced by the connector and the dispatcher, not by the agent's g
    The first focus usually comes before any collab item, so the common case needs no
    dialog.
 2. **Bounded effect.** The topic rule runs after every precise rule and only narrows
-   among the remaining candidates. It never decides between instances whose
-   `acceptsUnattendedTasks` differ: an unattended worker only gets a thread through the
-   precise rules or a pin, never because of its focus. The focus of headless sessions is
-   ignored by the rule.
+   among the remaining candidates. It only scores attended sessions (they can show
+   dialogs and are not unattended workers), so it never pulls a thread toward an
+   unattended worker or a headless session: those get a thread only through the precise
+   rules, a pin or the later rules. When an attended session matches, the others are
+   narrowed away.
 3. **Only its own session.** The `focus` action sets the calling session's focus; there is
    no way to set another session's focus from a tool.
 4. **Visible and audited.** Each change is a dispatch event; `threads list`,
@@ -113,8 +114,9 @@ Defenses, all enforced by the connector and the dispatcher, not by the agent's g
    ...") show it, and the status line shows the focus of the session in Claude Code.
 5. **User lock.** `collab threads focus <session> <text> --lock` (CLI, the user's own
    terminal) sets a focus the agent cannot change until `--unlock`.
-6. **Rate limit.** At most 10 focus changes per session per hour; further ones are refused
-   with a message for the agent.
+6. **Rate limit.** At most 10 focus changes per session in a fixed one-hour window that
+   starts with the first change (so at most 20 across a window boundary); further ones are
+   refused with a message for the agent. The user's own changes are not limited.
 
 In OpenCode, where dialogs are a convenience and not a boundary (`user-guide-opencode.md`),
 defense 1 only protects against accidents and naive injection, as everything else there;
@@ -131,12 +133,14 @@ project_name, file_in_workspace, topic, recent_activity
 
 A device with a stored custom `rule_order` gets `topic` inserted before
 `recent_activity` by a settings migration (otherwise a rule missing from the stored order
-is disabled).
+is disabled). A user who configures their own order may place `topic` anywhere, even
+before the precise rules; that is their choice.
 
 Scoring, per interactive candidate:
 
-1. Words: Unicode NFKC, lowercase, split on anything that is not a letter or a digit and
-   on camelCase boundaries; drop words shorter than 3 characters (except numbers) and a
+1. Words: Unicode NFKC, lowercase, split on anything that is not a letter, a combining
+   mark or a digit and on camelCase boundaries (text without spaces, such as Chinese or
+   Japanese, stays one word and matches only as a whole); drop words shorter than 3 characters (except numbers) and a
    short fixed list of English stop words.
 2. Score = for each distinct topic word, 2 if it is a word of the focus text, else 1 if it
    is a word of a folder name or a remote's repository name, else 0. Summed. Generic
@@ -146,7 +150,8 @@ Scoring, per interactive candidate:
    abstains.
 
 Explanation stored on the item: `topic "release of the api" matches the session's focus
-("api release work")` or `... matches the folder "importer"`. Topic text in explanations
+"api release work"`, `... matches the folder "importer"` or `... matches the repository
+"parser"`. Topic text in explanations
 is quoted JSON-escaped and shortened to 80 code points, like other hints.
 
 ## When nothing matches
@@ -163,8 +168,10 @@ can tell the user that the thread belongs elsewhere and offer `threads move`.
 
 ## Storage
 
-- `dispatch_instances.focus`, `focus_locked`, `focus_set_at`, `focus_changes` (new
-  columns, rate limit window).
+- `dispatch_focus` (new table, store schema 13), one row per instance: focus text,
+  locked, set at and by, exposed at, the rate limit window. Deleted with the instance;
+  a newer instance of the same harness session takes it over (the stricter state wins
+  when both have one: earliest exposure, a lock).
 - The topic of each item is kept in its `hints` JSON, as the other hints are; the latest
   topic of a thread is read from its items (no separate table).
 - Dispatch events gain `focus_set`.

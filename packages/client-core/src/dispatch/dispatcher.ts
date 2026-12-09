@@ -1,6 +1,7 @@
 import type { Store } from "../store/store.ts";
 import type { PendingOptions } from "./core.ts";
 import { createDirectDispatcher } from "./direct.ts";
+import type { FocusChange, SessionFocus } from "./focus.ts";
 import type { PauseState } from "./pause.ts";
 import { createRoutedDispatcher } from "./routed.ts";
 import type { Decision } from "./rules.ts";
@@ -130,6 +131,21 @@ export interface BaseDispatcher {
 	devicePausedAt(): number | null;
 	/** The pauses that apply to an instance (unknown instance: session null). */
 	pauseOf(instanceId: string): PauseState;
+	/**
+	 * Sets or clears an instance's focus (spec/topics.md). The agent cannot
+	 * change a locked focus (`focus_locked`) and is rate limited
+	 * (`focus_rate_limited`); asking the user first when the session was
+	 * exposed to contact content is the connector's job. Throws
+	 * `unknown_instance`, `invalid_focus`.
+	 */
+	setInstanceFocus(instanceId: string, change: FocusChange): SessionFocus;
+	/** An instance's focus and exposure (empty for an unknown instance). */
+	focusOf(instanceId: string): SessionFocus;
+	/**
+	 * Records that the session was shown content from a contact (acknowledge
+	 * does it for its item; connectors call it for inbox text they show).
+	 */
+	markExposed(instanceId: string): void;
 	/**
 	 * Subscribers get every event exactly once per process, in log order, also
 	 * when a subscriber writes to the dispatcher while being called.

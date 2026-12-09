@@ -78,6 +78,7 @@ describe("migration", () => {
 				.map((r) => r.name);
 			expect(tables).toEqual([
 				"dispatch_events",
+				"dispatch_focus",
 				"dispatch_instances",
 				"dispatch_items",
 				"dispatch_pins",

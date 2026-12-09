@@ -1,4 +1,5 @@
 import type { TaskHints } from "@collabmcp/protocol";
+import { repoName, scoreTopic, type TopicMatch } from "./topic.ts";
 import type {
 	InstanceProfile,
 	ItemKind,
@@ -48,6 +49,8 @@ export interface RuleContext {
 	 * itself.
 	 */
 	hintedFile: (folder: string) => string | null;
+	/** The focus text of an instance (spec/topics.md), or null. */
+	focus: (instanceId: string) => string | null;
 	now: number;
 }
 
@@ -314,6 +317,43 @@ export const fileInWorkspaceRule: Rule = {
 	},
 };
 
+export const topicRule: Rule = {
+	name: "topic",
+	description:
+		"Weaker workspace match: words of the thread's topic match the session's focus or its folder and repository names (attended sessions only).",
+	apply(candidates, ctx) {
+		const topic = ctx.item.hints.topic;
+		if (!topic) return { kind: "abstain" };
+		// A topic only ever pulls a thread toward an attended session: an
+		// unattended worker or a headless session gets threads through the
+		// precise rules or a pin, never because of its focus.
+		let best: { c: InstanceProfile; m: TopicMatch }[] = [];
+		for (const c of candidates) {
+			if (!c.canPrompt || c.acceptsUnattendedTasks) continue;
+			const m = scoreTopic(topic, {
+				focus: ctx.focus(c.instanceId),
+				folderNames: c.workspace.folders.map(folderName),
+				repoNames: c.workspace.gitRemotes.map(repoName),
+			});
+			if (m === null) continue;
+			const top = best[0]?.m.score ?? 0;
+			if (m.score > top) best = [{ c, m }];
+			else if (m.score === top) best.push({ c, m });
+		}
+		const first = best[0];
+		if (!first) return { kind: "abstain" };
+		const via =
+			first.m.via.kind === "focus"
+				? `the session's focus ${quote(first.m.via.text)}`
+				: `the ${first.m.via.kind} ${quote(first.m.via.name)}`;
+		return narrow(
+			candidates,
+			best.map((b) => b.c),
+			`topic ${quote(topic)} matches ${via}`,
+		);
+	},
+};
+
 export const recentActivityRule: Rule = {
 	name: "recent_activity",
 	description: "The instance with the most recent user activity.",
@@ -338,6 +378,7 @@ export const RULES: readonly Rule[] = [
 	threadAffinityRule,
 	projectNameRule,
 	fileInWorkspaceRule,
+	topicRule,
 	recentActivityRule,
 ];
 
@@ -361,6 +402,7 @@ export const DEFAULT_RULE_ORDER: readonly string[] = [
 	"thread_affinity",
 	"project_name",
 	"file_in_workspace",
+	"topic",
 	"recent_activity",
 ];
 

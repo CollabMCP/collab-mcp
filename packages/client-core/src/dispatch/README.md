@@ -83,7 +83,8 @@ The user's switch to keep collab quiet (`pause.ts`), in both modes:
   (`pin_expired`) and its remaining items move.
 - Rules (`rules.ts`, defined in one place): the safety filters `needs_dialog`
   and `unattended_tasks` (always first), then `manual_pin`, `git_remote`,
-  `thread_affinity`, `project_name`, `file_in_workspace`, `recent_activity`;
+  `thread_affinity`, `project_name`, `file_in_workspace`, `topic`,
+  `recent_activity`;
   ties after all rules go to the lowest instance id. Each rule only narrows the
   candidates the previous ones left. The deciding rule is the first after which
   one candidate is left; its name and explanation are stored on the item and in
@@ -107,6 +108,27 @@ The user's switch to keep collab quiet (`pause.ts`), in both modes:
   and carried by the events. A session registering in a pinned folder only
   pulls items that are not already with a running session satisfying the pin.
   Folder pins match the exact folder path (no subfolders; case-sensitive).
+
+## Session focus and topics
+
+See `spec/topics.md`. `setInstanceFocus(id, { text, by, lock })` sets or
+clears an instance's focus (one line, 1 to 200 bytes) in `dispatch_focus`
+(schema 13); each change is a `focus_set` event. An agent (`by: "agent"`)
+cannot change a locked focus or lock it (`focus_locked`) and makes at most
+`MAX_AGENT_FOCUS_CHANGES` changes per hour (`focus_rate_limited`); the user
+can. `focusOf(id)` also reports `exposedAt`, when the session was first shown
+contact content: `acknowledge` sets it, connectors call `markExposed` for inbox
+text they show. Asking the user before an exposed session's agent changes its
+focus is the connector's job. The focus, lock and exposure move to a newer
+instance of the same harness session and are deleted with the instance.
+
+The `topic` rule (`topic.ts`) scores attended candidates only (can prompt,
+not an unattended worker): per distinct word of the item's `hints.topic`, 2
+when it is a word of the focus, else 1 when it is a non-generic word of a
+folder or repository name; the best scores remain. Words: NFKC, lowercase,
+split on non-alphanumerics and camelCase, at least 3 characters (numbers
+excepted), no stop words. Migration 13 inserts `topic` before
+`recent_activity` in a stored custom rule order.
 
 ## Threads
 
@@ -140,6 +162,7 @@ history after 30 days.
 | `dispatch_items`          | one row per incoming item, keyed by (`sender_device_id`, `item_id`) like the inbox: thread key, kind, needs dialog, hints (JSON), state, assignment, deciding rule, explanation, ignored by, done at     |
 | `dispatch_thread_history` | which instance handled which item of which thread `(sender_device_id, thread_id)`, and when (`assigned`, `acknowledged`, `claimed`, `taken`, `handled`)                                                  |
 | `dispatch_pins`           | `(sender_device_id, thread_id)` -> folder or instance, label as the user named it, handoff note, created, created by                                                                                     |
+| `dispatch_focus`          | per instance: focus text, locked, set at/by, exposed at, agent rate limit window (schema 13)                                                                                                             |
 | `dispatch_events`         | shared event log (assigned, reassigned, unassigned, pin_expired)                                                                                                                                         |
 
 Item states: `unassigned`, `assigned`, `acknowledged` (the instance engaged:

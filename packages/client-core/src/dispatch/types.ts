@@ -208,6 +208,7 @@ export const EVENT_TYPES = [
 	"reassigned",
 	"unassigned",
 	"pin_expired",
+	"focus_set",
 ] as const;
 export type DispatchEventType = (typeof EVENT_TYPES)[number];
 
@@ -267,6 +268,12 @@ export type DispatchErrorCode =
 	| "item_done"
 	| "not_assigned_to_instance"
 	| "instance_cannot_prompt"
+	/** Focus text that is not one line of 1 to 200 bytes, or a bad setter. */
+	| "invalid_focus"
+	/** The user locked the focus, or the agent tried to lock or unlock it. */
+	| "focus_locked"
+	/** The agent changed the focus too often (MAX_AGENT_FOCUS_CHANGES per hour). */
+	| "focus_rate_limited"
 	/**
 	 * The device's stored dispatch mode no longer matches this dispatcher's
 	 * mode: the process refuses to act (restart the session).

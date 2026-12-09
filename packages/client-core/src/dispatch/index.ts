@@ -11,6 +11,15 @@ export {
 	type RoutedDispatcher,
 } from "./dispatcher.ts";
 export {
+	FOCUS_WINDOW_MS,
+	type FocusChange,
+	type FocusSetter,
+	MAX_AGENT_FOCUS_CHANGES,
+	MAX_FOCUS_BYTES,
+	type SessionFocus,
+	validateFocusText,
+} from "./focus.ts";
+export {
 	DEVICE_PAUSE_KEY,
 	isPaused,
 	PAUSED_RULE,
@@ -54,6 +63,7 @@ export {
 	type SettingsDefaults,
 	writeDispatchSettings,
 } from "./settings.ts";
+export { scoreTopic, type TopicMatch, words as topicWords } from "./topic.ts";
 export * from "./types.ts";
 export {
 	defaultHintedFileExists,

@@ -14,6 +14,7 @@ import {
 	saveRegistration,
 } from "./core.ts";
 import type { DirectDispatcher, DispatcherOptions } from "./dispatcher.ts";
+import { createFocusOps, inheritFocus } from "./focus.ts";
 import { PAUSED_RULE, readDevicePause, writeDevicePause } from "./pause.ts";
 import {
 	allInstances,
@@ -134,6 +135,7 @@ export function createDirectDispatcher(
 						other.harnessSessionId === reg.harnessSessionId
 					) {
 						inherited = other.pausedAt;
+						inheritFocus(tx, other.instanceId, reg.instanceId);
 					}
 					deleteInstance(tx, other.instanceId);
 				}
@@ -342,6 +344,8 @@ export function createDirectDispatcher(
 					: undefined;
 			return { device: readDevicePause(db), session: inst?.pausedAt ?? null };
 		},
+
+		...createFocusOps(core),
 
 		subscribe: (listener) => core.subscribe(listener),
 		poll: () => core.poll(),

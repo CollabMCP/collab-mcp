@@ -3,6 +3,7 @@
 // item operations both modes share.
 
 import type { Db } from "../store/db.ts";
+import { inheritFocus, markExposedRow } from "./focus.ts";
 import {
 	addHistory,
 	appendEvent,
@@ -323,6 +324,8 @@ export function acknowledgeItem(
 		saveItem(tx, item);
 		addHistory(tx, item, item.itemId, instanceId, "acknowledged", at);
 	}
+	// The item's text is now in the session's context (spec/topics.md).
+	markExposedRow(tx, instanceId, at);
 	return publicItem(item);
 }
 
@@ -346,6 +349,8 @@ export function claimItem(
 		throw new DispatchError("item_claimed");
 	}
 	if (!canTake(item, inst)) throw new DispatchError("instance_cannot_prompt");
+	// A claimed task's content goes to this session (spec/topics.md).
+	markExposedRow(tx, instanceId, at);
 	const previous = item.assignedInstanceId;
 	const wasUnassigned = item.state === "unassigned";
 	item.state = "claimed";
@@ -428,10 +433,12 @@ export function saveRegistration(
 	// restarted) stays paused: the pause belongs to the session the user
 	// paused, not to one process of it.
 	let inheritedPause: number | null = null;
+	let inheritFrom: string | null = null;
 	if (reg.harnessSessionId !== null) {
 		const previous = instanceByHarnessSession(tx, reg.harnessSessionId);
 		if (previous && previous.instanceId !== reg.instanceId) {
 			inheritedPause = previous.pausedAt;
+			inheritFrom = previous.instanceId;
 		}
 		releaseHarnessSession(tx, reg.harnessSessionId, reg.instanceId);
 	}
@@ -469,6 +476,8 @@ export function saveRegistration(
 	if (inheritedPause !== null && existing?.pausedAt == null) {
 		setInstancePausedAt(tx, reg.instanceId, inheritedPause);
 	}
+	// The focus belongs to the session too (spec/topics.md).
+	if (inheritFrom !== null) inheritFocus(tx, inheritFrom, reg.instanceId);
 	const inst = getInstance(tx, reg.instanceId);
 	if (!inst) throw new Error("unreachable: registered instance missing");
 	return inst;

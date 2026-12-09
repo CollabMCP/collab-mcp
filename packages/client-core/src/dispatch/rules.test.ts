@@ -89,6 +89,7 @@ function ctx(
 		running,
 		paused: [],
 		hintedFile: () => null,
+		focus: () => null,
 		now: 0,
 		...rest,
 	};
@@ -497,6 +498,95 @@ describe("default order", () => {
 			instanceId: A,
 			rule: "recent_activity",
 		});
+	});
+
+	test("topic: focus words count double, generic folder words not at all", () => {
+		const cands = [
+			inst(A, "importer", { lastUserActivityAt: 100 }),
+			inst(B, "billing-api"),
+			inst(C, "api"),
+		];
+		const focus = (id: string) =>
+			id === C ? "release of the public api" : null;
+		// "release" and "api" in C's focus beat "billing" in B's folder name.
+		expect(
+			run(cands, {
+				item: { hints: { topic: "API release for billing" } },
+				focus,
+			}),
+		).toMatchObject({
+			instanceId: C,
+			rule: "topic",
+			explanation:
+				'topic "API release for billing" matches the session\'s focus "release of the public api"',
+		});
+		// "api" alone is a generic folder word: no match, recent activity decides.
+		expect(run(cands, { item: { hints: { topic: "the api" } } })).toMatchObject(
+			{ instanceId: A, rule: "recent_activity" },
+		);
+		// A non-generic folder word matches.
+		expect(
+			run(cands, { item: { hints: { topic: "billing totals" } } }),
+		).toMatchObject({
+			instanceId: B,
+			rule: "topic",
+			explanation: 'topic "billing totals" matches the folder "billing-api"',
+		});
+	});
+
+	test("topic: repository names count, ties stay ties", () => {
+		const cands = [
+			inst(A, "x", {
+				workspace: {
+					folders: ["/w/x"],
+					gitRemotes: ["git@github.com:org/parser.git"],
+				},
+			}),
+			inst(B, "parser"),
+			inst(C, "y"),
+		];
+		const d = run(cands, { item: { hints: { topic: "parser crash" } } });
+		expect(d).toMatchObject({ instanceId: A, rule: TIE_BREAK_RULE });
+		expect(d.trace.find((s) => s.rule === "topic")?.remaining).toEqual(
+			[A, B].sort(),
+		);
+	});
+
+	test("topic never pulls a thread toward a headless or unattended session", () => {
+		const cands = [
+			inst(A, "a", { lastUserActivityAt: 100 }),
+			inst(B, "secret", { acceptsUnattendedTasks: true, canPrompt: false }),
+			inst(C, "c"),
+		];
+		const focus = (id: string) => (id === B ? "secret release" : null);
+		expect(
+			run(cands, { item: { hints: { topic: "secret release" } }, focus }),
+		).toMatchObject({ instanceId: A, rule: "recent_activity" });
+		// With a matching attended session, the topic narrows to it.
+		expect(
+			run(cands, {
+				item: { hints: { topic: "secret release" } },
+				focus: (id) =>
+					id === C ? "release" : id === B ? "secret release" : null,
+			}),
+		).toMatchObject({ instanceId: C, rule: "topic" });
+	});
+
+	test("topic runs after the precise rules and thread affinity", () => {
+		const cands = [inst(A, "a"), inst(B, "b")];
+		expect(
+			run(cands, {
+				item: { hints: { topic: "release" } },
+				focus: (id) => (id === B ? "release" : null),
+				history: [hist(A, 5)],
+			}),
+		).toMatchObject({ instanceId: A, rule: "thread_affinity" });
+		expect(
+			run(cands, {
+				item: { hints: { topic: "release", projectName: "a" } },
+				focus: (id) => (id === B ? "release" : null),
+			}),
+		).toMatchObject({ instanceId: A, rule: "project_name" });
 	});
 
 	test("trace lists every rule that ran", () => {

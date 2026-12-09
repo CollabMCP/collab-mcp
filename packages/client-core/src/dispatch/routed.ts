@@ -19,6 +19,7 @@ import type {
 	MoveResult,
 	RoutedDispatcher,
 } from "./dispatcher.ts";
+import { allFocusTexts, createFocusOps, markExposedRow } from "./focus.ts";
 import { PAUSED_RULE, readDevicePause, writeDevicePause } from "./pause.ts";
 import {
 	addHistory,
@@ -243,6 +244,7 @@ export function createRoutedDispatcher(
 		const running = all.filter((i) => isLive(i, t, cfg) && i.pausedAt === null);
 		const paused = all.filter((i) => !running.includes(i));
 		const candidates = running.filter((i) => !exclude.has(i.instanceId));
+		const focusTexts = allFocusTexts(tx);
 		return decide(
 			candidates,
 			{
@@ -252,6 +254,7 @@ export function createRoutedDispatcher(
 				running,
 				paused,
 				hintedFile: hintedFileFor(item),
+				focus: (id) => focusTexts.get(id) ?? null,
 				now: t,
 			},
 			resolveRuleOrder(cfg.ruleOrder),
@@ -724,6 +727,8 @@ export function createRoutedDispatcher(
 			return { device: readDevicePause(db), session: inst?.pausedAt ?? null };
 		},
 
+		...createFocusOps(core),
+
 		takeItem(instanceId, ref) {
 			return core.write((tx, emit) => {
 				const { t } = begin(tx, emit);
@@ -751,6 +756,8 @@ export function createRoutedDispatcher(
 					// Already assigned here: taking it counts as engaging with it.
 					acknowledgeItem(tx, item, inst.instanceId, t);
 				}
+				// Its content goes to this session (spec/topics.md).
+				markExposedRow(tx, inst.instanceId, t);
 				return publicItem(requireItem(tx, item));
 			});
 		},

@@ -12,7 +12,11 @@
 
 import { singleLine } from "@collabmcp/protocol";
 import type { Db } from "../store/db.ts";
+import type { Core } from "./core.ts";
+import { getInstance } from "./repo.ts";
+import { quote } from "./rules.ts";
 import { DispatchError } from "./types.ts";
+import { validateInstanceId } from "./validate.ts";
 
 export const MAX_FOCUS_BYTES = 200;
 export const MAX_AGENT_FOCUS_CHANGES = 10;
@@ -157,7 +161,7 @@ export function applyFocusChange(
 		if (change.lock !== undefined) {
 			throw new DispatchError("focus_locked", "only the user locks a focus");
 		}
-		if (row.locked) {
+		if (row.locked && (text !== row.text || change.lock !== undefined)) {
 			throw new DispatchError(
 				"focus_locked",
 				"the user locked this session's focus",
@@ -169,8 +173,12 @@ export function applyFocusChange(
 		return { focus: readFocus(db, instanceId), changed: false };
 	}
 	if (change.by === "agent") {
+		// A fixed window from the first change in it (so at most twice the
+		// limit across a window boundary); a clock that went back restarts it.
 		const fresh =
-			row.windowStart === null || t - row.windowStart >= FOCUS_WINDOW_MS;
+			row.windowStart === null ||
+			t < row.windowStart ||
+			t - row.windowStart >= FOCUS_WINDOW_MS;
 		const count = fresh ? 0 : row.windowCount;
 		if (count >= MAX_AGENT_FOCUS_CHANGES) {
 			throw new DispatchError(
@@ -209,12 +217,77 @@ export function markExposedRow(db: Db, instanceId: string, t: number): void {
  */
 export function inheritFocus(db: Db, fromId: string, toId: string): void {
 	const from = readRow(db, fromId);
-	if (!from || readRow(db, toId)) return;
-	writeRow(db, toId, from);
+	if (!from) return;
+	const to = readRow(db, toId);
+	if (!to) {
+		writeRow(db, toId, from);
+		return;
+	}
+	// Both have a row: the stricter state wins (earliest exposure, a lock,
+	// the fuller rate limit window); the newer text stays.
+	const exposed = [from.exposedAt, to.exposedAt].filter(
+		(x): x is number => x !== null,
+	);
+	const newer = (to.setAt ?? 0) >= (from.setAt ?? 0) ? to : from;
+	writeRow(db, toId, {
+		...newer,
+		locked: from.locked || to.locked,
+		exposedAt: exposed.length > 0 ? Math.min(...exposed) : null,
+		windowStart:
+			from.windowCount >= to.windowCount ? from.windowStart : to.windowStart,
+		windowCount: Math.max(from.windowCount, to.windowCount),
+	});
 }
 
-export function deleteFocus(db: Db, instanceId: string): void {
-	db.prepare("DELETE FROM dispatch_focus WHERE instance_id = ?").run(
-		instanceId,
-	);
+/** The focus operations both dispatcher modes share. */
+export interface FocusOps {
+	setInstanceFocus(instanceId: string, change: FocusChange): SessionFocus;
+	focusOf(instanceId: string): SessionFocus;
+	markExposed(instanceId: string): void;
+}
+
+export function createFocusOps(core: Core): FocusOps {
+	const requireInstance = (tx: Db, instanceId: string) => {
+		validateInstanceId(instanceId);
+		if (!getInstance(tx, instanceId)) {
+			throw new DispatchError("unknown_instance", instanceId);
+		}
+	};
+	return {
+		setInstanceFocus(instanceId, change) {
+			return core.write((tx, emit) => {
+				requireInstance(tx, instanceId);
+				const t = core.now();
+				const { focus, changed } = applyFocusChange(tx, instanceId, change, t);
+				if (changed) {
+					const what =
+						focus.text === null ? "cleared" : `set to ${quote(focus.text)}`;
+					emit({
+						type: "focus_set",
+						at: t,
+						itemId: null,
+						senderDeviceId: null,
+						threadId: null,
+						instanceId,
+						previousInstanceId: null,
+						rule: null,
+						explanation: `focus ${what} by the ${change.by}${focus.locked ? " (locked)" : ""}`,
+						reason: null,
+						note: null,
+					});
+				}
+				return focus;
+			});
+		},
+		focusOf(instanceId) {
+			validateInstanceId(instanceId);
+			return readFocus(core.db, instanceId);
+		},
+		markExposed(instanceId) {
+			core.write((tx) => {
+				requireInstance(tx, instanceId);
+				markExposedRow(tx, instanceId, core.now());
+			});
+		},
+	};
 }

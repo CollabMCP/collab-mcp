@@ -221,6 +221,9 @@ export function deleteInstance(db: Db, instanceId: string): void {
 	db.prepare("DELETE FROM dispatch_instances WHERE instance_id = ?").run(
 		instanceId,
 	);
+	db.prepare("DELETE FROM dispatch_focus WHERE instance_id = ?").run(
+		instanceId,
+	);
 }
 
 /** Marks an instance as not responding (routed mode). */
