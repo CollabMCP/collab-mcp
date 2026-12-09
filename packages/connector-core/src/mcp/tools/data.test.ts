@@ -32,6 +32,11 @@ describe("structured data from tool input", () => {
 		const data = { type: "a.b", body: '{"k":1}' };
 		expect(checkedContent("hi", data)).toBe('hi\n\n[data a.b]\n{"k":1}');
 		expect(checkedContent("", data)).toBe('[data a.b]\n{"k":1}');
+		// Hints reach the contact too: the checked content includes them.
+		expect(checkedContent("hi", undefined, { topic: "secret plan" })).toBe(
+			'hi\n\n[hints]\n{"topic":"secret plan"}',
+		);
+		expect(checkedContent("hi", undefined, {})).toBe("hi");
 		expect(checkedContent("hi")).toBe("hi");
 		expect(dataText({ type: "a.b" })).toBe("Data (a.b):\n(no body)");
 	});

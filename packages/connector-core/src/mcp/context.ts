@@ -43,6 +43,15 @@ export interface ServerState {
 	policyLimiter: PolicyProposalLimiter;
 	/** When the user did not confirm a pause or resume the agent proposed (ms). */
 	pauseRefused: number[];
+	/** When the user did not confirm a focus change the agent proposed (ms). */
+	focusRefused: number[];
+	/** The agent was asked once to set this session's focus. */
+	focusNudged?: boolean;
+	/**
+	 * A tool result of this process carried untrusted data (kept in memory as
+	 * well, in case recording it in the store fails).
+	 */
+	exposed?: boolean;
 }
 
 export interface ToolContext {

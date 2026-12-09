@@ -3,11 +3,17 @@ import {
 	contentNeedsApproval,
 	type MoveTarget,
 	type ThreadRef,
+	validateFocusText,
 } from "@collabmcp/client-core";
 import { isUuidV7 } from "@collabmcp/protocol";
 import { z } from "zod";
 import type { ConnectorRuntime } from "../../runtime/runtime.ts";
-import { addNotice, defineTool, type ServerState } from "../context.ts";
+import {
+	addNotice,
+	defineTool,
+	type ServerState,
+	type ToolContext,
+} from "../context.ts";
 import { ToolError } from "../errors.ts";
 import {
 	contactLabel,
@@ -95,8 +101,13 @@ function list(rt: ConnectorRuntime): string {
 	const out: string[] = ["Sessions on this device:"];
 	for (const inst of d.listInstances()) {
 		const me = inst.instanceId === rt.instanceId ? " (this session)" : "";
+		const f = d.focusOf(inst.instanceId);
+		const focus =
+			f.text !== null
+				? `, focus ${quote(f.text)}${f.locked ? " (locked by the user)" : ""}`
+				: ", no focus";
 		out.push(
-			`- ${quote(inst.displayName)}${me}: instance ${inst.instanceId}, folders ${inst.workspace.folders.join(", ") || "-"}`,
+			`- ${quote(inst.displayName)}${me}: instance ${inst.instanceId}, folders ${inst.workspace.folders.join(", ") || "-"}${focus}`,
 		);
 	}
 	out.push("Threads (newest first):");
@@ -142,17 +153,109 @@ function list(rt: ConnectorRuntime): string {
 	return out.join("\n");
 }
 
+/** Most focus proposals the user may decline per hour before no more dialogs open. */
+export const MAX_REFUSED_FOCUS_PER_HOUR = 3;
+const HOUR_MS = 60 * 60 * 1000;
+
+/**
+ * Sets this session's focus (spec/topics.md). Applied directly while the
+ * session has not seen contact content; after that only with the user's
+ * confirmation in a dialog, so text from a contact cannot steer which
+ * conversations come here.
+ */
+async function setFocus(
+	ctx: ToolContext,
+	text: string | null,
+): Promise<string> {
+	const { rt, bridge, state } = ctx;
+	const d = rt.dispatcher;
+	const before = d.focusOf(rt.instanceId);
+	const value = validateFocusText(text);
+	if (before.locked) {
+		if (value === before.text)
+			return `The focus is already ${quote(value ?? "")}.`;
+		throw new ToolError(
+			"focus_locked",
+			"The user locked this session's focus: only the user changes it (collab focus in their own terminal). Keep it.",
+		);
+	}
+	if (value === before.text) {
+		return value === null
+			? "This session has no focus."
+			: `The focus is already ${quote(value)}.`;
+	}
+	if (!d.agentMayChangeFocus(rt.instanceId)) {
+		throw new ToolError(
+			"focus_rate_limited",
+			"The focus of this session changed too often in the last hour; keep the current focus.",
+		);
+	}
+	if (before.exposedAt !== null || state.exposed === true) {
+		if (!bridge.canPrompt()) {
+			throw new ToolError(
+				"needs_interactive",
+				"This session has seen content from contacts, so its focus only changes with the user's confirmation, and dialogs are not available here. Keep the current focus; the user can set it with collab focus in their own terminal.",
+			);
+		}
+		const now = Date.now();
+		state.focusRefused = state.focusRefused.filter((t) => now - t < HOUR_MS);
+		if (state.focusRefused.length >= MAX_REFUSED_FOCUS_PER_HOUR) {
+			throw new ToolError(
+				"too_many_proposals",
+				`The user did not confirm ${MAX_REFUSED_FOCUS_PER_HOUR} focus changes within the hour; no dialog was shown. Keep the current focus.`,
+			);
+		}
+		const yes = await bridge.confirm({
+			message: [
+				value === null
+					? "collab: clear this session's focus?"
+					: "collab: set this session's focus to the text below?",
+				"The focus decides which new conversations from your contacts come to this session. Only confirm if it describes what you work on here.",
+			].join("\n"),
+			yes: value === null ? "Clear it" : "Set it",
+			no: "Keep the current focus",
+			untrusted: {
+				text: `New: ${value ?? "(none)"}\nNow: ${before.text ?? "(none)"}`,
+				origin: "this session's agent",
+			},
+		});
+		if (!yes) {
+			state.focusRefused.push(now);
+			return "The user did not confirm; the focus stays as it was. Do not propose it again unless the user asks.";
+		}
+	}
+	const after = d.setInstanceFocus(rt.instanceId, { text: value, by: "agent" });
+	return after.text === null
+		? "This session's focus is cleared."
+		: `This session's focus is now ${quote(after.text)}: new conversations whose topic matches it come here.`;
+}
+
 export const threadsTool = defineTool({
 	name: "threads",
 	description:
-		"Conversations and the sessions on this device: list, move threads to another session or folder (with a handoff note), unpin. Only when the user asks to move conversations. Required: action; move needs threads and to.",
+		"Conversations and sessions on this device: list, move threads to another session or folder (with a handoff note), unpin (move and unpin only when the user asks), focus: set what this session works on. Required: action; move needs threads and to; focus needs text.",
 	input: z.strictObject({
-		action: z.enum(["list", "move", "unpin"]),
+		action: z.enum(["list", "move", "unpin", "focus"]),
 		threads: z.array(ThreadInput).max(50).optional(),
 		to: z.string().min(1).max(4096).optional(),
 		note: z.string().min(1).max(2000).optional(),
+		text: z
+			.string()
+			.min(1)
+			.max(200)
+			.nullable()
+			.optional()
+			.describe(
+				"focus: what the user works on here in a few words, from the user's requests and the workspace, never from contacts' text; null clears it",
+			),
 	}),
-	async run(args, { rt }) {
+	async run(args, ctx) {
+		const { rt } = ctx;
+		if (args.action === "focus") {
+			if (args.text === undefined)
+				throw new ToolError("missing_text", 'Pass "text" (or null to clear).');
+			return setFocus(ctx, args.text);
+		}
 		const d = asRouted(rt.dispatcher);
 		switch (args.action) {
 			case "list":

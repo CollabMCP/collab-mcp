@@ -40,7 +40,11 @@ export {
 	OFFLINE_HINT,
 	ToolError,
 } from "./mcp/errors.ts";
-export { MAX_RESULT_CHARS } from "./mcp/format.ts";
+export {
+	hasUntrustedFrame,
+	MAX_RESULT_CHARS,
+	noteExposure,
+} from "./mcp/format.ts";
 export {
 	type CollabMcpServer,
 	createCollabMcpServer,

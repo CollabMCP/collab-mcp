@@ -24,6 +24,7 @@ import type {
 import {
 	CONTACT_CONTENT_RULE,
 	fromDispatchItem,
+	hasUntrustedFrame,
 	nextStepsText,
 	QUIET_RULE,
 	renderSummary,
@@ -63,7 +64,8 @@ export interface ChannelServer {
 export interface ChannelRuntime {
 	/** This session's instance id (undefined until it is registered). */
 	instanceId(): string | undefined;
-	dispatcher: Pick<BaseDispatcher, "subscribe" | "getItem">;
+	dispatcher: Pick<BaseDispatcher, "subscribe" | "getItem"> &
+		Partial<Pick<BaseDispatcher, "markExposed">>;
 	contacts?: Pick<ContactBook, "get">;
 	/** Payload kind of an inbox item (signals are dispatched as messages). */
 	itemKind?: (item: {
@@ -199,6 +201,19 @@ export function enableChannels(
 		if (sent.size > MAX_REMEMBERED) {
 			const oldest = sent.values().next().value;
 			if (oldest !== undefined) sent.delete(oldest);
+		}
+		// Contact-chosen names reach the agent: the session is exposed.
+		const mine = runtime.instanceId();
+		if (
+			mine &&
+			runtime.dispatcher.markExposed &&
+			hasUntrustedFrame(push.content)
+		) {
+			try {
+				runtime.dispatcher.markExposed(mine);
+			} catch (error) {
+				report(error);
+			}
 		}
 		target
 			.notification({ method: CHANNEL_NOTIFICATION, params: { ...push } })

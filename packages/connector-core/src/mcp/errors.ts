@@ -109,6 +109,11 @@ const DISPATCH_MESSAGES: Partial<Record<string, string>> = {
 	name_taken: "Another session already uses that name.",
 	item_claimed: "The item is already being worked on.",
 	item_done: "The item is already done.",
+	focus_locked:
+		"The user locked this session's focus: only the user changes it (collab focus in their own terminal).",
+	focus_rate_limited:
+		"The focus of this session changed too often in the last hour; keep the current focus.",
+	invalid_focus: "The focus must be one line of 1 to 200 bytes.",
 };
 
 export interface MappedError {

@@ -24,3 +24,20 @@ export const TaskHints = z.strictObject({
 	topic: singleLine(1, MAX_TOPIC_BYTES).optional(),
 });
 export type TaskHints = z.infer<typeof TaskHints>;
+
+/**
+ * True when two optional hint values are equal field by field (key order and
+ * an absent versus empty file list do not matter).
+ */
+export function sameTaskHints(a?: TaskHints, b?: TaskHints): boolean {
+	const files = (h?: TaskHints) => h?.filePaths ?? [];
+	const fa = files(a);
+	const fb = files(b);
+	return (
+		a?.projectName === b?.projectName &&
+		a?.repoRemote === b?.repoRemote &&
+		a?.topic === b?.topic &&
+		fa.length === fb.length &&
+		fa.every((p, i) => p === fb[i])
+	);
+}

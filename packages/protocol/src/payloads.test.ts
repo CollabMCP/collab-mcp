@@ -7,6 +7,7 @@ import {
 	MAX_PROJECT_NAME_BYTES,
 	MAX_REPO_REMOTE_BYTES,
 	MAX_TOPIC_BYTES,
+	sameTaskHints,
 	TaskHints,
 } from "./hints.ts";
 import { newId } from "./ids.ts";
@@ -367,6 +368,24 @@ describe("task request header fields", () => {
 	])("mismatch in %s is detected", (_name, change) => {
 		const header = { ...taskRequestHeaderFields(payload), ...change };
 		expect(taskRequestMatchesHeader(payload, header)).toBe(false);
+	});
+});
+
+describe("sameTaskHints", () => {
+	test("compares field by field, ignoring key order and an empty file list", () => {
+		expect(
+			sameTaskHints(
+				{ topic: "a", projectName: "p" },
+				{ projectName: "p", topic: "a" },
+			),
+		).toBe(true);
+		expect(sameTaskHints({ topic: "a" }, { topic: "b" })).toBe(false);
+		expect(sameTaskHints({ topic: "a" }, undefined)).toBe(false);
+		expect(sameTaskHints({}, { filePaths: [] })).toBe(true);
+		expect(
+			sameTaskHints({ filePaths: ["a", "b"] }, { filePaths: ["b", "a"] }),
+		).toBe(false);
+		expect(sameTaskHints(undefined, undefined)).toBe(true);
 	});
 });
 

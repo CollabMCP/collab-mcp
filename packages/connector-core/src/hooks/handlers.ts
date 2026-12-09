@@ -26,6 +26,7 @@ import {
 	type HookResult,
 } from "@collabmcp/cli";
 import { readReportStyle } from "@collabmcp/client-core";
+import { noteExposure } from "../mcp/format.ts";
 import { type ResolveOptions, resolveHookInstance } from "./instance.ts";
 import { claimNewItems, newItemsFor, pauseOf } from "./pending.ts";
 import { claimKeys, pruneHookStates } from "./state.ts";
@@ -251,6 +252,7 @@ export function createHookHandlers(options: HookHandlerOptions): HookHandlers {
 				contacts: view.contacts,
 				budget: budgetOf(ctx),
 			});
+			noteExposure(view.dispatcher, instanceId, context);
 			return context ? { context } : {};
 		});
 	};
@@ -291,6 +293,7 @@ export function createHookHandlers(options: HookHandlerOptions): HookHandlers {
 				contacts: view.contacts,
 				budget: budgetOf(ctx),
 			});
+			noteExposure(view.dispatcher, instanceId, context);
 			return withOnce(context ? { context } : {});
 		});
 

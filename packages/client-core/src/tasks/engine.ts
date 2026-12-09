@@ -33,6 +33,7 @@ import {
 	newId,
 	type OutgoingFrame,
 	REQUEST_RETENTION_MS,
+	sameTaskHints,
 	TASK_HEARTBEAT_INTERVAL_MS,
 	type TaskDeadlines,
 	type TaskHints,
@@ -2214,8 +2215,7 @@ export function createTaskEngine(options: TaskEngineOptions): TaskEngine {
 			p.deliveryClass === input.deliveryClass &&
 			(input.threadId === undefined || input.threadId === p.threadId) &&
 			(input.replyTo === undefined || input.replyTo === p.replyTo) &&
-			(input.hints === undefined ||
-				JSON.stringify(input.hints) === JSON.stringify(p.hints)) &&
+			(input.hints === undefined || sameTaskHints(input.hints, p.hints)) &&
 			(input.deadlines === undefined ||
 				JSON.stringify(
 					taskDeadlinesWithDefaults(input.deliveryClass, input.deadlines),

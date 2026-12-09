@@ -33,6 +33,8 @@ import {
 import { resolveContact } from "../resolve.ts";
 import {
 	ensureConnected,
+	focusNudge,
+	HintsInput,
 	IdempotencyKey,
 	taskContentAllowed,
 } from "./messages.ts";
@@ -53,7 +55,7 @@ const Minutes = z
 export const sendTaskTool = defineTool({
 	name: "send_task",
 	description:
-		"Ask a contact's agent to do something and report back. The contact's device may ask its user for approval. Hints help their device pick the right session. Required: to, title, instructions. To retry after an error or lost answer, reuse the same idempotencyKey.",
+		"Ask a contact's agent to do something and report back. The contact's device may ask its user for approval. Hints (a new thread: hints.topic) help their device pick the right session. Required: to, title, instructions. To retry after an error or lost answer, reuse the same idempotencyKey.",
 	input: z.strictObject({
 		to: z.string().min(1).max(128),
 		title: z.string().min(1).max(200),
@@ -66,13 +68,7 @@ export const sendTaskTool = defineTool({
 			),
 		threadId: Uuid.optional(),
 		replyTo: Uuid.optional(),
-		hints: z
-			.strictObject({
-				projectName: z.string().min(1).max(200).optional(),
-				repoRemote: z.string().min(1).max(2048).optional(),
-				filePaths: z.array(z.string().min(1).max(1024)).max(50).optional(),
-			})
-			.optional(),
+		hints: HintsInput.optional(),
 		deadlines: z
 			.strictObject({
 				claimMinutes: Minutes.optional(),
@@ -176,7 +172,7 @@ export const sendTaskTool = defineTool({
 				// a hint only
 			}
 		}
-		return `Task ${sent.taskId} sent to ${contactLabel(rt.session.contacts, contact.deviceId)} (${sent.sendStatus}), thread ${sent.threadId}.${checkNote(check)} Results, questions and declines reach you at the end of a turn or while the session is idle; task_control status shows the state any time.`;
+		return `Task ${sent.taskId} sent to ${contactLabel(rt.session.contacts, contact.deviceId)} (${sent.sendStatus}), thread ${sent.threadId}.${checkNote(check)} Results, questions and declines reach you at the end of a turn or while the session is idle; task_control status shows the state any time.${focusNudge(ctx)}`;
 	},
 });
 

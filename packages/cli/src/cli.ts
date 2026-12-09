@@ -5,6 +5,7 @@ import { openBrowser } from "./browser.ts";
 import type { CliContext, CliIo, Command, InputStream } from "./command.ts";
 import { connectCommand } from "./commands/connect.ts";
 import { contactsCommand } from "./commands/contacts.ts";
+import { focusCommand } from "./commands/focus.ts";
 import { createHookCommand } from "./commands/hook.ts";
 import { inboxCommand } from "./commands/inbox.ts";
 import { listenCommand } from "./commands/listen.ts";
@@ -45,6 +46,7 @@ export function builtinCommands(): Command[] {
 		policyCommand,
 		pauseCommand,
 		resumeCommand,
+		focusCommand,
 		receiptsCommand,
 		createHookCommand(),
 		versionCommand,

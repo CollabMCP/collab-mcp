@@ -3,6 +3,7 @@ import {
 	normalizeServerUrl,
 	readDispatchSettings,
 	resolveServerUrl,
+	type SessionFocus,
 } from "@collabmcp/client-core";
 import { newId } from "@collabmcp/protocol";
 import { z } from "zod";
@@ -12,6 +13,19 @@ import { ToolError } from "../errors.ts";
 import { isoTime, quote, redactLocalPaths } from "../format.ts";
 import { droppedText } from "../pending.ts";
 import { currentPause, pauseStatusLine } from "./pause.ts";
+
+/** The session's focus for `account status` (spec/topics.md). */
+export function focusStatusLine(f: SessionFocus): string {
+	if (f.text === null) {
+		return `Focus: none${f.locked ? " (locked by the user)" : ' (set it with threads action "focus")'}`;
+	}
+	const how = f.locked
+		? "locked by the user"
+		: f.exposedAt !== null
+			? "changes need the user's confirmation"
+			: `set by the ${f.setBy ?? "agent"}`;
+	return `Focus: ${quote(f.text)} (${how})`;
+}
 
 /** How long `account login` waits for the browser inside the tool call. */
 export const LOGIN_WAIT_MS = 5 * 60_000;
@@ -94,6 +108,7 @@ async function status(ctx: ToolContext): Promise<string> {
 		`Dispatch mode: ${rt.dispatcher.mode}${readDispatchSettings(rt.store.db).mode ? " (device setting)" : ""}`,
 		`Control-plane vouches: ${rt.session.contacts.trustsControlPlaneVouches() ? "trusted" : "not trusted"}${rt.session.contacts.trustVouchesPinned() ? " (fixed by the deployment)" : " (device setting; only the user changes it, in a terminal)"}`,
 		`Workspace: ${p?.workspace.folders.join(", ") || "-"}`,
+		focusStatusLine(rt.dispatcher.focusOf(rt.instanceId)),
 		...(await keyLines(ctx)),
 		...(rt.harness.accountStatusLines?.(rt.env, process.platform, {
 			stateDir: rt.stateDir,

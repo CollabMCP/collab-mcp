@@ -78,8 +78,10 @@ Updated with the field: `packages/protocol/src/hints.ts`, the JSON schema
 The focus is set by the agent of the session itself, automatically: the `threads` tool
 gains the action `focus` (one line). The tool description asks the agent to set it at the
 start of the work and update it when the user's work changes, describing **the user's
-requests and the workspace**, never text received from contacts. Connectors remind the
-agent once when a session has no focus yet and has seen a user prompt.
+requests and the workspace**, never text received from contacts. collab's MCP server
+instructions ask the agent to set it once the work is clear, and while the session has
+no focus the first successful `send_message` or `send_task` result adds one line asking
+for it (our own words; no extra text is injected into prompts).
 
 ### Prompt injection and the focus
 
@@ -94,8 +96,13 @@ same item in an idle one.
 Defenses, all enforced by the connector and the dispatcher, not by the agent's goodwill:
 
 1. **Clean sessions set it freely, exposed sessions ask.** The connector knows when a
-   session has been shown contact content (an item summary, inbox text or a result
-   delivered through a tool or hook). Until then, a focus set by the agent is applied
+   session has been shown contact content: any tool result or hook text that carries an
+   untrusted-data frame (also of a subagent process of the session, and of Claude Code
+   live mode events), and every item the session acknowledged, took or claimed. The
+   process also remembers it in memory, so a failed store write does not leave the
+   session clean. Residual risk: contact text the agent reads by running the `collab`
+   CLI through a shell is not attributed to a session; agents are denied the CLI by the
+   harness setup (`user-guide.md`, Privacy and security). Until then, a focus set by the agent is applied
    directly. Once the session has seen contact content, a focus change opens a dialog
    ("Set this session's collab focus to ...? It decides which conversations come here")
    and the agent cannot answer it; a session that cannot show dialogs keeps its focus.
@@ -110,11 +117,12 @@ Defenses, all enforced by the connector and the dispatcher, not by the agent's g
 3. **Only its own session.** The `focus` action sets the calling session's focus; there is
    no way to set another session's focus from a tool.
 4. **Visible and audited.** Each change is a dispatch event; `threads list`,
-   `account status` and the item explanation ("topic ... matches the session's focus
-   ...") show it, and the status line shows the focus of the session in Claude Code.
-5. **User lock.** `collab threads focus <session> <text> --lock` (CLI, the user's own
-   terminal) sets a focus the agent cannot change until `--unlock`.
-6. **Rate limit.** At most 10 focus changes per session in a fixed one-hour window that
+   `account status`, `collab focus` and the item explanation ("topic ... matches the
+   session's focus ...") show it.
+5. **User lock.** `collab focus <session> <text> --lock` (CLI, the user's own terminal;
+   refused inside an agent harness as a best-effort check, like `collab pause`) sets a
+   focus the agent cannot change until `--unlock`.
+6. **Rate limit**, checked before the dialog opens. At most 10 focus changes per session in a fixed one-hour window that
    starts with the first change (so at most 20 across a window boundary); further ones are
    refused with a message for the agent. The user's own changes are not limited.
 
@@ -162,9 +170,13 @@ can tell the user that the thread belongs elsewhere and offer `threads move`.
 
 ## What the user and the agent see
 
-- Item summaries and the inbox: a `Topic:` line, framed as data from the contact.
-- `threads list`: each thread's topic; each session's focus (and whether it is locked).
-- `account status`: the session's focus.
+- The inbox, thread lists and opened items: a `Topic:` line inside the contact's text,
+  framed as data from the contact. Hook summaries carry no content, so no topic; the
+  approval dialog of a task shows its title and instructions, not its topic (a routing
+  hint, not part of what the user approves).
+- `threads list`: each session's focus (and whether it is locked); a thread's topic is
+  shown with its first item.
+- `account status`: the session's focus and whether a change needs confirmation.
 
 ## Storage
 
@@ -193,9 +205,10 @@ Each phase ends with a review round (findings fixed before the next phase starts
    size budget test and `tasks.md` table.
 2. **Dispatcher** (`client-core/src/dispatch`): focus columns and events, the `topic` rule
    and scoring, the `rule_order` migration, the exposure flag used by defense 1.
-3. **Connectors and CLI**: `topic` and `hints` on the send tools (with idempotency),
-   `threads focus` (tool and CLI with lock), the focus dialog, summaries, `threads list`,
-   `account status`, status line, tool descriptions; user guides and README.
+3. **Connectors and CLI**: `topic` and `hints` on the send tools (with idempotency and
+   the content check), `threads` action `focus` with its dialog, `collab focus` with
+   lock, exposure tracking, the topic shown with contact text, `threads list`,
+   `account status`, server instructions; user guide and CLI reference.
 4. **End to end**: integration tests against a real relay, the Claude Code e2e scenario, a
    prompt-injection test (contact text asking the agent to change its focus), server
    submodule bump.

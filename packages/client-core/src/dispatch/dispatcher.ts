@@ -141,6 +141,8 @@ export interface BaseDispatcher {
 	setInstanceFocus(instanceId: string, change: FocusChange): SessionFocus;
 	/** An instance's focus and exposure (empty for an unknown instance). */
 	focusOf(instanceId: string): SessionFocus;
+	/** False when the focus is locked or the agent's rate limit is used up. */
+	agentMayChangeFocus(instanceId: string): boolean;
 	/**
 	 * Records that the session was shown content from a contact (acknowledge
 	 * does it for its item; connectors call it for inbox text they show).

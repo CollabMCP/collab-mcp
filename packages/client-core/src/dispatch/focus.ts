@@ -197,6 +197,26 @@ export function applyFocusChange(
 	return { focus: readFocus(db, instanceId), changed: true };
 }
 
+/**
+ * Whether the agent may change the focus now: not locked and within the rate
+ * limit (checked before asking the user, so a confirmed change is not
+ * refused afterwards).
+ */
+export function agentMayChangeFocus(
+	db: Db,
+	instanceId: string,
+	t: number,
+): boolean {
+	const row = readRow(db, instanceId);
+	if (!row) return true;
+	if (row.locked) return false;
+	const fresh =
+		row.windowStart === null ||
+		t < row.windowStart ||
+		t - row.windowStart >= FOCUS_WINDOW_MS;
+	return fresh || row.windowCount < MAX_AGENT_FOCUS_CHANGES;
+}
+
 /** Records that the instance was shown contact content (first time only). */
 export function markExposedRow(db: Db, instanceId: string, t: number): void {
 	const row = readRow(db, instanceId);
@@ -243,6 +263,7 @@ export function inheritFocus(db: Db, fromId: string, toId: string): void {
 export interface FocusOps {
 	setInstanceFocus(instanceId: string, change: FocusChange): SessionFocus;
 	focusOf(instanceId: string): SessionFocus;
+	agentMayChangeFocus(instanceId: string): boolean;
 	markExposed(instanceId: string): void;
 }
 
@@ -282,6 +303,10 @@ export function createFocusOps(core: Core): FocusOps {
 		focusOf(instanceId) {
 			validateInstanceId(instanceId);
 			return readFocus(core.db, instanceId);
+		},
+		agentMayChangeFocus(instanceId) {
+			validateInstanceId(instanceId);
+			return agentMayChangeFocus(core.db, instanceId, core.now());
 		},
 		markExposed(instanceId) {
 			core.write((tx) => {

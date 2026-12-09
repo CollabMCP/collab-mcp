@@ -27,33 +27,34 @@ Run the CLI in your own terminal only. Never let an agent run it (see
 
 ## Commands
 
-| Command                                                                                      | Purpose                                                                  |
-| -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| `status`                                                                                     | store, device, key storage, dispatch mode, account, warnings             |
-| `login [--server URL] [--no-browser]`                                                        | browser login (server: flag, `COLLAB_SERVER_URL`, build default)         |
-| `logout`                                                                                     | forget the tokens (the device stays registered)                          |
-| `connect`                                                                                    | open a connect window, print the code, confirm in the terminal           |
-| `connect <code>`                                                                             | connect with a code the other person read out                            |
-| `contacts [list] [--all]`                                                                    | contacts with trust and server-attested handle                           |
-| `contacts rename <contact> <name>`, `contacts remove <contact>`                              | local name; removal here and on the server (a block)                     |
-| `contacts trust-vouches [on\|off]`                                                           | trust control-plane vouches (default off, `on` needs confirmation)       |
-| `send <contact> <text...> [--live] [--thread ID]`                                            | send a message                                                           |
-| `send ... --data-type T [--data-body JSON]`                                                  | attach structured data for the contact's programs                        |
-| `signal <contact> <type> [JSON]` (`--thread`, `--reply-to`, `--task`, `--live`, `--item-id`) | send structured data without a message                                   |
-| `inbox [--unread] [--from contact] [--watch]`                                                | list received items; `--watch` streams new ones                          |
-| `inbox read <itemId>`                                                                        | show one item in full and mark it read                                   |
-| `inbox sent [--to contact]`                                                                  | sent items with their delivered or read state                            |
-| `inbox delete <itemId>` or `--thread ID --from contact`                                      | delete a message or a thread's messages (never task items)               |
-| `tasks [list] [--active]`, `tasks show <taskId>`                                             | sent and received tasks, one task with history                           |
-| `tasks send <contact> --title T <instructions...> [--wait]`                                  | send a task; `--wait` prints events until the result                     |
-| `tasks open <id> [--output T \| --output-file P] [--unattended]`                             | claim a received task, approve, send the result                          |
-| `tasks answer <taskId> <text...>`, `tasks cancel <taskId>`                                   | answer a question of / cancel a task you sent                            |
-| `listen`                                                                                     | stay connected and print items and task events                           |
-| `policy show [deviceId]`                                                                     | stored rules, or the effective policy for a device                       |
-| `pause global \| <session>`, `resume global \| <session>`                                    | pause or resume collab (device, or a running session by name)            |
-| `receipts [on\|off\|default] [--contact contact]`                                            | send delivered and read receipts (on by default), for all or one contact |
-| `hook <event> [--adapter name]`                                                              | entry point for harness hooks (used by the plugin)                       |
-| `version`                                                                                    | version and runtime                                                      |
+| Command                                                                                      | Purpose                                                                                       |
+| -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `status`                                                                                     | store, device, key storage, dispatch mode, account, warnings                                  |
+| `login [--server URL] [--no-browser]`                                                        | browser login (server: flag, `COLLAB_SERVER_URL`, build default)                              |
+| `logout`                                                                                     | forget the tokens (the device stays registered)                                               |
+| `connect`                                                                                    | open a connect window, print the code, confirm in the terminal                                |
+| `connect <code>`                                                                             | connect with a code the other person read out                                                 |
+| `contacts [list] [--all]`                                                                    | contacts with trust and server-attested handle                                                |
+| `contacts rename <contact> <name>`, `contacts remove <contact>`                              | local name; removal here and on the server (a block)                                          |
+| `contacts trust-vouches [on\|off]`                                                           | trust control-plane vouches (default off, `on` needs confirmation)                            |
+| `send <contact> <text...> [--live] [--thread ID]`                                            | send a message                                                                                |
+| `send ... --data-type T [--data-body JSON]`                                                  | attach structured data for the contact's programs                                             |
+| `signal <contact> <type> [JSON]` (`--thread`, `--reply-to`, `--task`, `--live`, `--item-id`) | send structured data without a message                                                        |
+| `inbox [--unread] [--from contact] [--watch]`                                                | list received items; `--watch` streams new ones                                               |
+| `inbox read <itemId>`                                                                        | show one item in full and mark it read                                                        |
+| `inbox sent [--to contact]`                                                                  | sent items with their delivered or read state                                                 |
+| `inbox delete <itemId>` or `--thread ID --from contact`                                      | delete a message or a thread's messages (never task items)                                    |
+| `tasks [list] [--active]`, `tasks show <taskId>`                                             | sent and received tasks, one task with history                                                |
+| `tasks send <contact> --title T <instructions...> [--wait]`                                  | send a task; `--wait` prints events until the result                                          |
+| `tasks open <id> [--output T \| --output-file P] [--unattended]`                             | claim a received task, approve, send the result                                               |
+| `tasks answer <taskId> <text...>`, `tasks cancel <taskId>`                                   | answer a question of / cancel a task you sent                                                 |
+| `listen`                                                                                     | stay connected and print items and task events                                                |
+| `policy show [deviceId]`                                                                     | stored rules, or the effective policy for a device                                            |
+| `pause global \| <session>`, `resume global \| <session>`                                    | pause or resume collab (device, or a running session by name)                                 |
+| `focus [<session> <text...> \| --clear] [--lock \| --unlock]`                                | list or set what a session works on; a lock (also of "none") keeps its agent from changing it |
+| `receipts [on\|off\|default] [--contact contact]`                                            | send delivered and read receipts (on by default), for all or one contact                      |
+| `hook <event> [--adapter name]`                                                              | entry point for harness hooks (used by the plugin)                                            |
+| `version`                                                                                    | version and runtime                                                                           |
 
 Policies are changed only in the plugin (`/collab:policy`), where each change is a
 dialog. `<contact>` is a local name, a confirmed own-device label, an account handle

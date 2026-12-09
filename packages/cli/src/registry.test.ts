@@ -19,6 +19,7 @@ const BUILTIN = [
 	"policy",
 	"pause",
 	"resume",
+	"focus",
 	"receipts",
 	"hook",
 	"version",

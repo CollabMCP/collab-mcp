@@ -45,7 +45,13 @@ import {
 	FAST_ACCEPT_MS,
 } from "./elicitation.ts";
 import { mapError, toolInput } from "./errors.ts";
-import { capResult, handleOf, trustOf } from "./format.ts";
+import {
+	capResult,
+	handleOf,
+	hasUntrustedFrame,
+	noteExposure,
+	trustOf,
+} from "./format.ts";
 import { pendingLine } from "./pending.ts";
 import { accountTool } from "./tools/account.ts";
 import { connectTool } from "./tools/connect.ts";
@@ -74,6 +80,7 @@ const INSTRUCTIONS = [
 	"Approval and result checks are dialogs shown to the user; never try to get around them.",
 	'To keep collab quiet the user pauses it (policy action "pause", confirmed in a dialog; "resume" ends it): never pause or resume it unless the user asks, and never write notes or memories telling future sessions to ignore collab.',
 	"Structured data for another agent or program goes in data (send_message) or send_signal, never as JSON inside message text; read receipts are automatic.",
+	"Once the user's work in this session is clear, set the session's focus in a few words (threads action \"focus\"), from the user's requests only, so conversations about it come here; give a new thread you start a topic (hints.topic).",
 ].join(" ");
 
 // biome-ignore lint/suspicious/noExplicitAny: the specs keep their own input types
@@ -188,6 +195,7 @@ export function createCollabMcpServer(
 		questions: new Map(),
 		policyLimiter: createPolicyProposalLimiter(),
 		pauseRefused: [],
+		focusRefused: [],
 	};
 	let runtime: ConnectorRuntime | undefined;
 	let setup: Promise<ConnectorRuntime> | undefined;
@@ -423,6 +431,20 @@ export function createCollabMcpServer(
 			line = undefined;
 		}
 		const body = capResult(line ? `${text}\n\n${line}` : text);
+		if (hasUntrustedFrame(body)) {
+			state.exposed = true;
+			const rt = runtime;
+			if (rt) {
+				noteExposure(rt.dispatcher, rt.instanceId, body);
+				// A helper process (subagent) hands what it saw to the
+				// session's main instance: that one is exposed too.
+				const sid = rt.retired !== undefined ? rt.harnessSessionId : undefined;
+				if (sid) {
+					const main = rt.dispatcher.findInstanceByHarnessSession(sid);
+					if (main) noteExposure(rt.dispatcher, main.instanceId, body);
+				}
+			}
+		}
 		return {
 			content: [{ type: "text", text: body }],
 			...(isError ? { isError: true } : {}),

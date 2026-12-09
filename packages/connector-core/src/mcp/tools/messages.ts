@@ -12,10 +12,15 @@ import {
 	type TaskRecord,
 	visibleControls,
 } from "@collabmcp/client-core";
-import { type ItemPayload, sameItemData } from "@collabmcp/protocol";
+import {
+	type ItemPayload,
+	sameItemData,
+	sameTaskHints,
+	TaskHints,
+} from "@collabmcp/protocol";
 import { z } from "zod";
 import type { ConnectorRuntime } from "../../runtime/runtime.ts";
-import { defineTool } from "../context.ts";
+import { defineTool, type ToolContext } from "../context.ts";
 import {
 	clipQuoted,
 	type ElicitationBridge,
@@ -62,6 +67,30 @@ export const IdempotencyKey = z
 	.refine(isIdempotencyKey, "no control characters")
 	.optional();
 
+/**
+ * Routing hints for the receiving device (send_message, send_task). The
+ * protocol schema itself: strict, with the protocol's bounds.
+ */
+export const HintsInput = TaskHints.describe(
+	"Optional routing hints for the contact's device: topic (the thread's subject in a few words, e.g. \"release of the api\": set it when you start a thread about a specific subject, leave it out on replies; no names of people, no secrets), projectName, repoRemote, filePaths (relative)",
+);
+
+/**
+ * Once per session, while it has no focus: a line after a successful send
+ * asking the agent to set one (spec/topics.md). Our own words only.
+ */
+export function focusNudge(ctx: Pick<ToolContext, "rt" | "state">): string {
+	if (ctx.state.focusNudged) return "";
+	try {
+		const f = ctx.rt.dispatcher.focusOf(ctx.rt.instanceId);
+		if (f.text !== null || f.locked) return "";
+	} catch {
+		return "";
+	}
+	ctx.state.focusNudged = true;
+	return ' This session has no focus yet: set it now in a few words from the user\'s request (threads action "focus"), so replies and new conversations about this work come here.';
+}
+
 /** How long a tool waits for a (re)connect before it reports offline. */
 export const CONNECT_WAIT_MS = 10_000;
 
@@ -90,6 +119,7 @@ export const sendMessageTool = defineTool({
 		to: z.string().min(1).max(128).optional(),
 		text: z.string().min(1).max(200_000),
 		data: DataInput.optional(),
+		hints: HintsInput.optional(),
 		replyTo: Uuid.optional().describe("Inbox item id this replies to"),
 		threadId: Uuid.optional(),
 		live: z
@@ -107,6 +137,7 @@ export const sendMessageTool = defineTool({
 		let to = args.to;
 		let threadId = args.threadId;
 		let replyTo = args.replyTo;
+		let hints = args.hints;
 		if (args.replyTo) {
 			// Item ids are unique per sender only: with "to", the replied item
 			// must come from that contact.
@@ -141,22 +172,24 @@ export const sendMessageTool = defineTool({
 				earlier.deliveryClass === deliveryClass &&
 				p.text === args.text &&
 				sameItemData(p.data, data) &&
+				(args.hints === undefined || sameTaskHints(args.hints, p.hints)) &&
 				(threadId === undefined || threadId === p.threadId) &&
 				(replyTo === undefined || replyTo === p.replyTo);
 			if (!same || p.kind !== "message") {
 				throw new ToolError(
 					"idempotency_key_reused",
-					"This idempotencyKey was already used for another message (recipient, text, data, thread, reply or live differ). A retry must repeat the same message; use a new key for a new message.",
+					"This idempotencyKey was already used for another message (recipient, text, data, hints, thread, reply or live differ). A retry must repeat the same message; use a new key for a new message.",
 				);
 			}
 			threadId = p.threadId;
 			replyTo = p.replyTo;
+			hints = args.hints ?? p.hints;
 			if (earlier.status === "queued" || earlier.status === "pushed") {
 				return `Message already ${sendWord(earlier.status)} to ${contactLabel(rt.session.contacts, contact.deviceId)} with this idempotencyKey (not sent again): item ${earlier.itemId}, thread ${p.threadId}.`;
 			}
 		}
 		await ensureConnected(rt);
-		const content = checkedContent(args.text, data);
+		const content = checkedContent(args.text, data, hints);
 		const check = await checkOutgoing(
 			ctx,
 			contact.deviceId,
@@ -169,6 +202,7 @@ export const sendMessageTool = defineTool({
 			to: contact.deviceId,
 			text: args.text,
 			...(data ? { data } : {}),
+			...(hints ? { hints } : {}),
 			deliveryClass,
 			...(threadId ? { threadId } : {}),
 			...(replyTo ? { replyTo } : {}),
@@ -184,7 +218,7 @@ export const sendMessageTool = defineTool({
 				// history is a hint only
 			}
 		}
-		return `Message ${sendWord(sent.status)} to ${contactLabel(rt.session.contacts, contact.deviceId)}: item ${sent.itemId}, thread ${sent.threadId ?? "-"}.${checkNote(check)}`;
+		return `Message ${sendWord(sent.status)} to ${contactLabel(rt.session.contacts, contact.deviceId)}: item ${sent.itemId}, thread ${sent.threadId ?? "-"}.${checkNote(check)}${focusNudge(ctx)}`;
 	},
 });
 
@@ -201,6 +235,11 @@ const KINDS = [
 ] as const;
 
 /** Untrusted text of a payload (what the contact wrote), with its data. */
+/** The sender's thread topic, shown with the contact's text (spec/topics.md). */
+function topicLine(topic: string | undefined): string {
+	return topic ? `Topic: ${topic}\n\n` : "";
+}
+
 export function payloadText(payload: ItemPayload): string {
 	const text = payloadOwnText(payload);
 	const data = (payload as { data?: Parameters<typeof dataText>[0] }).data;
@@ -211,9 +250,9 @@ export function payloadText(payload: ItemPayload): string {
 function payloadOwnText(payload: ItemPayload): string {
 	switch (payload.kind) {
 		case "message":
-			return payload.text;
+			return `${topicLine(payload.hints?.topic)}${payload.text}`;
 		case "task_request":
-			return `Title: ${payload.title}\n\n${payload.instructions}`;
+			return `${topicLine(payload.hints?.topic)}Title: ${payload.title}\n\n${payload.instructions}`;
 		case "task_progress":
 			return payload.note;
 		case "task_input_request":

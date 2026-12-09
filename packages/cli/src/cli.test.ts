@@ -270,6 +270,46 @@ describe("pause and resume", () => {
 	});
 });
 
+describe("focus", () => {
+	test("lists, sets, locks and clears a session's focus; refused inside an agent harness", async () => {
+		await run(["status"], { env });
+		const store = await openStore({ env });
+		const d = createDispatcher({ store, defaultMode: "routed" });
+		const id = newId();
+		d.register({ instanceId: id, canPrompt: true, displayName: "api" });
+		store.close();
+
+		expect((await run(["focus"], { env })).stdout).toContain(
+			`api (${id.slice(0, 8)}): none`,
+		);
+		const set = await run(["focus", "api", "billing", "export", "--lock"], {
+			env,
+		});
+		expect(set.stderr).toBe("");
+		expect(set.stdout).toContain('"billing export" (locked), set by the user');
+		const json = await run(["focus", "--json"], { env });
+		expect(JSON.parse(json.stdout)[0].focus).toMatchObject({
+			text: "billing export",
+			locked: true,
+			setBy: "user",
+		});
+		const unlocked = await run(["focus", "api", "--unlock"], { env });
+		expect(unlocked.stdout).toContain('"billing export", set by the user');
+		expect((await run(["focus", "api", "--clear"], { env })).stdout).toContain(
+			": none",
+		);
+		expect((await run(["focus", "api"], { env })).code).toBe(2);
+		expect(
+			(await run(["focus", "api", "x", "--lock", "--unlock"], { env })).code,
+		).toBe(2);
+		const agent = await run(["focus", "api", "x"], {
+			env: { ...env, CLAUDECODE: "1" },
+		});
+		expect(agent.code).not.toBe(0);
+		expect(agent.stderr).toContain("refused inside an agent harness");
+	});
+});
+
 describe("status", () => {
 	test("creates the device on first run, then reuses it", async () => {
 		const first = await run(["status", "--json"], { env });

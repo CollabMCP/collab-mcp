@@ -1,7 +1,7 @@
 // Structured data (spec/signals.md): what the agent passes as `data` of a
 // message or as a signal, and how received data is shown (as untrusted text).
 
-import { ItemData } from "@collabmcp/protocol";
+import { ItemData, type TaskHints } from "@collabmcp/protocol";
 import { z } from "zod";
 import { ToolError } from "../errors.ts";
 
@@ -57,8 +57,15 @@ export function dataText(data: ItemData): string {
  * The content of an outgoing item for the content check: its text and its
  * data, so data cannot carry what the check would stop in the text.
  */
-export function checkedContent(text: string, data?: ItemData): string {
-	if (!data) return text;
-	const part = `[data ${data.type}]\n${data.body ?? ""}`;
-	return text ? `${text}\n\n${part}` : part;
+export function checkedContent(
+	text: string,
+	data?: ItemData,
+	hints?: TaskHints,
+): string {
+	const parts = [text];
+	if (data) parts.push(`[data ${data.type}]\n${data.body ?? ""}`);
+	// Hints reach the contact too (the topic is free text): checked as well.
+	if (hints && Object.keys(hints).length > 0)
+		parts.push(`[hints]\n${JSON.stringify(hints)}`);
+	return parts.filter((p) => p !== "").join("\n\n");
 }

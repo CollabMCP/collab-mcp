@@ -107,6 +107,28 @@ export function isoTime(ms: number | null | undefined): string {
 }
 
 const FRAME_OPEN = /(^|\n)----- untrusted data /g;
+
+/**
+ * True when text shown to the agent carries untrusted data (from a contact or
+ * another agent): the session counts as exposed (spec/topics.md).
+ */
+export function hasUntrustedFrame(text: string): boolean {
+	return /(^|\n)----- untrusted data /.test(text);
+}
+
+/** Marks the session exposed when `text` carries untrusted data; never throws. */
+export function noteExposure(
+	dispatcher: { markExposed(instanceId: string): void },
+	instanceId: string,
+	text: string | undefined,
+): void {
+	if (!text || !hasUntrustedFrame(text)) return;
+	try {
+		dispatcher.markExposed(instanceId);
+	} catch {
+		// best effort (an unknown instance has nothing to protect)
+	}
+}
 const FRAME_CLOSE = /(^|\n)----- end of untrusted data -----(?=\n|$)/g;
 
 function lastMatchEnd(re: RegExp, text: string): number {

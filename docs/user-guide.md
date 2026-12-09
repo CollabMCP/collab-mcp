@@ -317,6 +317,21 @@ Tasks that need a dialog only go to sessions that can show dialogs. An item that
 session ignores for 10 minutes moves to the next best one; items of a closed session
 move on too. With no matching session, items wait until you open one.
 
+**Topics and focus.** When your agent starts a thread about a specific subject, it gives
+the thread a short topic ("release of the api"). On the receiving device each session has
+a **focus**, a few words about what you work on there, which its agent sets by itself
+once your work is clear. A new thread goes to the session whose focus (or folder or
+repository name) matches its topic, when the precise rules above do not decide. A topic
+only ever routes a thread to an interactive session, never to an unattended worker.
+Once a session has seen anything from a contact, its agent can only change the focus
+after you confirm it in a dialog, so text from a contact cannot steer which
+conversations come to that session. `account status` and `threads list` show the focus.
+In your own terminal, `collab focus` lists the sessions' focus, `collab focus <session>
+<text> --lock` sets one the agent cannot change, `--unlock` and `--clear` undo it. Like
+`collab pause`, it refuses to run inside an agent session as a best-effort check: an agent
+that can run shell commands could get around it, so keep the `collab` commands denied to
+agents as described under Privacy and security.
+
 Each session is named after its project folder (`api`, `web`, `api-2`, ...). To hand a
 conversation to another session, ask the agent, for example "move this conversation
 with bob to the web session" (`threads move`). The target can be a session name (the
