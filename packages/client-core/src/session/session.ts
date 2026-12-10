@@ -566,8 +566,18 @@ function assembleSession(
 		},
 		fetchGroupInfo: (groupId) =>
 			withToken((token) => serverClient().groupInfo(token, groupId)),
-		fetchGroupDevices: (groupId) =>
-			withToken((token) => serverClient().groupDevices(token, groupId)),
+		fetchGroupDevices: async (groupId) => {
+			const list = await withToken((token) =>
+				serverClient().groupDevices(token, groupId),
+			);
+			return {
+				devices: list.devices.map((d) => ({
+					deviceId: d.deviceId,
+					revoked: d.revoked,
+					...(d.handle !== undefined ? { handle: d.handle } : {}),
+				})),
+			};
+		},
 		emit: (event) => {
 			if (event.type === "warning") {
 				emit({ type: "warning", message: event.message });

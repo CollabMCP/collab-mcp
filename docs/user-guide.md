@@ -332,6 +332,9 @@ only orders and delivers them.
   "make Bob an admin of Tech", "leave Tech". Every change is a dialog.
 - **Your devices**: when you join on one device, your other devices (connected as your
   own devices) follow without a dialog and show as the same person ("Bob, 2 devices").
+  A device you connect as your own later joins your groups at its next connect. Leaving
+  a group leaves it on all your devices. If one of your devices is removed, your other
+  devices ask whether to keep the devices it had added.
 
 Group names and the handles of members come from other people: they are shown as
 untrusted data, like message text. New members do not see what was sent before they

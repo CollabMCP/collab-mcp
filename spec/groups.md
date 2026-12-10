@@ -64,7 +64,8 @@ contacts, read receipts in groups.
   never the basis for accepting a leaf). Other members have only the person's word for
   it: the notice says "Bob says this is his device". At most 10 devices per person.
 - When a device of a person is removed or revoked, the person's other devices show the
-  devices it added and ask their user whether to keep them.
+  devices it added and ask their user whether to keep them (keep, or remove; both are
+  dialogs).
 - **Following**: when a person joins (accepts an invite or a group code) on one device,
   that device asks the person's other linked devices for key packages over the own-device
   link and adds them in the same commit when they answer, or in a later commit when they
@@ -73,9 +74,15 @@ contacts, read receipts in groups.
   devices adds it to all their groups.
 - A device that joins later sees what is sent after it joined (no history in MLS). Joining
   a group from a device with own devices that are not linked shows a prompt to link them.
-- Removing a person removes all their leaves in one commit; leaving removes all of them
-  (each device sends its `SelfRemove`, the first device that sees the others' proposals
-  includes them in a commit).
+- Removing a person removes all their leaves in one commit. Leaving removes all of them:
+  the leaving device commits the removal of its person's other devices (a member may
+  remove its own person's leaves), then sends its own `SelfRemove`, which another member
+  commits. The person's only admin rights cannot leave a group with other people in it:
+  another admin is needed first. When the last member sends `SelfRemove`, the relay
+  deletes the group.
+- A device remembers every device it has seen in a group's roster. Own devices linked
+  later, which were never in the group, are invited at the next connect; an own device
+  that was removed or left is never invited back by itself.
 - Every device of a person receives every group item; read state is not shared across a
   person's devices in the first version (a later version syncs it over the own-device
   link, for contacts too).

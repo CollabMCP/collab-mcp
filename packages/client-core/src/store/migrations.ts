@@ -738,6 +738,28 @@ export const MIGRATIONS: readonly Migration[] = [
 			`);
 		},
 	},
+	{
+		version: 15,
+		name: "group follow-ups",
+		up(db) {
+			// groups.known_devices: every device this device saw in the group's
+			// roster (JSON list); own devices in it are never invited back once
+			// they left or were removed. group_reviews: devices added by one of this
+			// person's devices that was removed or revoked; the user decides
+			// whether to keep them (spec/groups.md, "People and their devices").
+			db.exec(`
+				ALTER TABLE groups ADD COLUMN known_devices TEXT NOT NULL DEFAULT '[]';
+				CREATE TABLE group_reviews (
+					group_id TEXT NOT NULL,
+					device_id TEXT NOT NULL,
+					removed_adder TEXT NOT NULL,
+					status TEXT NOT NULL CHECK (status IN ('pending', 'kept', 'removed', 'gone')),
+					at INTEGER NOT NULL,
+					PRIMARY KEY (group_id, device_id)
+				) STRICT;
+			`);
+		},
+	},
 ];
 
 export const SCHEMA_VERSION_KEY = "schema_version";

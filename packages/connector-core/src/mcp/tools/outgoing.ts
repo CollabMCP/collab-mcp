@@ -48,6 +48,7 @@ export async function checkOutgoing(
 	peer: string,
 	what: ContentCheckWhat,
 	content: string,
+	group?: { groupId: string; people: number },
 ): Promise<OutgoingCheck> {
 	const checked = checkedTasksFrom(ctx, peer);
 	if (checked.length === 0) return { status: "not_needed" };
@@ -68,6 +69,7 @@ export async function checkOutgoing(
 			taskTitle: checked[0]?.untrusted.title ?? "",
 			checkedTasks: checked.length,
 			content,
+			...(group ? { group } : {}),
 		},
 	);
 	if (outcome.status === "answered" && outcome.choice === "send") {

@@ -816,6 +816,11 @@ export interface ContentCheckInput {
 	checkedTasks: number;
 	/** The full content that "send" would send (as hashed and shown). */
 	content: string;
+	/**
+	 * Sent to a group the recipient is in: everyone in it gets the content
+	 * (the dialog says so; the recipient is the member whose task is open).
+	 */
+	group?: { groupId: string; people: number };
 }
 
 /**
@@ -860,7 +865,9 @@ function contentSummary(
 			: `${input.checkedTasks} tasks from this contact are open on this device with the result check on`;
 	const parts = [
 		`${tasks}, so everything the agent sends to this contact is checked, not only the result.`,
-		`Send this ${what} to ${recipient.display}?`,
+		input.group
+			? `Send this ${what} to the group ${input.group.groupId} (${input.group.people} people, ${recipient.display} among them)? Everyone in the group gets it.`
+			: `Send this ${what} to ${recipient.display}?`,
 		`It has ${size.characters} characters (${size.bytes} bytes).`,
 	];
 	if (ex.notShown > 0) {

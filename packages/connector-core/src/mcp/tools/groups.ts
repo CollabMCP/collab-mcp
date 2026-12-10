@@ -31,6 +31,7 @@ const ACTIONS = [
 	"admins",
 	"leave",
 	"policy",
+	"keep",
 ] as const;
 
 /** A group by name or id; ambiguous names ask for the id. */
@@ -115,7 +116,7 @@ async function confirmed(
 export const groupsTool = defineTool({
 	name: "groups",
 	description:
-		'Group chats: list, show, create, invite, accept/decline (invitation), approve/reject (add request), remove, admins, leave, policy. Every change is a dialog for the user; never join or add on your own. Send with send_message to "group:<name>"; a group code is connect open with group.',
+		'Group chats: list, show, create, invite, accept/decline (invitation), approve/reject (add request), remove, admins, leave, policy, keep. Every change is a dialog for the user; never join or add on your own. Send with send_message to "group:<name>"; a group code is connect open with group.',
 	input: z.strictObject({
 		action: z.enum(ACTIONS),
 		group: z
@@ -136,7 +137,9 @@ export const groupsTool = defineTool({
 			.min(1)
 			.max(50)
 			.optional()
-			.describe("remove/admins: member device ids (admins: the full new list)"),
+			.describe(
+				"remove/admins/keep: member device ids (admins: the full new list)",
+			),
 		request: z
 			.string()
 			.min(1)
@@ -199,6 +202,16 @@ export const groupsTool = defineTool({
 					"Members (by person):",
 					...membersText(ctx, g),
 				];
+				const reviews = groups.reviews(g.groupId);
+				if (reviews.length > 0) {
+					parts.push(
+						"Devices added by one of your devices that is no longer in the group (the user decides: keep, or remove; both are dialogs):",
+						...reviews.map(
+							(r) =>
+								`- ${memberLabel(ctx, g, r.deviceId)} (device ${r.deviceId}), added by your former device ${r.removedAdder}`,
+						),
+					);
+				}
 				if (requests.length > 0) {
 					parts.push(
 						"Add requests (approve or reject, confirmed in a dialog):",
@@ -333,7 +346,10 @@ export const groupsTool = defineTool({
 					},
 					async () => {
 						await groups.acceptInvite(invite.groupId, invite.inviterDevice);
-						return "Accepted: this device joins once the group adds it (a notice follows).";
+						const own = ctx.rt.session.contacts
+							.list()
+							.some((c) => c.ownDeviceConfirmed);
+						return `Accepted: this device joins once the group adds it (a notice follows).${own ? " The user's other devices follow by themselves." : " The user's other devices join too only once they are connected as own devices (connect with a code and answer that it is their own device)."}`;
 					},
 				);
 			}
@@ -448,6 +464,35 @@ export const groupsTool = defineTool({
 					async () => {
 						await groups.leave(g.groupId);
 						return "Leaving: another member's device completes it (a notice follows).";
+					},
+				);
+			}
+			case "keep": {
+				const g = resolveGroup(groups, need(args.group, "group"));
+				const deviceId = need(args.members, "members")[0] as string;
+				const review = groups
+					.reviews(g.groupId)
+					.find((r) => r.deviceId === deviceId);
+				if (!review) {
+					throw new ToolError(
+						"unknown_review",
+						"No such device to review (groups action show).",
+					);
+				}
+				return confirmed(
+					ctx,
+					{
+						message: `collab: keep ${memberLabel(ctx, g, deviceId)} in the group below? It was added by your device ${review.removedAdder}, which is no longer in the group. Keep it only if you know it is one of yours or someone you trust.`,
+						yes: "Keep it",
+						no: "Decide later",
+						untrusted: {
+							text: `Group: ${g.name}`,
+							origin: "the group's admins",
+						},
+					},
+					async () => {
+						groups.keep(g.groupId, deviceId);
+						return "Kept.";
 					},
 				);
 			}

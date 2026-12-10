@@ -45,6 +45,7 @@ import {
 	type GroupJoinPayload,
 	GroupPayload,
 	type ItemData,
+	MAX_INVITE_HANDLES,
 	type MessagePayload,
 	newId,
 	type OutgoingFrame,
@@ -61,6 +62,7 @@ import type { DeviceIdentity } from "../store/device.ts";
 import type { Store } from "../store/store.ts";
 import {
 	addEvent,
+	addKnownDevices,
 	answeredOutgoing,
 	type GroupEventRow,
 	type GroupPolicy,
@@ -69,13 +71,17 @@ import {
 	insertGroup,
 	insertMlsIdentity,
 	insertRequest,
+	insertReview,
 	listEvents,
 	listGroups,
 	listInvites,
 	listRequests,
+	listReviews,
 	type RequestRow,
+	type ReviewRow,
 	readGroup,
 	readInvite,
+	readKnownDevices,
 	readMlsIdentity,
 	readOutgoing,
 	readRequest,
@@ -84,6 +90,7 @@ import {
 	setOutgoing,
 	setPending,
 	setRequest,
+	setReview,
 	upsertInvite,
 	upsertOutgoing,
 	writeState,
@@ -121,6 +128,8 @@ export type GroupEvent =
 	| { type: "joined"; groupId: string; name: string }
 	/** A member asks the admins to add a contact (admin devices only). */
 	| { type: "request"; request: RequestRow }
+	/** A device added by one of this person's removed devices: keep it? */
+	| { type: "review"; review: ReviewRow }
 	| { type: "event"; event: GroupEventRow }
 	| { type: "warning"; message: string };
 
@@ -177,9 +186,9 @@ export interface GroupDeps {
 		groupId: string,
 	): Promise<{ epoch: number; groupInfo: Uint8Array }>;
 	/** GET /v1/groups/:id/devices: revocation states of the roster. */
-	fetchGroupDevices(
-		groupId: string,
-	): Promise<{ devices: { deviceId: string; revoked: boolean }[] }>;
+	fetchGroupDevices(groupId: string): Promise<{
+		devices: { deviceId: string; revoked: boolean; handle?: string }[];
+	}>;
 }
 
 export interface GroupManager {
@@ -197,6 +206,10 @@ export interface GroupManager {
 	send(input: GroupSendInput): Promise<{ itemId: string; threadId: string }>;
 	/** Leaves the group (a SelfRemove; another member commits it). */
 	leave(groupId: string): Promise<void>;
+	/** Devices added by one of this person's removed devices, to keep or remove. */
+	reviews(groupId?: string): ReviewRow[];
+	/** Keeps a reviewed device (the user decided); removing it is `remove`. */
+	keep(groupId: string, deviceId: string): void;
 	/** Removes member devices (admins only). */
 	remove(groupId: string, deviceIds: readonly string[]): Promise<void>;
 	/** Changes who are admins (admins only): device ids. */
@@ -469,6 +482,7 @@ export function createGroupManager(deps: GroupDeps): GroupManager {
 			const row = readGroup(t, groupId);
 			if (!row?.pending || row.pending.ref !== pending.ref) return false;
 			if (answer.ok) {
+				const before = membersOf(row);
 				const state = mergePendingCommit({ state: row.state, mlsKey, groupId });
 				writeState(
 					t,
@@ -479,6 +493,7 @@ export function createGroupManager(deps: GroupDeps): GroupManager {
 				);
 				setPending(t, groupId, null);
 				onAccepted?.(t);
+				afterRosterChange(t, groupId, before, state, row.personId);
 				// Requests for people who are members now are done (also when the
 				// answer to this commit was lost and it was resent).
 				const people = new Set(
@@ -604,7 +619,12 @@ export function createGroupManager(deps: GroupDeps): GroupManager {
 					event(t, o.groupId, "added", {
 						device: o.inviteeDevice,
 						by: device.deviceId,
-						verification: "verified",
+						verification:
+							deps.contacts.trusted(o.inviteeDevice)?.keySource === "vouched"
+								? "vouched"
+								: o.personId === row.personId
+									? "own_device"
+									: "verified",
 					});
 				});
 				// Another commit came first: try again on the new state.
@@ -739,7 +759,72 @@ export function createGroupManager(deps: GroupDeps): GroupManager {
 		}
 	};
 
+	/**
+	 * After a commit that removed devices of this person: the devices they had
+	 * added are for the user to review (keep or remove). Also remembers every
+	 * device seen in the roster (own devices among them are not invited back).
+	 */
+	const afterRosterChange = (
+		t: Db,
+		groupId: string,
+		before: readonly GroupMember[],
+		state: Uint8Array,
+		myPerson: string,
+	) => {
+		const now_ = groupMembers({ state, mlsKey, groupId }).members;
+		addKnownDevices(
+			t,
+			groupId,
+			[...before, ...now_].map((m) => m.deviceId),
+		);
+		const gone = before.filter(
+			(m) =>
+				m.personId === myPerson &&
+				m.deviceId !== device.deviceId &&
+				!now_.some((a) => a.deviceId === m.deviceId),
+		);
+		for (const g of gone) {
+			for (const m of now_) {
+				if (m.addedBy !== g.deviceId || m.deviceId === device.deviceId)
+					continue;
+				if (
+					insertReview(t, {
+						groupId,
+						deviceId: m.deviceId,
+						removedAdder: g.deviceId,
+						at: now(),
+					})
+				) {
+					const review = listReviews(t, groupId).find(
+						(r) => r.deviceId === m.deviceId,
+					);
+					if (review) after.push(() => deps.emit({ type: "review", review }));
+				}
+			}
+		}
+		// Reviews of devices that are gone themselves are done.
+		for (const r of listReviews(t, groupId)) {
+			if (!now_.some((m) => m.deviceId === r.deviceId)) {
+				setReview(t, groupId, r.deviceId, "gone");
+			}
+		}
+	};
+
 	// ---- recovery and housekeeping ----
+
+	/** The relay-attested handles of the members (labels only), for an invitation. */
+	const handlesOf = async (groupId: string): Promise<string[]> => {
+		try {
+			const list = await deps.fetchGroupDevices(groupId);
+			const handles = new Set<string>();
+			for (const d of list.devices) {
+				if (d.handle && !d.revoked) handles.add(d.handle);
+			}
+			return [...handles].slice(0, MAX_INVITE_HANDLES);
+		} catch {
+			return [];
+		}
+	};
 
 	/** Revoked roster devices per the relay; undefined when it cannot be asked. */
 	const revokedIn = async (groupId: string): Promise<string[] | undefined> => {
@@ -813,14 +898,25 @@ export function createGroupManager(deps: GroupDeps): GroupManager {
 		const members = membersOf(row);
 		const me = members.find((m) => m.deviceId === device.deviceId);
 		if (!me) return;
+		tx((t) =>
+			addKnownDevices(
+				t,
+				groupId,
+				members.map((m) => m.deviceId),
+			),
+		);
+		const known = new Set(readKnownDevices(db, groupId));
 		const mine = members.filter((m) => m.personId === me.personId).length;
 		let room = MAX_DEVICES_PER_PERSON - mine;
 		for (const c of deps.contacts.list()) {
 			if (room <= 0) break;
 			if (!c.ownDeviceConfirmed || !deps.contacts.trusted(c.deviceId)) continue;
 			if (members.some((m) => m.deviceId === c.deviceId)) continue;
+			// Once in the group (then removed, or left): never invited back by
+			// itself; that is the user's decision (groups action invite).
+			if (known.has(c.deviceId)) continue;
 			const o = readOutgoing(db, groupId, c.deviceId);
-			if (o && o.status !== "declined") continue;
+			if (o) continue;
 			const sent = await deps.sendPayload(c.deviceId, {
 				kind: "group_invite",
 				groupId,
@@ -873,9 +969,9 @@ export function createGroupManager(deps: GroupDeps): GroupManager {
 	};
 
 	/**
-	 * Per group after a connect: remove revoked non-admin devices and refresh
-	 * the own leaf when due. Own devices follow only when this device joins (a
-	 * removed or departed own device is never invited back by itself).
+	 * Per group after a connect: remove revoked non-admin devices, refresh the
+	 * own leaf when due, and invite own devices linked since that were never in
+	 * the group (a removed or departed own device is never invited back).
 	 */
 	const housekeeping = async (groupId: string) => {
 		const row = readGroup(db, groupId);
@@ -912,6 +1008,10 @@ export function createGroupManager(deps: GroupDeps): GroupManager {
 		if (now() - lastRefresh(groupId, row.joinedAt) > LEAF_REFRESH_MS) {
 			await refresh(groupId).catch(() => {});
 		}
+		// A device the person linked since (never in this group) follows.
+		await inviteOwnDevices(groupId).catch((e) =>
+			warn(`group own devices: ${(e as Error).message}`),
+		);
 	};
 
 	// ---- group items ----
@@ -1057,6 +1157,15 @@ export function createGroupManager(deps: GroupDeps): GroupManager {
 				);
 				// Another member's commit came first: ours is void.
 				if (row.pending) setPending(t, f.groupId, null);
+				if (!r.removedSelf) {
+					afterRosterChange(
+						t,
+						f.groupId,
+						membersOf(row),
+						r.state,
+						row.personId,
+					);
+				}
 				// Requests for people who are members now are done.
 				const people = new Set(
 					groupMembers({
@@ -1070,10 +1179,14 @@ export function createGroupManager(deps: GroupDeps): GroupManager {
 						setRequest(t, f.groupId, q.requestId, "done");
 				}
 				if (r.removedSelf) {
+					// Removed by one of this person's own devices: the person left.
+					const byOwn =
+						membersOf(row).find((m) => m.deviceId === r.committer)?.personId ===
+						row.personId;
 					setGroupFields(
 						t,
 						f.groupId,
-						{ status: row.leaving ? "left" : "removed" },
+						{ status: row.leaving || byOwn ? "left" : "removed" },
 						now(),
 					);
 				}
@@ -1429,6 +1542,7 @@ export function createGroupManager(deps: GroupDeps): GroupManager {
 			const me = members.find((m) => m.deviceId === device.deviceId);
 			if (!me) throw new GroupError("not_found", "not a member");
 			const personId = hex(randomBytes(16));
+			const memberHandles = await handlesOf(groupId);
 			const payload: GroupInvitePayload = {
 				kind: "group_invite",
 				groupId,
@@ -1436,7 +1550,7 @@ export function createGroupManager(deps: GroupDeps): GroupManager {
 				personId,
 				memberCount: new Set(members.map((m) => m.personId)).size,
 				byAdmin: me.admin,
-				memberHandles: [],
+				memberHandles,
 			};
 			const sent = await deps.sendPayload(contactDeviceId, payload);
 			tx((t) => {
@@ -1585,19 +1699,51 @@ export function createGroupManager(deps: GroupDeps): GroupManager {
 
 		async leave(groupId) {
 			const row = active(groupId);
-			const others = membersOf(row).filter(
-				(m) => m.deviceId !== device.deviceId,
-			);
-			if (others.length === 0) {
-				tx((t) => {
-					setGroupFields(t, groupId, { status: "left" }, now());
-					event(t, groupId, "left", {});
+			const members = membersOf(row);
+			const me = members.find((m) => m.deviceId === device.deviceId);
+			if (!me) throw new GroupError("not_found", "not a member");
+			const others = members.filter((m) => m.personId !== me.personId);
+			// The last admin person cannot leave others without an admin.
+			if (
+				others.length > 0 &&
+				members.some((m) => m.admin && m.personId === me.personId) &&
+				!others.some((m) => m.admin)
+			) {
+				throw new GroupError(
+					"last_admin",
+					"you are the group's only admin: make someone else an admin first",
+				);
+			}
+			// The person leaves with all their devices: this device removes the
+			// others in one commit, then proposes its own departure.
+			const ownOthers = () =>
+				membersOf(active(groupId)).filter(
+					(m) => m.personId === me.personId && m.deviceId !== device.deviceId,
+				);
+			if (ownOthers().length > 0) {
+				await retryCommit(groupId, () => {
+					const devices = ownOthers();
+					return [
+						{ removes: devices.map((d) => d.index) },
+						(t: Db) =>
+							event(t, groupId, "own_devices_left", {
+								devices: devices.map((d) => d.deviceId),
+							}),
+					];
 				});
-				return;
 			}
 			for (let attempt = 0; ; attempt++) {
 				const answer = await proposeLeaving(groupId);
-				if (answer.ok) return;
+				if (answer.ok) {
+					// Alone: the relay deleted the group; nobody commits a departure.
+					if (others.length === 0) {
+						tx((t) => {
+							setGroupFields(t, groupId, { status: "left" }, now());
+							event(t, groupId, "left", {});
+						});
+					}
+					return;
+				}
 				tx((t) => setGroupFields(t, groupId, { leaving: false }, now()));
 				// The group moved on meanwhile: once its commits are in, again.
 				if (answer.code === "conflict" && attempt < RETRIES) {
@@ -1606,6 +1752,19 @@ export function createGroupManager(deps: GroupDeps): GroupManager {
 				}
 				failed(answer);
 			}
+		},
+
+		reviews(groupId) {
+			return listReviews(db, groupId);
+		},
+
+		keep(groupId, deviceId) {
+			const r = listReviews(db, groupId).find((x) => x.deviceId === deviceId);
+			if (!r) throw new GroupError("not_found", "no such review");
+			tx((t) => {
+				setReview(t, groupId, deviceId, "kept");
+				event(t, groupId, "kept", { device: deviceId });
+			});
 		},
 
 		async remove(groupId, deviceIds) {
