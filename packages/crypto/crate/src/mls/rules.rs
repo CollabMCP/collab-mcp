@@ -352,7 +352,15 @@ pub fn check_commit(
                 };
                 let info = leaf_info(a.key_package().leaf_node())?;
                 let me = leaf(c)?;
-                if info.person.added_by != me.binding.device_id {
+                // Added by the committer, or (a member's request) by a member device
+                // whose invitation an admin commits.
+                let vouched = info.person.added_by != me.binding.device_id;
+                if vouched
+                    && !(is_admin(c)
+                        && leaves
+                            .values()
+                            .any(|l| l.binding.device_id == info.person.added_by))
+                {
                     return deny("added-by is not the committer");
                 }
                 let in_tree = leaves

@@ -757,3 +757,47 @@ fn a_late_message_of_a_removed_device_has_no_person() {
         other => panic!("{other:?}"),
     }
 }
+
+#[test]
+fn a_member_invites_and_an_admin_commits_the_request() {
+    let (mut alice, mut bob, mut relay) = alice_and_bob();
+    // Bob (not an admin) invited Carol; her key package names Bob as added-by.
+    let mut carol = Device::new();
+    let kp = carol.key_package(person(), &bob.device_id());
+    // Bob cannot commit it himself; Alice (admin) commits his request.
+    assert_eq!(
+        bob.commit(&Changes {
+            adds: vec![kp.clone()],
+            ..Default::default()
+        })
+        .unwrap_err()
+        .code,
+        "rule_violation"
+    );
+    let out = alice
+        .commit(&Changes {
+            adds: vec![kp],
+            ..Default::default()
+        })
+        .unwrap();
+    relay.accept(&out).unwrap();
+    let (c, w) = (out.commit.clone(), out.welcome.clone().unwrap());
+    alice.merge(out);
+    bob.receive(&c);
+    // Carol expects the Welcome for Bob's invitation: from an admin naming Bob, accepted.
+    carol.join(&w, &bob.device_id());
+    // An added-by device that is not in the group is refused.
+    let mut dave = Device::new();
+    let stranger = Device::new();
+    let kp = dave.key_package(person(), &stranger.device_id());
+    assert_eq!(
+        alice
+            .commit(&Changes {
+                adds: vec![kp],
+                ..Default::default()
+            })
+            .unwrap_err()
+            .code,
+        "rule_violation"
+    );
+}

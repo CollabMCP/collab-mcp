@@ -156,7 +156,8 @@ export function envelopeKindForPayloadKind(
 	kind: string,
 ): EnvelopeKind | undefined {
 	if (!isSupportedPayloadKind(kind)) return undefined;
-	if (kind === "message") return "message";
+	if (kind === "message" || kind === "group_invite" || kind === "group_join")
+		return "message";
 	if (kind === "receipt" || kind === "signal") return "signal";
 	if (kind === "task_result") return "result";
 	if (kind.startsWith("task_")) return "task_event";

@@ -12,6 +12,7 @@ import {
 	CONNECT_AD_DOMAIN,
 	CONNECT_ROUTING_DIGITS,
 	type ConnectAd,
+	ConnectClientFrame,
 	CwDoneFrame,
 	CwFailedFrame,
 	CwJoinedFrame,
@@ -28,6 +29,8 @@ import {
 	foldConnectText,
 	formatConnectCode,
 	generateConnectCode,
+	groupConnectCi,
+	groupConnectDataAad,
 	MAX_CONNECT_PAKE_MESSAGE_BYTES,
 	normalizeRoutingCode,
 	parseConnectAd,
@@ -436,5 +439,60 @@ describe("frames", () => {
 		expect(sanitizeConnectMessage("not in your organization")).toBe(
 			"not in your organization",
 		);
+	});
+});
+
+describe("group connect windows", () => {
+	test("CI binds the group; data AAD binds window, group and direction", () => {
+		const a = groupConnectCi(
+			"bob#25",
+			"AAAAAAAAAAAAAAAAAAAAAA",
+			"BBBBBBBBBBBBBBBBBBBBBA",
+			"0190f0aa-0000-7000-8000-000000000001",
+		);
+		const b = groupConnectCi(
+			"bob#25",
+			"AAAAAAAAAAAAAAAAAAAAAA",
+			"BBBBBBBBBBBBBBBBBBBBBA",
+			"0190f0aa-0000-7000-8000-000000000002",
+		);
+		expect(a).not.toEqual(b);
+		expect(a).not.toEqual(
+			connectCi("bob#25", "AAAAAAAAAAAAAAAAAAAAAA", "BBBBBBBBBBBBBBBBBBBBBA"),
+		);
+		expect(() =>
+			groupConnectCi(
+				"bob#25",
+				"AAAAAAAAAAAAAAAAAAAAAA",
+				"BBBBBBBBBBBBBBBBBBBBBA",
+				"x",
+			),
+		).toThrow(RangeError);
+		const w = "0190f0aa-0000-7000-8000-000000000003";
+		const g = "0190f0aa-0000-7000-8000-000000000001";
+		expect(groupConnectDataAad(w, g, "owner")).not.toEqual(
+			groupConnectDataAad(w, g, "typer"),
+		);
+		expect(
+			ConnectClientFrame.safeParse({
+				t: "cw_open",
+				routingCode: "bob#25",
+				groupId: g,
+			}).success,
+		).toBe(true);
+		expect(
+			ConnectClientFrame.safeParse({
+				t: "cw_data",
+				windowId: w,
+				data: new Uint8Array(1),
+			}).success,
+		).toBe(true);
+		expect(
+			ConnectClientFrame.safeParse({
+				t: "cw_data",
+				windowId: w,
+				data: new Uint8Array(32 * 1024 + 1),
+			}).success,
+		).toBe(false);
 	});
 });

@@ -302,6 +302,66 @@ export const SignalPayload = z.strictObject({
 });
 export type SignalPayload = z.infer<typeof SignalPayload>;
 
+/** Largest group name (UTF-8 bytes). */
+export const MAX_GROUP_NAME_BYTES = 128;
+/** Most member handles listed in an invite. */
+export const MAX_INVITE_HANDLES = 50;
+/** Largest key package (base64url characters). */
+export const MAX_KEY_PACKAGE_CHARS = 16_384;
+
+/**
+ * An account handle as a member list shows it: `name` or `name@host` (the
+ * relay attests it; a label, never a basis for trust).
+ */
+export const MemberHandle = z
+	.string()
+	.regex(
+		/^[a-z0-9._-]{1,32}(@[a-z0-9.-]{1,253}(:[0-9]{1,5})?)?$/,
+		"invalid handle",
+	);
+
+/** A person id (16 bytes) as lowercase hex. */
+export const PersonId = z
+	.string()
+	.regex(/^[0-9a-f]{32}$/, "32 lowercase hex digits");
+export type PersonId = z.infer<typeof PersonId>;
+
+/** base64url (no padding) of an MLS message, as payloads carry it. */
+export const MlsMessageText = z
+	.string()
+	.min(1)
+	.max(MAX_KEY_PACKAGE_CHARS)
+	.regex(/^[A-Za-z0-9_-]+$/, "base64url");
+
+/**
+ * An invitation to a group (spec/groups.md, "Joining"), sent 1:1 to a contact
+ * by an admin or by a member (who then asks the admins to add the contact).
+ * The inviting device is the envelope's sender; the invitee's leaves carry
+ * `personId` and that device as added-by. `byAdmin`: the inviter is an admin.
+ */
+export const GroupInvitePayload = z.strictObject({
+	kind: z.literal("group_invite"),
+	groupId: UuidV7,
+	groupName: singleLine(1, MAX_GROUP_NAME_BYTES),
+	personId: PersonId,
+	memberCount: z.int().min(1).max(10_000),
+	byAdmin: z.boolean(),
+	memberHandles: z.array(MemberHandle).max(MAX_INVITE_HANDLES),
+});
+export type GroupInvitePayload = z.infer<typeof GroupInvitePayload>;
+
+/**
+ * The answer to an invitation (`replyTo`: the invite's item id): a fresh key
+ * package when the user accepted, none when they declined.
+ */
+export const GroupJoinPayload = z.strictObject({
+	kind: z.literal("group_join"),
+	groupId: UuidV7,
+	replyTo: ItemId,
+	keyPackage: MlsMessageText.optional(),
+});
+export type GroupJoinPayload = z.infer<typeof GroupJoinPayload>;
+
 /**
  * Plaintext body of an item in protocol version 1, before encryption.
  * Discriminated by `kind`. Frozen once version 1 is declared final: any
@@ -319,6 +379,8 @@ export const ItemPayload = z.discriminatedUnion("kind", [
 	TaskCancelPayload,
 	ReceiptPayload,
 	SignalPayload,
+	GroupInvitePayload,
+	GroupJoinPayload,
 ]);
 export type ItemPayload = z.infer<typeof ItemPayload>;
 export type ItemPayloadKind = ItemPayload["kind"];
@@ -334,6 +396,8 @@ export const ITEM_PAYLOAD_KINDS = [
 	"task_cancel",
 	"receipt",
 	"signal",
+	"group_invite",
+	"group_join",
 ] as const satisfies readonly ItemPayloadKind[];
 
 /** Kinds reserved for future versions. Not part of ItemPayload; never reuse them. */

@@ -25,7 +25,10 @@ import {
 	MAX_DEADLINE_MS,
 	MAX_DECLINE_REASON_BYTES,
 	MAX_FILE_NAME_BYTES,
+	MAX_GROUP_NAME_BYTES,
 	MAX_INLINE_PAYLOAD_BYTES,
+	MAX_INVITE_HANDLES,
+	MAX_KEY_PACKAGE_CHARS,
 	MAX_MESSAGE_TEXT_BYTES,
 	MAX_PROGRESS_NOTE_BYTES,
 	MAX_QUESTION_BYTES,
@@ -147,6 +150,26 @@ const valid: Record<string, unknown> = {
 		threadId,
 		replyTo: itemId,
 		taskId,
+	},
+	group_invite: {
+		kind: "group_invite",
+		groupId: threadId,
+		groupName: "Tech",
+		personId: "0123456789abcdef0123456789abcdef",
+		memberCount: 3,
+		byAdmin: true,
+		memberHandles: ["alice@collab.example", "bob"],
+	},
+	group_join: {
+		kind: "group_join",
+		groupId: threadId,
+		replyTo: itemId,
+		keyPackage: "AAEC_-z9",
+	},
+	group_join_declined: {
+		kind: "group_join",
+		groupId: threadId,
+		replyTo: itemId,
 	},
 };
 
@@ -524,6 +547,24 @@ describe("size budget", () => {
 			itemIds: Array.from({ length: MAX_RECEIPT_ITEMS }, () => newId()),
 		},
 		signal: { kind: "signal", data, threadId, replyTo: itemId, taskId },
+		group_invite: {
+			kind: "group_invite",
+			groupId: threadId,
+			groupName: s(MAX_GROUP_NAME_BYTES),
+			personId: "f".repeat(32),
+			memberCount: 10_000,
+			byAdmin: false,
+			memberHandles: Array.from(
+				{ length: MAX_INVITE_HANDLES },
+				() => `${s(32)}@${s(253)}:65535`,
+			),
+		},
+		group_join: {
+			kind: "group_join",
+			groupId: threadId,
+			replyTo: itemId,
+			keyPackage: s(MAX_KEY_PACKAGE_CHARS),
+		},
 	};
 	const failedResult = {
 		kind: "task_result",

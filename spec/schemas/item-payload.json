@@ -594,6 +594,85 @@
 				"data"
 			],
 			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"kind": {
+					"type": "string",
+					"const": "group_invite"
+				},
+				"groupId": {
+					"type": "string",
+					"pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+				},
+				"groupName": {
+					"type": "string",
+					"minLength": 1,
+					"maxLength": 128,
+					"pattern": "^[^\\p{Cc}\\p{Cf}\\p{Cs}\\p{Zl}\\p{Zp}]*$",
+					"x-maxUtf8Bytes": 128
+				},
+				"personId": {
+					"type": "string",
+					"pattern": "^[0-9a-f]{32}$"
+				},
+				"memberCount": {
+					"type": "integer",
+					"minimum": 1,
+					"maximum": 10000
+				},
+				"byAdmin": {
+					"type": "boolean"
+				},
+				"memberHandles": {
+					"maxItems": 50,
+					"type": "array",
+					"items": {
+						"type": "string",
+						"pattern": "^[a-z0-9._-]{1,32}(@[a-z0-9.-]{1,253}(:[0-9]{1,5})?)?$"
+					}
+				}
+			},
+			"required": [
+				"kind",
+				"groupId",
+				"groupName",
+				"personId",
+				"memberCount",
+				"byAdmin",
+				"memberHandles"
+			],
+			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"kind": {
+					"type": "string",
+					"const": "group_join"
+				},
+				"groupId": {
+					"type": "string",
+					"pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+				},
+				"replyTo": {
+					"type": "string",
+					"pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+				},
+				"keyPackage": {
+					"type": "string",
+					"minLength": 1,
+					"maxLength": 16384,
+					"pattern": "^[A-Za-z0-9_-]+$"
+				}
+			},
+			"required": [
+				"kind",
+				"groupId",
+				"replyTo"
+			],
+			"additionalProperties": false
 		}
 	]
 }

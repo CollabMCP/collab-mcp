@@ -337,3 +337,35 @@ of the secret digits (1 in 10000). Squatting a name (`alice#00..99`) needs many 
   the connection.
 - Deleting an account deletes its devices' windows (cascade).
 - The server logs only reasons and the same-account flag, no codes, ids or PAKE data.
+
+## 8. Group connect windows
+
+An admin of a group opens a window for the group (`groups.md`, "Joining"):
+`cw_open` carries `groupId`, and `cw_join_ok` passes it to the typer. The server checks
+on `cw_open` that the opening device is in the group's roster (`not_found` otherwise);
+the members check that it is an admin (the relay does not know who is). Differences from
+a contact window:
+
+- CI is CBOR `["collab-mcp/v1/group-connect-ci", routingCode, typerDeviceId,
+  ownerDeviceId, groupId]`; a server that lies about the group fails the run.
+- Data: after the server relayed `tagA` to the owner, each side sends exactly one
+  `cw_data` (relayed to the other as `cw_data_relayed`), in this order:
+  1. the owner sends the invitation (`GroupConnectInvite`: group id, name, the person id
+     for the joiner, member count and handles);
+  2. the typer shows it to its user; if the user agrees, it sends its key package
+     (`GroupConnectJoin`).
+
+  Each is HPKE Auth (`crypto.md` section 4) from the sending device to the peer's device
+  keys verified by the PAKE, `enc || ciphertext` of the deterministic CBOR of the
+  object, at most 32 KiB, with AAD CBOR `["collab-mcp/v1/group-connect-data",
+  windowId, groupId, direction]` (`owner` or `typer`). The server relays exactly one
+  `cw_data` per direction, the owner's first and only after `tagA`, and fails the run
+  with `protocol_error` on any other; the 5-minute confirmation timer covers them.
+- `cw_accept` is refused (`protocol_error`) until both `cw_data` were relayed. When both
+  accepted, the server marks the window `used` and sends `cw_done`; it creates no
+  contact. The owner's device then adds the joiner with a commit; the relay delivers the
+  Welcome to the added device.
+- One join per window, as for contacts.
+- Frames: `cw_open` and `cw_join_ok` gain the optional `groupId`; `cw_data` (client:
+  `windowId`, `data`) and `cw_data_relayed` (server: `windowId`, `data`) are new.
+  Schemas: `packages/protocol/src/connect.ts` and `group-frames.ts`.

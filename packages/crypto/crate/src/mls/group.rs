@@ -494,12 +494,26 @@ pub fn join_from_welcome(
     if staged.group_context().group_id().as_slice() != expected_group_id {
         return Err(err("wrong_group", "welcome for another group"));
     }
-    let sender = staged.welcome_sender().map_err(mls("welcome sender"))?;
-    if leaf_info(sender).map_err(rule)?.binding.device_id != expected_inviter {
-        return Err(err("wrong_sender", "welcome not from the inviting device"));
-    }
+    let signer = leaf_info(staged.welcome_sender().map_err(mls("welcome sender"))?)
+        .map_err(rule)?
+        .binding
+        .device_id;
     let group = staged.into_group(&provider).map_err(mls("join group"))?;
     check_group(group.public_group()).map_err(rule)?;
+    // From the inviting device, or (the inviter is a member who asked the admins) from
+    // an admin device while this device's own leaf names the inviter as added-by.
+    let own = group
+        .own_leaf_node()
+        .map(leaf_info)
+        .transpose()
+        .map_err(rule)?
+        .ok_or(err("mls_failed", "no own leaf"))?;
+    let admins = admins_of(group.extensions()).map_err(rule)?;
+    let by_inviter = signer == expected_inviter;
+    let by_admin_for_inviter = admins.contains(&signer) && own.person.added_by == expected_inviter;
+    if !(by_inviter || by_admin_for_inviter) {
+        return Err(err("wrong_sender", "welcome not from the inviting device"));
+    }
     // OpenMLS deleted the used key package; the storage now holds the group.
     save(&provider, mls_key, expected_group_id)
 }

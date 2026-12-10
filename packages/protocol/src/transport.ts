@@ -265,7 +265,8 @@ export function signDeviceRequest(
 
 // ---- WebSocket frames ----
 
-const Bytes = (min: number, max: number) =>
+/** A byte string field of a frame, `min..max` bytes. */
+export const Bytes = (min: number, max: number) =>
 	z.instanceof(Uint8Array).refine((b) => b.length >= min && b.length <= max, {
 		message: `must be ${min}..${max} bytes`,
 	});

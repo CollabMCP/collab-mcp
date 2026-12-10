@@ -101,6 +101,21 @@ const samples: Record<string, ItemPayload> = {
 		threadId,
 		taskId,
 	},
+	group_invite: {
+		kind: "group_invite",
+		groupId: threadId,
+		groupName: "Tech",
+		personId: "0123456789abcdef0123456789abcdef",
+		memberCount: 2,
+		byAdmin: true,
+		memberHandles: ["alice"],
+	},
+	group_join: {
+		kind: "group_join",
+		groupId: threadId,
+		replyTo: newId(),
+		keyPackage: "AAEC",
+	},
 };
 
 function deliveryClassFor(payload: ItemPayload) {

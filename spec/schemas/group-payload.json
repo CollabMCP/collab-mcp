@@ -1,0 +1,153 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "urn:collab-mcp:schema:v1:group-payload",
+	"title": "group-payload",
+	"oneOf": [
+		{
+			"type": "object",
+			"properties": {
+				"kind": {
+					"type": "string",
+					"const": "message"
+				},
+				"itemId": {
+					"type": "string",
+					"pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+				},
+				"threadId": {
+					"type": "string",
+					"pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+				},
+				"replyTo": {
+					"type": "string",
+					"pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+				},
+				"text": {
+					"type": "string",
+					"minLength": 1,
+					"maxLength": 786432,
+					"pattern": "^[^\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f\\x7f-\\x9f\\p{Cs}]*$",
+					"x-maxUtf8Bytes": 786432
+				},
+				"hints": {
+					"type": "object",
+					"properties": {
+						"projectName": {
+							"type": "string",
+							"minLength": 1,
+							"maxLength": 256,
+							"pattern": "^[^\\p{Cc}\\p{Cf}\\p{Cs}\\p{Zl}\\p{Zp}]*$",
+							"x-maxUtf8Bytes": 256
+						},
+						"repoRemote": {
+							"type": "string",
+							"minLength": 1,
+							"maxLength": 2048,
+							"pattern": "^[^\\p{Cc}\\p{Cf}\\p{Cs}\\p{Zl}\\p{Zp}]*$",
+							"x-maxUtf8Bytes": 2048
+						},
+						"filePaths": {
+							"maxItems": 50,
+							"type": "array",
+							"items": {
+								"type": "string",
+								"minLength": 1,
+								"maxLength": 1024,
+								"pattern": "^[^\\p{Cc}\\p{Cf}\\p{Cs}\\p{Zl}\\p{Zp}]*$",
+								"x-maxUtf8Bytes": 1024
+							}
+						},
+						"topic": {
+							"type": "string",
+							"minLength": 1,
+							"maxLength": 200,
+							"pattern": "^[^\\p{Cc}\\p{Cf}\\p{Cs}\\p{Zl}\\p{Zp}]*$",
+							"x-maxUtf8Bytes": 200
+						}
+					},
+					"additionalProperties": false
+				},
+				"data": {
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"minLength": 3,
+							"maxLength": 128,
+							"pattern": "^(?!collab\\.)[a-z][a-z0-9_-]*(\\.[a-z][a-z0-9_-]*)+$"
+						},
+						"body": {
+							"type": "string",
+							"minLength": 1,
+							"maxLength": 65536,
+							"pattern": "^[^\\p{Cs}]*$",
+							"x-maxUtf8Bytes": 65536,
+							"x-jsonText": true
+						}
+					},
+					"required": [
+						"type"
+					],
+					"additionalProperties": false
+				}
+			},
+			"required": [
+				"kind",
+				"itemId",
+				"threadId",
+				"text"
+			],
+			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"kind": {
+					"type": "string",
+					"const": "group_name"
+				},
+				"name": {
+					"type": "string",
+					"minLength": 1,
+					"maxLength": 128,
+					"pattern": "^[^\\p{Cc}\\p{Cf}\\p{Cs}\\p{Zl}\\p{Zp}]*$",
+					"x-maxUtf8Bytes": 128
+				}
+			},
+			"required": [
+				"kind",
+				"name"
+			],
+			"additionalProperties": false
+		},
+		{
+			"type": "object",
+			"properties": {
+				"kind": {
+					"type": "string",
+					"const": "add_request"
+				},
+				"keyPackage": {
+					"type": "string",
+					"minLength": 1,
+					"maxLength": 16384,
+					"pattern": "^[A-Za-z0-9_-]+$"
+				},
+				"personId": {
+					"type": "string",
+					"pattern": "^[0-9a-f]{32}$"
+				},
+				"handle": {
+					"type": "string",
+					"pattern": "^[a-z0-9._-]{1,32}(@[a-z0-9.-]{1,253}(:[0-9]{1,5})?)?$"
+				}
+			},
+			"required": [
+				"kind",
+				"keyPackage",
+				"personId"
+			],
+			"additionalProperties": false
+		}
+	]
+}

@@ -130,7 +130,7 @@ A CBOR map with text keys. Encoded order (deterministic): `v`, `to`, `from`, `ki
 | `to`            | text | yes       | recipient device ID                                                                                        |
 | `itemId`        | text | yes       | item ID, canonical lowercase UUIDv7, chosen by the sender                                                  |
 | `createdMs`     | uint | yes       | sender's creation time, Unix ms, 0..2^48-1                                                                 |
-| `kind`          | text | yes       | server kind: `message`, `task_event`, `result` or `signal`                                                 |
+| `kind`          | text | yes       | server kind: `message` (also `group_invite`, `group_join`), `task_event`, `result` or `signal`             |
 | `deliveryClass` | text | yes       | `durable` or `live_only` (all kinds)                                                                       |
 | `taskId`        | text | see rules | task ID (UUIDv7) of task items                                                                             |
 | `deadlines`     | map  | see rules | `{ claimMs?, approvalMs?, overallMs? }`, uints 1..604800000 (7 days), `TaskDeadlines` schema; may be empty |

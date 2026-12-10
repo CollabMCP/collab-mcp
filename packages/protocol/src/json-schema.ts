@@ -5,6 +5,11 @@ import { z } from "zod";
 import { DeliveryClass, MessageDeliveryState, ResultAck } from "./delivery.ts";
 import { EnvelopeHeader } from "./envelope.ts";
 import { ErrorCode, ProtocolError } from "./errors.ts";
+import {
+	GroupDevicesResponse,
+	GroupInfoResponse,
+	GroupPayload,
+} from "./group-frames.ts";
 import { TaskHints } from "./hints.ts";
 import {
 	AccountId,
@@ -17,6 +22,7 @@ import {
 import {
 	ItemData,
 	ItemPayload,
+	PersonId,
 	TaskDeadlines,
 	TaskRequestHeaderFields,
 } from "./payloads.ts";
@@ -40,11 +46,15 @@ export const PUBLIC_SCHEMAS: Readonly<Record<string, z.ZodType>> = {
 	"device-registration-request": DeviceRegistrationRequest,
 	"envelope-header": EnvelopeHeader,
 	"error-code": ErrorCode,
+	"group-devices-response": GroupDevicesResponse,
+	"group-info-response": GroupInfoResponse,
+	"group-payload": GroupPayload,
 	"instance-id": InstanceId,
 	"item-data": ItemData,
 	"item-id": ItemId,
 	"item-payload": ItemPayload,
 	"message-delivery-state": MessageDeliveryState,
+	"person-id": PersonId,
 	"protocol-error": ProtocolError,
 	"result-ack": ResultAck,
 	"supported-protocol-versions": SupportedProtocolVersions,

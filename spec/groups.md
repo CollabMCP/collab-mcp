@@ -109,9 +109,10 @@ collab device keys sign only CBOR arrays with a registered domain label (`crypto
   - "own device of Bob": a device Bob's own device added (`collab_person`); its trust is
     the person's own code-verified link.
 - A **group directory** endpoint (`GET /v1/groups/:id/devices`, members only; the device
-  endpoint stays limited to contacts) returns, to the group's members, the bindings and the
-  revocation state of the roster devices. Members check bindings themselves; the relay's
-  answer is never the basis for accepting a leaf (`transport.md` 6.2).
+  endpoint stays limited to contacts) returns, to the group's members, the attested handle
+  and the revocation state of the roster devices; the bindings are in the MLS tree and
+  members check them themselves. The relay's answer is never the basis for accepting a
+  leaf (`transport.md` 6.2).
 
 ## MLS profile
 
@@ -186,7 +187,7 @@ built from the creator's GroupInfo and every accepted commit.
   committer, with `external_pub` and the ratchet tree; the relay checks it matches its
   public state. Any member that processed an epoch may upload its own GroupInfo for it.
 - **Ordering**: exactly one commit per epoch; `commit` carries the epoch it builds on; a
-  stale or rule-breaking one is refused (`epoch_conflict`, `forbidden`). In a cluster the
+  stale or rule-breaking one is refused (`conflict`, `forbidden`). In a cluster the
   epoch is serialized on the group's row (Postgres row lock). Commits reach every roster
   device in epoch order, before any application message of the new epoch.
 - **Recovery from an unprocessable commit**: a device that cannot process commit N reports
@@ -210,7 +211,7 @@ built from the creator's GroupInfo and every accepted commit.
   per roster device except the sender. Unlike `send` (`transport.md` 5.4: refused when
   over quota), delivery is per recipient: a recipient whose queue is full, or whose queue
   share for this sender is used up, misses the item, and the relay later delivers a
-  `group_gap` marker (group, count) so that member's agent and user know something was
+  `gap` item (group, count) so that member's agent and user know something was
   missed. The sender's rate limits count every copy.
 - **Handshake budget**: commits, GroupInfo and Welcome messages do not count against queue
   quotas (a separate per-group budget instead), so a full queue never desynchronizes a
@@ -234,7 +235,8 @@ built from the creator's GroupInfo and every accepted commit.
 ## Joining
 
 - **Invite (admin to a contact)**: the admin's device sends a `group_invite` in a 1:1
-  envelope (group id, the inviting device, member count, current member handles), sealed
+  envelope (group id, name, the person id for the invitee, member count, current member
+  handles, whether the inviter is an admin; the inviting device is the envelope sender), sealed
   and signed like every envelope. The invitee's user accepts or declines in a dialog; on
   accept the device answers with a key package (`group_join`, 1:1). Only then does the
   admin commit and the Welcome go out. The invitee accepts the Welcome only for the group
@@ -247,15 +249,19 @@ built from the creator's GroupInfo and every accepted commit.
   in a dialog that says the admin cannot verify the device and who vouches for it; their
   device commits with a vouch signed by the requesting member's leaf (`SignWithLabel`,
   label `collab add vouch`) in the commit's `authenticated_data`, so every member, including later joiners, sees it.
-- **Group connect code (admin)**: a connect window of kind `group_join` (`connect.md`):
-  the group id is bound in a new channel identifier structure (`group-connect-ci`, its own
-  label, specified in `connect.md`); after key confirmation the
-  joiner's user confirms the group name and admin in a dialog, and the joiner sends its
-  key package in a new frame encrypted under a key derived from the CPace output with its own HKDF label; the
-  admin commits; the relay delivers the Welcome to the added device. The relay does not
-  create a contact when a `group_join` window completes; one join per window. The joiner
+- **Group connect code (admin)**: a connect window for the group (`cw_open` with
+  `groupId`, `connect.md` section 8): the group id is bound in its own channel identifier
+  (`group-connect-ci`); after key confirmation the owner sends the invitation and, once
+  the joiner's user confirmed the group name and admin in a dialog, the joiner sends its
+  key package, both in `cw_data` frames sealed with HPKE Auth to the device keys the
+  PAKE verified. The admin commits; the relay delivers the Welcome to the added device.
+  The relay creates no contact for a group window; one join per window. The joiner
   accepts the Welcome only when its signer is the admin device CPace authenticated.
 - **Own devices**: see "People and their devices".
+- The added-by device of a new person's leaves is the inviting device (the envelope
+  sender of `group_invite`). An admin commits a member's invitee with that member as
+  added-by (the request path); the invitee accepts a Welcome from the inviting device, or
+  from an admin device when its own leaf names the inviter.
 - Every client of protocol version 1 supports groups (version 1 is amended in place
   while the specification is a draft); there is no capability flag.
 
@@ -278,9 +284,9 @@ built from the creator's GroupInfo and every accepted commit.
 
 ## Sending and receiving
 
-- Payload: a `message` payload as today (text, optional data, hints with a topic) plus
-  `groupId`, inside an MLS application message. Group application message kinds:
-  `message`, `group_name`, `add_request`.
+- Payload: a `GroupPayload` inside an MLS application message (the group is the MLS
+  group): `message` (the sender's item id, thread id, optional reply, text, optional data,
+  hints with a topic), `group_name`, `add_request`.
 - The agent sends with `send_message` and `to` naming the group (`group:Tech`, or the
   group's name when no contact has it).
 - Received group items use the same inbox, dialogs and untrusted-data framing, with the
@@ -370,7 +376,7 @@ Each phase ends with a review round and `bun run check` in both repositories.
    subkey, RFC 9420 test vectors and interop tests, WebAssembly size and speed.
 2. **Protocol**: group payloads (`group_invite`, `group_join`, `group_name`, `add_request`,
    group `message`), frames (`commit` with GroupInfo, `welcome`, `group_send`,
-   `group_gap`, `commit_failed`, resync), the `group_join` connect window and
+   `gap`, `commit_failed`, resync), the group connect window and
    its key package frame, label registries, schemas, test vectors.
 3. **Relay**: `PublicGroup` per group, commit validation and ordering, GroupInfo,
    recovery, fan-out with gaps, handshake budget, Welcome routing, revocation, group
