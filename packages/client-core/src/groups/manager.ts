@@ -104,6 +104,7 @@ export const KEY_PACKAGE_LIFETIME_MS = 24 * 60 * 60 * 1000;
 /** User-requested changes are tried this many more times when the group moved on. */
 const RETRIES = 4;
 const SETTLE_MS = 250;
+const ADD_RETRIES = 8;
 
 export class GroupError extends Error {
 	readonly code: string;
@@ -556,10 +557,15 @@ export function createGroupManager(deps: GroupDeps): GroupManager {
 
 	/** Adds the invitees that answered with a key package. */
 	const addAnswered = async (groupId?: string) => {
+		const retry = new Set<string>();
 		for (const o of answeredOutgoing(db, groupId)) {
 			if (!o.keyPackage) continue;
 			const row = readGroup(db, o.groupId);
-			if (row?.status !== "active" || row.pending) continue;
+			if (row?.status !== "active") continue;
+			if (row.pending) {
+				retry.add(o.groupId);
+				continue;
+			}
 			const members = membersOf(row);
 			// Added already (a resent commit whose answer was lost).
 			if (members.some((m) => m.deviceId === o.inviteeDevice)) {
@@ -601,9 +607,13 @@ export function createGroupManager(deps: GroupDeps): GroupManager {
 						verification: "verified",
 					});
 				});
-				if (!ok) continue;
+				// Another commit came first: try again on the new state.
+				if (!ok) retry.add(o.groupId);
 			} catch (error) {
-				if (error instanceof GroupError && error.code === "busy") continue;
+				if (error instanceof GroupError && error.code === "busy") {
+					retry.add(o.groupId);
+					continue;
+				}
 				// Unknown outcome: the commit stays pending and is resent.
 				if (
 					error instanceof NetError ||
@@ -624,6 +634,31 @@ export function createGroupManager(deps: GroupDeps): GroupManager {
 				throw error;
 			}
 		}
+		if (groupId !== undefined && !retry.has(groupId))
+			addRetries.delete(groupId);
+		for (const g of retry) scheduleAdd(g);
+	};
+
+	/**
+	 * Tries the answered invitations of a group again shortly (its commit lost
+	 * a race or the group was busy); a few times, then the next commit or
+	 * connect triggers it.
+	 */
+	const addRetries = new Map<string, number>();
+	const scheduleAdd = (groupId: string) => {
+		const n = addRetries.get(groupId) ?? 0;
+		if (closed || n >= ADD_RETRIES) {
+			addRetries.delete(groupId);
+			return;
+		}
+		addRetries.set(groupId, n + 1);
+		const timer = setTimeout(
+			() => {
+				void addAnswered(groupId).catch(() => {});
+			},
+			SETTLE_MS * (n + 1) * 2,
+		);
+		(timer as { unref?: () => void }).unref?.();
 	};
 
 	/** Posts an `add_request` with the invitee's key package to the group. */
