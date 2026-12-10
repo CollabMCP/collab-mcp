@@ -263,6 +263,9 @@ pub struct CommitSummary {
     pub removed: Vec<String>,
     /// The admins after the commit, when it changed them.
     pub admins: Option<BTreeSet<String>>,
+    /// Devices added as own devices of an existing person (the relay checks they are
+    /// on the committer's account).
+    pub own_adds: Vec<String>,
 }
 
 /// Checks a staged commit against the membership rules, given the group before the
@@ -295,6 +298,7 @@ pub fn check_commit(
 
     let mut removed: BTreeSet<u32> = BTreeSet::new();
     let mut added: Vec<LeafInfo> = Vec::new();
+    let mut own_adds: Vec<String> = Vec::new();
     let mut new_admins: Option<BTreeSet<String>> = None;
     let mut revoked_admin_removed = false;
 
@@ -371,6 +375,7 @@ pub fn check_commit(
                     if me.person.person_id != info.person.person_id {
                         return deny("only the person adds their own devices");
                     }
+                    own_adds.push(info.binding.device_id.clone());
                 } else if !is_admin(c) {
                     // A new person (several devices of one new person may come in
                     // the same commit): only an admin.
@@ -509,6 +514,7 @@ pub fn check_commit(
                 .collect()
         },
         admins: new_admins,
+        own_adds,
     })
 }
 

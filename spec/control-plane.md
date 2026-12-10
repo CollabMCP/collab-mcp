@@ -205,6 +205,10 @@ Entitlements (`ent`):
 | `maxQueuedBytes`              | int >= 0, null | optional: queue quota per device (absent: 256 MiB)                                                     |
 | `maxAccountQueuedBytes`       | int >= 0, null | optional: queue quota for all devices of the account together (absent: 1 GiB)                          |
 | `rateLimitPerDevicePerMinute` | int >= 0, null | optional: sent items per minute per device, besides `rateLimitPerMinute` (absent: no per-device limit) |
+| `maxCreatedGroups`            | int >= 0, null | optional: groups the account may own (`groups.md`; absent: unlimited, 0: cannot create)                |
+| `maxGroups`                   | int >= 0, null | optional: groups the account's devices may be in (absent: 100, 0: cannot join)                         |
+| `maxGroupMembers`             | int >= 1, null | optional: people per group owned by the account (absent: 25)                                           |
+| `maxGroupDevices`             | int >= 1, null | optional: devices per group owned by the account (absent: 50)                                          |
 
 The compact token is at most 3584 characters: it must fit the 4 KiB pre-auth `hello`
 frame (`transport.md` section 2). Recommended lifetime: 15 minutes (built-in default). Plan changes take effect at the

@@ -319,8 +319,9 @@ epoch, and stay stored until the device acks them.
 Quotas: unlike `send` (5.4: refused when over quota), `group_send` is stored per
 recipient: a recipient whose queue is full, or whose share for this sender is used up,
 misses the item and later gets a `gap` item with the count. Rate limits count every
-copy. Commits, GroupInfo and Welcome messages use a separate per-group budget, so a full
-queue never desynchronizes a device.
+copy. Commits, proposals and Welcome messages are never refused for a full queue, so a
+full queue never desynchronizes a device; they are limited by a per-device handshake
+rate instead (`groups.md`, "Handshake rate").
 
 Group HTTP endpoints (device-authenticated, members of the group only; 404 otherwise):
 `GET /v1/groups/:id/info` (the latest GroupInfo, for resyncs) and

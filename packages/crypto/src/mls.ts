@@ -628,16 +628,28 @@ export interface PublicGroupResult {
 	state: Uint8Array;
 	epoch: number;
 	devices: string[];
+	/** The committing device (a commit). */
+	sender: string | undefined;
+	/** Devices added as own devices of their person (a commit). */
+	ownAdds: string[];
 }
 
 function publicResult(r: {
 	state: Uint8Array;
 	epoch: number;
 	devices: string[];
+	sender: string | undefined;
+	ownAdds: string[];
 	free(): void;
 }): PublicGroupResult {
 	try {
-		return { state: r.state, epoch: r.epoch, devices: r.devices };
+		return {
+			state: r.state,
+			epoch: r.epoch,
+			devices: r.devices,
+			sender: r.sender,
+			ownAdds: r.ownAdds,
+		};
 	} finally {
 		r.free();
 	}
@@ -677,19 +689,24 @@ export function publicGroupCommit(args: {
 	);
 }
 
-/** Relay: stores a self-removal proposal; returns the new state. */
+/** Relay: stores a self-removal proposal; returns the new state and the proposing device. */
 export function publicGroupProposal(args: {
 	state: Uint8Array;
 	groupId: string;
 	proposal: Uint8Array;
-}): Uint8Array {
-	return callMls(() =>
+}): { state: Uint8Array; sender: string } {
+	const r = callMls(() =>
 		raw.mlsPublicProposal(
 			bytes(args.state, "state"),
 			groupIdBytes(args.groupId),
 			bytes(args.proposal, "proposal"),
 		),
 	);
+	try {
+		return { state: r.state, sender: r.sender };
+	} finally {
+		r.free();
+	}
 }
 
 /** Relay: checks that a GroupInfo matches the group's current public state. */

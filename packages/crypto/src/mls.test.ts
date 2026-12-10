@@ -208,7 +208,7 @@ describe("group flows", () => {
 			state: relay.state,
 			groupId,
 			proposal: leave.message,
-		});
+		}).state;
 		const p = processGroupMessage({
 			state: alice.state as Uint8Array,
 			mlsKey,

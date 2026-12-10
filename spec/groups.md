@@ -188,8 +188,14 @@ built from the creator's GroupInfo and every accepted commit.
   public state. Any member that processed an epoch may upload its own GroupInfo for it.
 - **Ordering**: exactly one commit per epoch; `commit` carries the epoch it builds on; a
   stale or rule-breaking one is refused (`conflict`, `forbidden`). In a cluster the
-  epoch is serialized on the group's row (Postgres row lock). Commits reach every roster
-  device in epoch order, before any application message of the new epoch.
+  epoch is serialized on the group's row (Postgres row lock). Every stored item of a
+  group gets a strictly later queue time than the one before, so commits reach every
+  roster device in epoch order, before any application message of the new epoch.
+- **Uploader**: the relay accepts a commit or proposal only from the device that made it
+  (the MLS sender), and an own-device Add only when the added device is on the
+  committer's account. A commit with Adds must come with their Welcome, and a Welcome
+  only with Adds. A commit that removes admin devices (removals or pending
+  self-removals) drops them from `collab_admins` unless it sets the admins itself.
 - **Recovery from an unprocessable commit**: a device that cannot process commit N reports
   it to the relay (`commit_failed`, shown to the group's admins as a notice naming the
   committer) and resyncs: an external commit from the latest GroupInfo, which the relay
@@ -198,8 +204,8 @@ built from the creator's GroupInfo and every accepted commit.
   member (it already was) until an admin removes it, which the notice suggests. There is
   no rollback: the relay never undoes an accepted commit.
 - **Proposals**: the relay receives every by-reference proposal (a `SelfRemove`) as well,
-  checks that its sender removes only itself, and keeps it, so it can check the commit
-  that includes it.
+  checks that its sender removes only itself and is the uploading device, and keeps it,
+  so it can check the commit that includes it.
 - **Resync**: a device whose state is broken or that missed commits beyond what the relay
   keeps rejoins with an external commit from the latest GroupInfo, removing its own old
   leaf. The relay accepts it only from a roster device; clients accept it only when the
@@ -213,9 +219,11 @@ built from the creator's GroupInfo and every accepted commit.
   share for this sender is used up, misses the item, and the relay later delivers a
   `gap` item (group, count) so that member's agent and user know something was
   missed. The sender's rate limits count every copy.
-- **Handshake budget**: commits, GroupInfo and Welcome messages do not count against queue
-  quotas (a separate per-group budget instead), so a full queue never desynchronizes a
-  device. They are kept until every roster device acknowledged them, at most the
+- **Handshake rate**: commits, proposals, Welcome messages and failure reports are never
+  refused for a full queue, so a full queue never desynchronizes a device. Instead each
+  device may upload at most 30 of them (and `group_create`) per minute, each within its
+  size cap, and a failure report is passed on only the first time an account reports
+  an epoch. They are kept until every roster device acknowledged them, at most the
   retention period.
 - **Welcome**: delivered to the devices the accepted commit adds (the relay knows them from
   the Add proposals), whether or not they are contacts of the committer.
@@ -325,11 +333,14 @@ limit), checked by the relay:
   entitlements of the group's **owner** account.
 
 The owner is the creator's account; when the owner's last device leaves, ownership moves
-to the account of an admin person (the one added earliest) and is checked against that
-account's `maxCreatedGroups`. A group counts against `maxCreatedGroups` of its owner while
+to the account of the remaining device added earliest whose `maxCreatedGroups` allows
+another group (if none does, it stays with the old owner and its last known limits).
+The relay keeps each account's group limits from its latest token, for checks made
+while it is not connected. A group counts against `maxCreatedGroups` of its owner while
 it exists. `maxGroups` is checked for the account of every device added, own devices
-included. When the owner's entitlements change and a group is over a limit, its members
-stay and new adds are refused.
+included, when that account is new to the group. When the owner's entitlements change
+and a group is over a limit, its members stay and new adds are refused; removals and
+other commits are never refused for limits.
 
 Built-in defaults for self-hosted relays: unlimited creation, 100 groups, 25 people and 50
 devices per group. A hosted control plane sets its own values.
@@ -352,7 +363,8 @@ device (adds are committed by members and checked by every client).
   and their text is untrusted data like any contact's.
 - A member who sends a broken commit: the other devices resync and an admin removes them.
   After 3 `commit_failed` reports from other people about one device within an hour, the
-  relay refuses that device's commits until an admin acts.
+  relay refuses that device's commits for an hour (a device added by the reported
+  commit cannot report it), which gives an admin time to remove it.
 - A compromised admin device can add an attacker's device: every member sees who added
   whom and how it was verified; members can leave.
 - Removal: a removed member reads nothing after the removal commit; items sent in the old
@@ -379,7 +391,7 @@ Each phase ends with a review round and `bun run check` in both repositories.
    `gap`, `commit_failed`, resync), the group connect window and
    its key package frame, label registries, schemas, test vectors.
 3. **Relay**: `PublicGroup` per group, commit validation and ordering, GroupInfo,
-   recovery, fan-out with gaps, handshake budget, Welcome routing, revocation, group
+   recovery, fan-out with gaps, handshake rate, Welcome routing, revocation, group
    directory, `group_join` windows, SQLite and Postgres, cluster, contract tests,
    entitlements.
 4. **Client**: group contacts, single-writer MLS state, invites, requests, group codes, own

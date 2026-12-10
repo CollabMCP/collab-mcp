@@ -241,7 +241,32 @@ export class MlsPublic {
      */
     readonly epoch: number;
     /**
+     * Devices added as own devices of their person (a commit).
+     */
+    readonly ownAdds: string[];
+    /**
+     * The committing device (a commit).
+     */
+    readonly sender: string | undefined;
+    /**
      * The public state.
+     */
+    readonly state: Uint8Array;
+}
+
+/**
+ * Relay: a stored self-removal proposal and its proposing device.
+ */
+export class MlsPublicProposal {
+    private constructor();
+    free(): void;
+    [Symbol.dispose](): void;
+    /**
+     * The proposing device.
+     */
+    readonly sender: string;
+    /**
+     * The new public state.
      */
     readonly state: Uint8Array;
 }
@@ -377,7 +402,7 @@ export function mlsPublicCreate(group_id: Uint8Array | number[], group_info: Uin
 /**
  * Relay: stores a self-removal proposal.
  */
-export function mlsPublicProposal(state: Uint8Array | number[], group_id: Uint8Array | number[], proposal: Uint8Array | number[]): Uint8Array;
+export function mlsPublicProposal(state: Uint8Array | number[], group_id: Uint8Array | number[], proposal: Uint8Array | number[]): MlsPublicProposal;
 
 /**
  * Resyncs from a GroupInfo (the returned state has the commit merged).
@@ -442,6 +467,7 @@ export interface InitOutput {
     readonly __wbg_mlsincoming_free: (a: number, b: number) => void;
     readonly __wbg_mlskeypackage_free: (a: number, b: number) => void;
     readonly __wbg_mlspublic_free: (a: number, b: number) => void;
+    readonly __wbg_mlspublicproposal_free: (a: number, b: number) => void;
     readonly __wbg_mlsstatemessage_free: (a: number, b: number) => void;
     readonly connectSecretToPassword: (a: number, b: number) => [number, number, number, number];
     readonly constantTimeEqual: (a: number, b: number, c: number, d: number) => number;
@@ -476,7 +502,7 @@ export interface InitOutput {
     readonly mlsPublicCheckGroupInfo: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number];
     readonly mlsPublicCommit: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => [number, number, number];
     readonly mlsPublicCreate: (a: number, b: number, c: number, d: number) => [number, number, number];
-    readonly mlsPublicProposal: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
+    readonly mlsPublicProposal: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number];
     readonly mlsResync: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number) => [number, number, number];
     readonly mlsSelfRemove: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => [number, number, number];
     readonly mlsVerifyBinding: (a: number, b: number) => number;
@@ -508,7 +534,11 @@ export interface InitOutput {
     readonly mlskeypackage_pending: (a: number) => [number, number];
     readonly mlspublic_devices: (a: number) => [number, number];
     readonly mlspublic_epoch: (a: number) => number;
+    readonly mlspublic_ownAdds: (a: number) => [number, number];
+    readonly mlspublic_sender: (a: number) => [number, number];
     readonly mlspublic_state: (a: number) => [number, number];
+    readonly mlspublicproposal_sender: (a: number) => [number, number];
+    readonly mlspublicproposal_state: (a: number) => [number, number];
     readonly mlsstatemessage_message: (a: number) => [number, number];
     readonly mlsstatemessage_state: (a: number) => [number, number];
     readonly open: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => [number, number, number, number];

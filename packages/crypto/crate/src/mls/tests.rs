@@ -302,7 +302,7 @@ fn members_cannot_remove_others_but_can_leave() {
     let (state, proposal) = self_remove(bob.state(), &bob.id, &KEY, GROUP).unwrap();
     bob.state = Some(state);
     assert_eq!(alice.receive(&proposal), Incoming::Proposal);
-    relay.state = public_proposal(&relay.state, GROUP, &proposal).unwrap();
+    relay.state = public_proposal(&relay.state, GROUP, &proposal).unwrap().0;
     let out = alice.commit(&Changes::default()).unwrap();
     let roster = relay.accept(&out).unwrap();
     assert_eq!(roster.devices, vec![alice.device_id()]);
@@ -682,7 +682,7 @@ fn a_non_admin_commits_a_leaving_admin_and_drops_its_admin_right() {
     // Bob (an admin) leaves; Carol, not an admin, commits it and drops Bob's right.
     let (state, proposal) = self_remove(bob.state(), &bob.id, &KEY, GROUP).unwrap();
     bob.state = Some(state);
-    relay.state = public_proposal(&relay.state, GROUP, &proposal).unwrap();
+    relay.state = public_proposal(&relay.state, GROUP, &proposal).unwrap().0;
     carol.receive(&proposal);
     let remaining: BTreeSet<String> = [alice.device_id()].into();
     let out = carol
@@ -699,7 +699,7 @@ fn a_commit_must_include_every_pending_self_removal() {
     let (mut alice, mut bob, mut relay) = alice_and_bob();
     let (state, proposal) = self_remove(bob.state(), &bob.id, &KEY, GROUP).unwrap();
     bob.state = Some(state);
-    relay.state = public_proposal(&relay.state, GROUP, &proposal).unwrap();
+    relay.state = public_proposal(&relay.state, GROUP, &proposal).unwrap().0;
     // Alice never saw the proposal: her commit leaves it out; the relay refuses it.
     let out = alice.commit(&Changes::default()).unwrap();
     assert_eq!(relay.accept(&out).unwrap_err().code, "rule_violation");

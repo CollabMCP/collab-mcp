@@ -566,6 +566,8 @@ pub struct MlsPublic {
     state: Vec<u8>,
     epoch: f64,
     devices: Vec<String>,
+    sender: Option<String>,
+    own_adds: Vec<String>,
 }
 
 impl From<PublicOut> for MlsPublic {
@@ -574,6 +576,8 @@ impl From<PublicOut> for MlsPublic {
             state: o.state,
             epoch: o.epoch as f64,
             devices: o.devices,
+            sender: o.sender,
+            own_adds: o.own_adds,
         }
     }
 }
@@ -594,6 +598,16 @@ impl MlsPublic {
     #[wasm_bindgen(getter)]
     pub fn devices(&self) -> Vec<String> {
         self.devices.clone()
+    }
+    /// The committing device (a commit).
+    #[wasm_bindgen(getter)]
+    pub fn sender(&self) -> Option<String> {
+        self.sender.clone()
+    }
+    /// Devices added as own devices of their person (a commit).
+    #[wasm_bindgen(getter, js_name = ownAdds)]
+    pub fn own_adds(&self) -> Vec<String> {
+        self.own_adds.clone()
     }
 }
 
@@ -619,14 +633,37 @@ pub fn mls_public_commit(
         .map_err(mls_error)
 }
 
+/// Relay: a stored self-removal proposal and its proposing device.
+#[wasm_bindgen]
+pub struct MlsPublicProposal {
+    state: Vec<u8>,
+    sender: String,
+}
+
+#[wasm_bindgen]
+impl MlsPublicProposal {
+    /// The new public state.
+    #[wasm_bindgen(getter)]
+    pub fn state(&self) -> Vec<u8> {
+        self.state.clone()
+    }
+    /// The proposing device.
+    #[wasm_bindgen(getter)]
+    pub fn sender(&self) -> String {
+        self.sender.clone()
+    }
+}
+
 /// Relay: stores a self-removal proposal.
 #[wasm_bindgen(js_name = mlsPublicProposal)]
 pub fn mls_public_proposal(
     state: &[u8],
     group_id: &[u8],
     proposal: &[u8],
-) -> Result<Vec<u8>, JsValue> {
-    group::public_proposal(state, group_id, proposal).map_err(mls_error)
+) -> Result<MlsPublicProposal, JsValue> {
+    group::public_proposal(state, group_id, proposal)
+        .map(|(state, sender)| MlsPublicProposal { state, sender })
+        .map_err(mls_error)
 }
 
 /// Relay: checks a GroupInfo against the public state.

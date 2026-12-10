@@ -645,6 +645,29 @@ export class MlsPublic {
         return ret;
     }
     /**
+     * Devices added as own devices of their person (a commit).
+     * @returns {string[]}
+     */
+    get ownAdds() {
+        const ret = wasm.mlspublic_ownAdds(this.__wbg_ptr);
+        var v1 = getArrayJsValueFromWasm0(ret[0], ret[1]);
+        wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
+        return v1;
+    }
+    /**
+     * The committing device (a commit).
+     * @returns {string | undefined}
+     */
+    get sender() {
+        const ret = wasm.mlspublic_sender(this.__wbg_ptr);
+        let v1;
+        if (ret[0] !== 0) {
+            v1 = getStringFromWasm0(ret[0], ret[1]);
+            wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
+        }
+        return v1;
+    }
+    /**
      * The public state.
      * @returns {Uint8Array}
      */
@@ -656,6 +679,55 @@ export class MlsPublic {
     }
 }
 if (Symbol.dispose) MlsPublic.prototype[Symbol.dispose] = MlsPublic.prototype.free;
+
+/**
+ * Relay: a stored self-removal proposal and its proposing device.
+ */
+export class MlsPublicProposal {
+    static __wrap(ptr) {
+        const obj = Object.create(MlsPublicProposal.prototype);
+        obj.__wbg_ptr = ptr;
+        MlsPublicProposalFinalization.register(obj, obj.__wbg_ptr, obj);
+        return obj;
+    }
+    __destroy_into_raw() {
+        const ptr = this.__wbg_ptr;
+        this.__wbg_ptr = 0;
+        MlsPublicProposalFinalization.unregister(this);
+        return ptr;
+    }
+    free() {
+        const ptr = this.__destroy_into_raw();
+        wasm.__wbg_mlspublicproposal_free(ptr, 0);
+    }
+    /**
+     * The proposing device.
+     * @returns {string}
+     */
+    get sender() {
+        let deferred1_0;
+        let deferred1_1;
+        try {
+            const ret = wasm.mlspublicproposal_sender(this.__wbg_ptr);
+            deferred1_0 = ret[0];
+            deferred1_1 = ret[1];
+            return getStringFromWasm0(ret[0], ret[1]);
+        } finally {
+            wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
+        }
+    }
+    /**
+     * The new public state.
+     * @returns {Uint8Array}
+     */
+    get state() {
+        const ret = wasm.mlspublicproposal_state(this.__wbg_ptr);
+        var v1 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
+        return v1;
+    }
+}
+if (Symbol.dispose) MlsPublicProposal.prototype[Symbol.dispose] = MlsPublicProposal.prototype.free;
 
 /**
  * A new state with a message.
@@ -1361,7 +1433,7 @@ export function mlsPublicCreate(group_id, group_info) {
  * @param {Uint8Array | number[]} state
  * @param {Uint8Array | number[]} group_id
  * @param {Uint8Array | number[]} proposal
- * @returns {Uint8Array}
+ * @returns {MlsPublicProposal}
  */
 export function mlsPublicProposal(state, group_id, proposal) {
     let ptr0, len0, ptr1, len1, ptr2, len2;
@@ -1379,12 +1451,10 @@ export function mlsPublicProposal(state, group_id, proposal) {
         throw e;
     }
     const ret = wasm.mlsPublicProposal(ptr0, len0, ptr1, len1, ptr2, len2);
-    if (ret[3]) {
-        throw takeFromExternrefTable0(ret[2]);
+    if (ret[2]) {
+        throw takeFromExternrefTable0(ret[1]);
     }
-    var v4 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
-    wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
-    return v4;
+    return MlsPublicProposal.__wrap(ret[0]);
 }
 
 /**
@@ -1954,6 +2024,9 @@ const MlsKeyPackageFinalization = (typeof FinalizationRegistry === 'undefined')
 const MlsPublicFinalization = (typeof FinalizationRegistry === 'undefined')
     ? { register: () => {}, unregister: () => {} }
     : new FinalizationRegistry(ptr => wasm.__wbg_mlspublic_free(ptr, 1));
+const MlsPublicProposalFinalization = (typeof FinalizationRegistry === 'undefined')
+    ? { register: () => {}, unregister: () => {} }
+    : new FinalizationRegistry(ptr => wasm.__wbg_mlspublicproposal_free(ptr, 1));
 const MlsStateMessageFinalization = (typeof FinalizationRegistry === 'undefined')
     ? { register: () => {}, unregister: () => {} }
     : new FinalizationRegistry(ptr => wasm.__wbg_mlsstatemessage_free(ptr, 1));

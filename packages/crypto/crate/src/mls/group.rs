@@ -398,11 +398,45 @@ pub fn commit(
         added.push(leaf_info(kp.leaf_node()).map_err(rule)?.binding.device_id);
         key_packages.push(kp);
     }
+    // Devices leaving with this commit (removed, or a pending self-removal) stop being
+    // admins: when the caller did not set the admins, the commit drops them.
+    let admins = match &changes.admins {
+        Some(a) => Some(a.clone()),
+        None => {
+            let mut leaving: Vec<LeafNodeIndex> = changes
+                .removes
+                .iter()
+                .map(|i| LeafNodeIndex::new(*i))
+                .collect();
+            for p in group.pending_proposals() {
+                if let (Proposal::SelfRemove, Sender::Member(l)) = (p.proposal(), p.sender()) {
+                    leaving.push(*l);
+                }
+            }
+            let mut gone = BTreeSet::new();
+            for l in leaving {
+                if let Some(leaf) = group.public_group().leaf(l) {
+                    gone.insert(leaf_info(leaf).map_err(rule)?.binding.device_id);
+                }
+            }
+            let current = admins_of(group.extensions()).map_err(rule)?;
+            if current.iter().any(|a| gone.contains(a)) {
+                Some(
+                    current
+                        .difference(&gone)
+                        .cloned()
+                        .collect::<BTreeSet<String>>(),
+                )
+            } else {
+                None
+            }
+        }
+    };
     let mut builder = group
         .commit_builder()
         .propose_adds(key_packages)
         .propose_removals(changes.removes.iter().map(|i| LeafNodeIndex::new(*i)));
-    if let Some(admins) = &changes.admins {
+    if let Some(admins) = &admins {
         let gce = Extensions::from_vec(vec![
             admins_extension(admins).map_err(rule)?,
             required_capabilities(),
@@ -802,6 +836,10 @@ pub struct PublicOut {
     pub epoch: u64,
     /// Device ids in the roster after the change.
     pub devices: Vec<String>,
+    /// The committing device (a commit), or the proposing device (a proposal).
+    pub sender: Option<String>,
+    /// Devices added as own devices of their person (a commit).
+    pub own_adds: Vec<String>,
 }
 
 fn public_load(state: &[u8], group_id: &[u8]) -> R<(CollabProvider, PublicGroup)> {
@@ -821,6 +859,8 @@ fn public_out(provider: &CollabProvider, group: &PublicGroup) -> R<PublicOut> {
         state: serialize_storage(&provider.storage).to_vec(),
         epoch: group.group_context().epoch().as_u64(),
         devices: leaves.into_values().map(|l| l.binding.device_id).collect(),
+        sender: None,
+        own_adds: Vec::new(),
     })
 }
 
@@ -880,16 +920,19 @@ pub fn public_commit(
         .queued_proposals(provider.storage())
         .map_err(mls("load proposals"))?;
     covers_pending(stored.into_iter().map(|(r, _)| r), &staged)?;
-    check_commit(&group, &sender, &staged, revocations).map_err(rule)?;
+    let summary = check_commit(&group, &sender, &staged, revocations).map_err(rule)?;
     group
         .merge_commit(provider.storage(), *staged)
         .map_err(mls("merge commit"))?;
-    public_out(&provider, &group)
+    let mut out = public_out(&provider, &group)?;
+    out.sender = summary.committer;
+    out.own_adds = summary.own_adds;
+    Ok(out)
 }
 
 /// Accepts a by-reference proposal: only a member's SelfRemove (or Remove of its own
 /// leaf). The relay stores it so it can check the commit that includes it.
-pub fn public_proposal(state: &[u8], group_id: &[u8], proposal: &[u8]) -> R<Vec<u8>> {
+pub fn public_proposal(state: &[u8], group_id: &[u8], proposal: &[u8]) -> R<(Vec<u8>, String)> {
     let (provider, mut group) = public_load(state, group_id)?;
     let protocol: ProtocolMessage = message_in(proposal)?
         .try_into_protocol_message()
@@ -900,20 +943,28 @@ pub fn public_proposal(state: &[u8], group_id: &[u8], proposal: &[u8]) -> R<Vec<
     let ProcessedMessageContent::ProposalMessage(queued) = processed.into_content() else {
         return Err(err("invalid_input", "not a proposal"));
     };
-    match (queued.proposal(), queued.sender()) {
-        (Proposal::SelfRemove, Sender::Member(_)) => {}
-        (Proposal::Remove(r), Sender::Member(s)) if r.removed() == *s => {}
+    let proposer = match (queued.proposal(), queued.sender()) {
+        (Proposal::SelfRemove, Sender::Member(s)) => *s,
+        (Proposal::Remove(r), Sender::Member(s)) if r.removed() == *s => *s,
         _ => {
             return Err(err(
                 "rule_violation",
                 "only self-removal proposals by reference",
             ))
         }
-    }
+    };
+    let device = leaf_info(
+        group
+            .leaf(proposer)
+            .ok_or(err("wrong_sender", "unknown leaf"))?,
+    )
+    .map_err(rule)?
+    .binding
+    .device_id;
     group
         .add_proposal(provider.storage(), *queued)
         .map_err(mls("store proposal"))?;
-    Ok(serialize_storage(&provider.storage).to_vec())
+    Ok((serialize_storage(&provider.storage).to_vec(), device))
 }
 
 /// Checks that a GroupInfo matches the relay's public state (same group, epoch and tree),
