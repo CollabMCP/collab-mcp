@@ -3,6 +3,7 @@ export * from "./auth/index.ts";
 export * from "./connect/index.ts";
 export * from "./contacts/index.ts";
 export * from "./dispatch/index.ts";
+export * from "./groups/index.ts";
 export * from "./inbox/index.ts";
 export * from "./keystore/index.ts";
 export * from "./net/index.ts";

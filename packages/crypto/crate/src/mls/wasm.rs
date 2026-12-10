@@ -79,6 +79,32 @@ pub fn mls_identity_generate(
     .map_err(mls_error)
 }
 
+/// Relay-independent check of a key package: `[deviceId, personIdHex, addedBy]`.
+#[wasm_bindgen(js_name = mlsInspectKeyPackage)]
+pub fn mls_inspect_key_package(key_package: &[u8]) -> Result<Vec<String>, JsValue> {
+    guarded(|| group::inspect_key_package(key_package))
+        .map(|info| {
+            vec![
+                info.binding.device_id,
+                info.person
+                    .person_id
+                    .iter()
+                    .map(|b| format!("{b:02x}"))
+                    .collect(),
+                info.person.added_by,
+            ]
+        })
+        .map_err(mls_error)
+}
+
+/// The MLS key derived from the keychain root secret.
+#[wasm_bindgen(js_name = mlsKeyFromRoot)]
+pub fn mls_key_from_root(root: &[u8]) -> Result<Vec<u8>, JsValue> {
+    super::state::mls_key_from_root(root)
+        .map(|k| k.to_vec())
+        .map_err(|_| invalid("root must be 32 bytes"))
+}
+
 /// Encrypts an identity under the MLS key.
 #[wasm_bindgen(js_name = mlsIdentityWrap)]
 pub fn mls_identity_wrap(identity: &MlsIdentityHandle, mls_key: &[u8]) -> Result<Vec<u8>, JsValue> {

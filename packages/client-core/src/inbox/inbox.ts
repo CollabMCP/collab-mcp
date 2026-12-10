@@ -68,6 +68,11 @@ export interface InboxItem {
 	 * The payload then has the same kind and ids with empty text fields.
 	 */
 	contentRemovedAt: number | null;
+	/**
+	 * A group item: the member device that sent it (MLS-authenticated);
+	 * `senderDeviceId` is then the group id, the item's peer. Null for 1:1 items.
+	 */
+	memberDeviceId: string | null;
 }
 
 /**
@@ -185,6 +190,11 @@ export interface NewInboxItem {
 	 * gets a `delivered` receipt (a later `read` follows the setting then).
 	 */
 	receiptsOff?: boolean;
+	/**
+	 * A group item: the member device that sent it; `senderDeviceId` is the
+	 * group id. Group items never get receipts.
+	 */
+	memberDeviceId?: string;
 }
 
 export const DEFAULT_LIST_LIMIT = 100;
@@ -207,7 +217,7 @@ export interface DeleteResult {
 }
 
 const INSERT_COLUMNS =
-	"sender_device_id, item_id, kind, thread_id, task_id, reply_to, delivery_class, payload, created_ms, received_at, read_at, policy_effect, policy_result_check, needs_dialog, dispatched, receipt_sent";
+	"sender_device_id, item_id, kind, thread_id, task_id, reply_to, delivery_class, payload, created_ms, received_at, read_at, policy_effect, policy_result_check, needs_dialog, dispatched, receipt_sent, member_device_id";
 const COLUMNS = `${INSERT_COLUMNS}, content_removed_at`;
 const SENT_INSERT_COLUMNS =
 	"item_id, recipient_device_id, kind, thread_id, task_id, reply_to, delivery_class, payload, created_ms, status, error_code, updated_at";
@@ -288,6 +298,7 @@ function toItem(row: Row): InboxItem {
 		needsDialog: n(row.needs_dialog) === 1,
 		dispatched: n(row.dispatched) === 1,
 		contentRemovedAt: optN(row.content_removed_at),
+		memberDeviceId: optS(row.member_device_id),
 	};
 }
 
@@ -535,7 +546,7 @@ export function createInbox(
 				.prepare(
 					// A tombstoned item counts as stored: never insert it again.
 					`INSERT OR IGNORE INTO inbox_items (${INSERT_COLUMNS})
-					 SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, ?
+					 SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, ?
 					 WHERE NOT EXISTS (SELECT 1 FROM inbox_tombstones WHERE sender_device_id = ? AND item_id = ?)`,
 				)
 				.run(
@@ -554,9 +565,12 @@ export function createInbox(
 					!denied && item.policyResultCheck ? 1 : 0,
 					!denied && item.needsDialog ? 1 : 0,
 					denied ? 1 : 0,
-					item.receiptsOff === true && item.payload.kind === "message"
-						? "delivered"
-						: null,
+					item.memberDeviceId !== undefined
+						? "read"
+						: item.receiptsOff === true && item.payload.kind === "message"
+							? "delivered"
+							: null,
+					item.memberDeviceId ?? null,
 					item.senderDeviceId,
 					item.itemId,
 				);

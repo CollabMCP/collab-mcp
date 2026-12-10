@@ -375,6 +375,19 @@ pub struct Changes {
     pub admins: Option<BTreeSet<String>>,
 }
 
+/// What a key package says about its leaf: checked signature, binding and
+/// `collab_person`, so the adding device can compare it with what it expects.
+pub fn inspect_key_package(key_package: &[u8]) -> R<crate::mls::rules::LeafInfo> {
+    let provider = CollabProvider::default();
+    let MlsMessageBodyIn::KeyPackage(kp) = message_in(key_package)?.extract() else {
+        return Err(err("invalid_input", "not a key package"));
+    };
+    let kp = kp
+        .validate(provider.crypto(), ProtocolVersion::Mls10)
+        .map_err(mls("invalid key package"))?;
+    leaf_info(kp.leaf_node()).map_err(rule)
+}
+
 /// Builds a commit (with any pending by-reference proposals) and checks it against the
 /// rules before it is sent; the commit stays pending.
 pub fn commit(

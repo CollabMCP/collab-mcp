@@ -109,6 +109,12 @@ export interface ConnectionOptions {
 	 * callback acks (or not) through `ack`.
 	 */
 	onDeliver: (envelope: Uint8Array) => Promise<void>;
+	/**
+	 * Called for every `group_item` frame (not yet validated), in the same queue
+	 * and order as `deliver` frames. The callback acks (or not). Without it,
+	 * group items are emitted as `frame` events.
+	 */
+	onGroupItem?: (frame: RawFrame) => Promise<void>;
 	pingIntervalMs?: number;
 	/** Drop the connection when nothing arrives this long after a ping. */
 	pongTimeoutMs?: number;
@@ -356,6 +362,44 @@ export function createConnection(options: ConnectionOptions): Connection {
 		onClose(code);
 	}
 
+	/**
+	 * Queues one delivery (a `deliver` or `group_item` frame) for its callback,
+	 * one at a time in arrival order. Beyond the queue bounds it is dropped
+	 * without an ack and the connection is re-established once the queue drained.
+	 */
+	const enqueue = (bytes: number, run: () => Promise<void>) => {
+		if (queuedCount >= maxQueued || queuedBytes + bytes > maxQueuedBytes) {
+			// Not acked: the server keeps it and delivers it again.
+			if (!overflowed) {
+				emit({
+					type: "warning",
+					message: "delivery queue full: items will be delivered again",
+				});
+			}
+			overflowed = true;
+			return;
+		}
+		queuedCount += 1;
+		queuedBytes += bytes;
+		deliverQueue = deliverQueue
+			.then(run)
+			.catch((error) =>
+				emit({
+					type: "warning",
+					message: `delivery handling failed: ${errorText(error)}`,
+				}),
+			)
+			.finally(() => {
+				queuedCount -= 1;
+				queuedBytes -= bytes;
+				if (queuedCount === 0 && overflowed) {
+					overflowed = false;
+					// Reconnect so the server delivers the dropped items again.
+					if (state === "connected") drop(1000);
+				}
+			});
+	};
+
 	const onFrame = (socket: WebSocket, data: unknown) => {
 		if (!(data instanceof ArrayBuffer) && !ArrayBuffer.isView(data)) {
 			emit({ type: "warning", message: "text frame from server ignored" });
@@ -394,6 +438,12 @@ export function createConnection(options: ConnectionOptions): Connection {
 			];
 			if (known.includes(raw.t)) {
 				emit({ type: "warning", message: `invalid ${raw.t} frame` });
+			} else if (raw.t === "group_item" && options.onGroupItem) {
+				const onGroupItem = options.onGroupItem;
+				const data = (raw as { data?: unknown }).data;
+				enqueue(data instanceof Uint8Array ? data.length + 512 : 512, () =>
+					onGroupItem(raw),
+				);
 			} else {
 				emit({ type: "frame", frame: raw });
 			}
@@ -403,39 +453,7 @@ export function createConnection(options: ConnectionOptions): Connection {
 		switch (frame.t) {
 			case "deliver": {
 				const envelope = frame.envelope;
-				if (
-					queuedCount >= maxQueued ||
-					queuedBytes + envelope.length > maxQueuedBytes
-				) {
-					// Not acked: the server keeps it and delivers it again.
-					if (!overflowed) {
-						emit({
-							type: "warning",
-							message: "delivery queue full: items will be delivered again",
-						});
-					}
-					overflowed = true;
-					return;
-				}
-				queuedCount += 1;
-				queuedBytes += envelope.length;
-				deliverQueue = deliverQueue
-					.then(() => options.onDeliver(envelope))
-					.catch((error) =>
-						emit({
-							type: "warning",
-							message: `delivery handling failed: ${errorText(error)}`,
-						}),
-					)
-					.finally(() => {
-						queuedCount -= 1;
-						queuedBytes -= envelope.length;
-						if (queuedCount === 0 && overflowed) {
-							overflowed = false;
-							// Reconnect so the server delivers the dropped items again.
-							if (state === "connected") drop(1000);
-						}
-					});
+				enqueue(envelope.length, () => options.onDeliver(envelope));
 				return;
 			}
 			case "sent": {

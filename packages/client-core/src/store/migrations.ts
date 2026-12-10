@@ -647,6 +647,97 @@ export const MIGRATIONS: readonly Migration[] = [
 			).run(JSON.stringify(next));
 		},
 	},
+	{
+		version: 14,
+		name: "group chats",
+		up(db) {
+			// spec/groups.md, "Device state". mls_identity: this device's MLS
+			// signature key, wrapped under the MLS key. groups: one row per group
+			// this device is in; `state` is the encrypted MLS state and `version`
+			// counts its writes; `pending_*` is a commit sent to the relay and not
+			// yet answered (resent after a restart). group_invites: invitations
+			// this device received; group_outgoing: invitations it sent (and the
+			// key packages to add). group_events: membership notices.
+			// group_requests: members' requests to add a contact (for admins).
+			// inbox_items.member_device_id: the MLS sender of a group item (the
+			// row's sender_device_id is then the group id, its peer).
+			db.exec(`
+				CREATE TABLE mls_identity (
+					singleton INTEGER PRIMARY KEY NOT NULL CHECK (singleton = 1),
+					wrapped BLOB NOT NULL,
+					created_at INTEGER NOT NULL
+				) STRICT;
+				CREATE TABLE groups (
+					group_id TEXT PRIMARY KEY NOT NULL,
+					name TEXT NOT NULL,
+					status TEXT NOT NULL CHECK (status IN ('active', 'left', 'removed')),
+					state BLOB NOT NULL,
+					version INTEGER NOT NULL DEFAULT 0,
+					epoch INTEGER NOT NULL,
+					person_id TEXT NOT NULL,
+					added_by TEXT NOT NULL,
+					policy TEXT NOT NULL DEFAULT 'ask' CHECK (policy IN ('allow', 'ask', 'deny')),
+					policy_people TEXT NOT NULL DEFAULT '[]',
+					pending_commit BLOB,
+					pending_group_info BLOB,
+					pending_welcome BLOB,
+					pending_epoch INTEGER,
+					pending_ref TEXT,
+					pending_at INTEGER,
+					leaving INTEGER NOT NULL DEFAULT 0 CHECK (leaving IN (0, 1)),
+					joined_at INTEGER NOT NULL,
+					updated_at INTEGER NOT NULL
+				) STRICT;
+				CREATE TABLE group_invites (
+					group_id TEXT NOT NULL,
+					inviter_device TEXT NOT NULL,
+					item_id TEXT NOT NULL,
+					name TEXT NOT NULL,
+					person_id TEXT NOT NULL,
+					member_count INTEGER NOT NULL,
+					member_handles TEXT NOT NULL,
+					by_admin INTEGER NOT NULL CHECK (by_admin IN (0, 1)),
+					status TEXT NOT NULL CHECK (status IN ('pending', 'accepted', 'declined', 'joined', 'expired')),
+					pending_id TEXT,
+					pending_state BLOB,
+					received_at INTEGER NOT NULL,
+					decided_at INTEGER,
+					PRIMARY KEY (group_id, inviter_device)
+				) STRICT;
+				CREATE TABLE group_outgoing (
+					group_id TEXT NOT NULL,
+					invitee_device TEXT NOT NULL,
+					item_id TEXT NOT NULL,
+					person_id TEXT NOT NULL,
+					status TEXT NOT NULL CHECK (status IN ('sent', 'answered', 'requested', 'added', 'declined')),
+					key_package BLOB,
+					sent_at INTEGER NOT NULL,
+					updated_at INTEGER NOT NULL,
+					PRIMARY KEY (group_id, invitee_device)
+				) STRICT;
+				CREATE TABLE group_events (
+					id INTEGER PRIMARY KEY AUTOINCREMENT,
+					group_id TEXT NOT NULL,
+					at INTEGER NOT NULL,
+					kind TEXT NOT NULL,
+					detail TEXT NOT NULL
+				) STRICT;
+				CREATE INDEX group_events_group ON group_events (group_id, id);
+				CREATE TABLE group_requests (
+					group_id TEXT NOT NULL,
+					request_id TEXT NOT NULL,
+					by_device TEXT NOT NULL,
+					person_id TEXT NOT NULL,
+					handle TEXT,
+					key_package BLOB,
+					status TEXT NOT NULL CHECK (status IN ('pending', 'approved', 'declined', 'done')),
+					at INTEGER NOT NULL,
+					PRIMARY KEY (group_id, request_id)
+				) STRICT;
+				ALTER TABLE inbox_items ADD COLUMN member_device_id TEXT;
+			`);
+		},
+	},
 ];
 
 export const SCHEMA_VERSION_KEY = "schema_version";

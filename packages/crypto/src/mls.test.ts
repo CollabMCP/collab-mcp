@@ -13,6 +13,7 @@ import {
 	exportGroupInfo,
 	generateMlsIdentity,
 	groupMembers,
+	inspectKeyPackage,
 	joinFromWelcome,
 	MlsError,
 	type MlsIdentity,
@@ -314,6 +315,34 @@ describe("group flows", () => {
 			message: out.commit,
 		});
 		expect(c.kind).toBe("commit");
+	});
+
+	test("a key package tells its device, person and added-by", () => {
+		const bob = member();
+		const alice = member();
+		const person = randomBytes(16);
+		const kp = createKeyPackage({
+			identity: bob.identity,
+			mlsKey,
+			pendingId: "pending-x",
+			personId: person,
+			addedBy: alice.deviceId,
+		});
+		const info = inspectKeyPackage(kp.keyPackage);
+		expect(info).toEqual({
+			deviceId: mlsIdentityDeviceId(bob.identity),
+			personId: Array.from(person, (b) => b.toString(16).padStart(2, "0")).join(
+				"",
+			),
+			addedBy: alice.deviceId,
+		});
+		const broken = kp.keyPackage.slice();
+		const at = broken.length - 5;
+		broken[at] = (broken[at] ?? 0) ^ 1;
+		expect(() => inspectKeyPackage(broken)).toThrow(MlsError);
+		expect(() => inspectKeyPackage(new Uint8Array([1, 2, 3]))).toThrow(
+			MlsError,
+		);
 	});
 
 	test("bad arguments fail closed", () => {

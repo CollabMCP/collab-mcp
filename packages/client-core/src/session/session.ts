@@ -4,6 +4,7 @@
 // it can prompt, and (optionally) a dispatcher and a notifier.
 
 import { hostname } from "node:os";
+import { open as hpkeOpen, seal as hpkeSeal } from "@collabmcp/crypto";
 import {
 	type DeliveryClass,
 	type ErrorFrame,
@@ -65,6 +66,11 @@ import {
 	UNVERIFIED_HINT,
 } from "../contacts/contacts.ts";
 import type { BaseDispatcher } from "../dispatch/dispatcher.ts";
+import {
+	createGroupManager,
+	type GroupEvent,
+	type GroupManager,
+} from "../groups/manager.ts";
 import {
 	createInbox,
 	type Inbox,
@@ -174,7 +180,9 @@ export type SessionEvent =
 	/** A frame of another feature (tasks, connect windows, ...), not yet validated. */
 	| { type: "frame"; frame: RawFrame }
 	/** An error frame that answers no envelope send (e.g. a task frame `ref`). */
-	| { type: "server_error"; error: ErrorFrame };
+	| { type: "server_error"; error: ErrorFrame }
+	/** Group invitations, joins and membership notices. */
+	| { type: "group"; event: GroupEvent };
 
 export interface SendMessageInput {
 	/** Recipient device id (an active contact). */
@@ -229,6 +237,8 @@ export interface ClientSession {
 	readonly device: DeviceIdentity;
 	readonly contacts: ContactBook;
 	readonly inbox: Inbox;
+	/** Group chats of this device (spec/groups.md). */
+	readonly groups: GroupManager;
 	readonly tokens: TokenManager;
 	/** UUIDv7 of this running instance (the one the server sees). */
 	readonly instanceId: string;
@@ -446,6 +456,29 @@ function assembleSession(
 				return () => connectListeners.delete(listener);
 			},
 		},
+		groupWindows: {
+			invitation: (groupId) => groups.windowInvitation(groupId),
+			keyPackage: (invite, owner) => groups.windowKeyPackage(invite, owner),
+			add: (groupId, peer, keyPackage) =>
+				groups.windowAdd(groupId, peer.deviceId, keyPackage),
+			async seal(peerKey, plaintext, aad) {
+				const sealed = await hpkeSeal(device.keys, peerKey, plaintext, aad);
+				const out = new Uint8Array(
+					sealed.enc.length + sealed.ciphertext.length,
+				);
+				out.set(sealed.enc, 0);
+				out.set(sealed.ciphertext, sealed.enc.length);
+				return out;
+			},
+			open: (peerKey, data, aad) =>
+				hpkeOpen(
+					device.keys,
+					peerKey,
+					data.subarray(0, 32),
+					data.subarray(32),
+					aad,
+				),
+		},
 		contacts,
 		deviceId: device.deviceId,
 		publicKeys: device.publicKeys,
@@ -514,7 +547,46 @@ function assembleSession(
 		...(options.notifier ? { notifier: options.notifier } : {}),
 		now,
 		onError: (e) => emit({ type: "warning", message: errorText(e) }),
+		groupPayload: (tx, input) => groups.applyPayload(tx, input),
+		groupName: (groupId) => groups.name(groupId),
 	});
+
+	const groups: GroupManager = createGroupManager({
+		store,
+		device,
+		contacts,
+		inbox,
+		now,
+		sendPayload: (to, payload) =>
+			send({ to, payload, deliveryClass: "durable" }),
+		sendFrame: (frame) => connection?.sendFrame(frame) ?? false,
+		stored: (item) => {
+			receiver.stored(item);
+			emit({ type: "item", item });
+		},
+		fetchGroupInfo: (groupId) =>
+			withToken((token) => serverClient().groupInfo(token, groupId)),
+		fetchGroupDevices: (groupId) =>
+			withToken((token) => serverClient().groupDevices(token, groupId)),
+		emit: (event) => {
+			if (event.type === "warning") {
+				emit({ type: "warning", message: event.message });
+			} else {
+				emit({ type: "group", event });
+			}
+		},
+	});
+
+	const handleGroupItem = async (frame: RawFrame) => {
+		// Not acknowledged, so the server delivers it again to the next session.
+		if (closed) return;
+		const counter = catchUp;
+		try {
+			await groups.handleItem(frame);
+		} finally {
+			if (counter) counter.handled++;
+		}
+	};
 
 	const handleDelivery = async (envelope: Uint8Array) => {
 		// Not acknowledged, so the server delivers it again to the next session.
@@ -541,6 +613,15 @@ function assembleSession(
 		}
 		if (outcome.status === "denied") {
 			emit({ type: "denied", outcome });
+			return;
+		}
+		if (outcome.status === "group") {
+			// An invitation answer may let this device add the invitee now.
+			if (outcome.kind === "group_join") {
+				void groups
+					.resume()
+					.catch((e) => emit({ type: "warning", message: errorText(e) }));
+			}
 			return;
 		}
 		if (outcome.status === "dropped") {
@@ -767,6 +848,7 @@ function assembleSession(
 		device,
 		contacts,
 		inbox,
+		groups,
 		tokens,
 		instanceId: options.instanceId,
 		get state() {
@@ -878,6 +960,7 @@ function assembleSession(
 				interactive,
 				tokens,
 				onDeliver: handleDelivery,
+				onGroupItem: handleGroupItem,
 				...(options.WebSocket ? { WebSocket: options.WebSocket } : {}),
 				...(options.pingIntervalMs !== undefined
 					? { pingIntervalMs: options.pingIntervalMs }
@@ -923,6 +1006,11 @@ function assembleSession(
 					} catch (error) {
 						emit({ type: "warning", message: errorText(error) });
 					}
+					void groups
+						.resume()
+						.catch((err) =>
+							emit({ type: "warning", message: `groups: ${errorText(err)}` }),
+						);
 					void session.syncContacts().catch((err) =>
 						emit({
 							type: "warning",
@@ -932,12 +1020,14 @@ function assembleSession(
 				} else if (e.type === "warning") {
 					emit({ type: "warning", message: e.message });
 				} else if (e.type === "error") {
+					groups.onServerError(e.error);
 					emit({ type: "server_error", error: e.error });
 					if (e.error.ref === undefined) {
 						emit({ type: "warning", message: `server error: ${e.error.code}` });
 					}
 				} else if (e.type === "frame") {
 					if (e.frame.t === "contacts_changed") contactSync.notice();
+					groups.onFrame(e.frame);
 					emit({ type: "frame", frame: e.frame });
 				}
 			});
@@ -1112,6 +1202,7 @@ function assembleSession(
 			contactSync.close();
 			unsubscribeConnection?.();
 			listeners.clear();
+			groups.close();
 			closeDevice(device);
 		},
 	};

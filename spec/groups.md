@@ -253,16 +253,20 @@ built from the creator's GroupInfo and every accepted commit.
   admin's device trusts vouches.
 - **Request (member to admins)**: a member who is not an admin invites a contact of theirs
   the same way; the key package comes back to the member, who posts an `add_request`
-  (application message: key package and binding) in the group. An admin's user confirms
-  in a dialog that says the admin cannot verify the device and who vouches for it; their
-  device commits with a vouch signed by the requesting member's leaf (`SignWithLabel`,
-  label `collab add vouch`) in the commit's `authenticated_data`, so every member, including later joiners, sees it.
+  (application message: key package, the person id and the contact's handle) in the
+  group. An admin's user confirms in a dialog that says the admin cannot verify the
+  device and who vouches for it; their device commits the Add. The new leaf names the
+  requesting member as its added-by device (`collab_person`), so every member, including
+  later joiners, sees who vouched for it.
 - **Group connect code (admin)**: a connect window for the group (`cw_open` with
   `groupId`, `connect.md` section 8): the group id is bound in its own channel identifier
   (`group-connect-ci`); after key confirmation the owner sends the invitation and, once
   the joiner's user confirmed the group name and admin in a dialog, the joiner sends its
   key package, both in `cw_data` frames sealed with HPKE Auth to the device keys the
-  PAKE verified. The admin commits; the relay delivers the Welcome to the added device.
+  PAKE verified. The admin's user decided when opening the code for the group, so the
+  admin device asks no second question: it commits the Add once the joiner's key
+  package arrived and the window is done; the relay delivers the Welcome to the added
+  device.
   The relay creates no contact for a group window; one join per window. The joiner
   accepts the Welcome only when its signer is the admin device CPace authenticated.
 - **Own devices**: see "People and their devices".

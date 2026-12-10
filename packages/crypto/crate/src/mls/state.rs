@@ -40,6 +40,21 @@ pub const IDENTITY_LABEL: &str = "collab-mcp/v1/mls-identity";
 /// Largest state the crate accepts (a group of tens of devices is far smaller).
 const MAX_STATE_LENGTH: usize = 16 * 1024 * 1024;
 
+/// HKDF `info` deriving the MLS key from the keychain root secret (crypto.md 5a).
+pub const GROUP_STATE_LABEL: &str = "collab-mcp/v1/group-state";
+
+/// The MLS key: HKDF-SHA256(ikm = root, salt = "", info = "collab-mcp/v1/group-state").
+pub fn mls_key_from_root(root: &[u8]) -> Result<Zeroizing<[u8; 32]>, CryptoError> {
+    let root: &[u8; 32] = root
+        .try_into()
+        .map_err(|_| CryptoError::invalid_input("root must be 32 bytes"))?;
+    let mut out = Zeroizing::new([0u8; 32]);
+    Hkdf::<Sha256>::new(None, root)
+        .expand(GROUP_STATE_LABEL.as_bytes(), &mut out[..])
+        .expect("32 bytes is within the HKDF limit");
+    Ok(out)
+}
+
 fn key(mls_key: &[u8], label: &str) -> Result<Zeroizing<[u8; 32]>, CryptoError> {
     let mls_key: &[u8; MLS_KEY_LENGTH] = mls_key
         .try_into()

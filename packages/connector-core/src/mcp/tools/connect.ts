@@ -22,6 +22,17 @@ export function describeConnect(
 	result: ConnectResult,
 ): string {
 	if (!result.ok) return `Connecting failed: ${result.message}`;
+	if (result.group !== undefined) {
+		const head =
+			result.role === "owner"
+				? "The device that typed the code was added to the group (name below)."
+				: "Joining the group (name below): this device is a member once the admin's device added it.";
+		const notes = [
+			`Group name: ${result.group.name}`,
+			...result.warnings.map((w) => `Note: ${w}`),
+		];
+		return `${head}\n${untrusted(notes.join("\n"), 2000, "the group's admin")}`;
+	}
 	const who = contactLabel(rt.session.contacts, result.contact.deviceId);
 	const own = result.ownDevice
 		? " It is saved as one of the user's own devices."

@@ -202,6 +202,36 @@ export function mlsIdentityBinding(identity: MlsIdentity): Uint8Array {
 	return MlsIdentity.binding(identity);
 }
 
+/**
+ * The MLS key (crypto.md 5a): HKDF-SHA256 of the 32-byte keychain root secret with
+ * the label `collab-mcp/v1/group-state`. The caller wipes it when done.
+ */
+export function deriveMlsKey(root: Uint8Array): Uint8Array {
+	return callMls(() => raw.mlsKeyFromRoot(bytes(root, "root")));
+}
+
+/** What a key package says about its leaf (signature and binding checked). */
+export interface KeyPackageInfo {
+	deviceId: string;
+	/** Person id, lowercase hex. */
+	personId: string;
+	addedBy: string;
+}
+
+/**
+ * Checks a key package and returns its device, person and added-by device, so
+ * the adding device can compare them with what it expects before committing.
+ */
+export function inspectKeyPackage(keyPackage: Uint8Array): KeyPackageInfo {
+	const [deviceId, personId, addedBy] = callMls(() =>
+		raw.mlsInspectKeyPackage(bytes(keyPackage, "keyPackage")),
+	) as string[];
+	if (!deviceId || !personId || !addedBy) {
+		throw new MlsError("mls_failed", "unexpected key package info");
+	}
+	return { deviceId, personId, addedBy };
+}
+
 /** Encrypts the identity under the MLS key. */
 export function wrapMlsIdentity(
 	identity: MlsIdentity,

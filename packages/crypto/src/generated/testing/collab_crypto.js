@@ -1192,6 +1192,23 @@ export function mlsIdentityWrap(identity, mls_key) {
 }
 
 /**
+ * Relay-independent check of a key package: `[deviceId, personIdHex, addedBy]`.
+ * @param {Uint8Array | number[]} key_package
+ * @returns {string[]}
+ */
+export function mlsInspectKeyPackage(key_package) {
+    const ptr0 = passArray8ToWasm0(key_package, wasm.__wbindgen_malloc);
+    const len0 = WASM_VECTOR_LEN;
+    const ret = wasm.mlsInspectKeyPackage(ptr0, len0);
+    if (ret[3]) {
+        throw takeFromExternrefTable0(ret[2]);
+    }
+    var v2 = getArrayJsValueFromWasm0(ret[0], ret[1]);
+    wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
+    return v2;
+}
+
+/**
  * Joins from a Welcome.
  * @param {Uint8Array | number[]} pending
  * @param {Uint8Array | number[]} mls_key
@@ -1232,6 +1249,23 @@ export function mlsJoinFromWelcome(pending, mls_key, pending_id, welcome, group_
     var v7 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
     wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
     return v7;
+}
+
+/**
+ * The MLS key derived from the keychain root secret.
+ * @param {Uint8Array | number[]} root
+ * @returns {Uint8Array}
+ */
+export function mlsKeyFromRoot(root) {
+    const ptr0 = passArray8ToWasm0(root, wasm.__wbindgen_malloc);
+    const len0 = WASM_VECTOR_LEN;
+    const ret = wasm.mlsKeyFromRoot(ptr0, len0);
+    if (ret[3]) {
+        throw takeFromExternrefTable0(ret[2]);
+    }
+    var v2 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
+    wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
+    return v2;
 }
 
 /**

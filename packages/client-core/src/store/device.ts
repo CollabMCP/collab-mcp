@@ -11,6 +11,7 @@ import {
 	WRAPPING_KEY_LENGTH,
 	wrapDeviceKeys,
 } from "@collabmcp/crypto";
+import { deriveMlsKey } from "@collabmcp/crypto/mls";
 import { isKeyRef, newKeyRef } from "../keystore/encoding.ts";
 import type { KeyStorageKind, Keystore } from "../keystore/types.ts";
 import type { Db } from "./db.ts";
@@ -42,6 +43,11 @@ export interface DeviceRecord {
 export interface DeviceIdentity extends DeviceRecord {
 	/** Opaque handle; the private keys never leave the crypto module unwrapped. */
 	keys: DeviceKeys;
+	/**
+	 * The MLS key (group states and the MLS identity), derived from the keychain
+	 * root secret with its own label (crypto.md 5a). Wiped by `closeDevice`.
+	 */
+	mlsKey: Uint8Array;
 	/** True when this call created the device. */
 	created: boolean;
 }
@@ -123,8 +129,10 @@ async function unwrapRow(
 		row.keyRef,
 	);
 	let keys: DeviceKeys;
+	let mlsKey: Uint8Array;
 	try {
 		keys = unwrapDeviceKeys(row.wrapped, wrappingKey);
+		mlsKey = deriveMlsKey(wrappingKey);
 	} finally {
 		wrappingKey.fill(0);
 	}
@@ -145,10 +153,11 @@ async function unwrapRow(
 		}
 	} catch (error) {
 		disposeDeviceKeys(keys);
+		mlsKey.fill(0);
 		throw error;
 	}
 	const { wrapped: _wrapped, ...record } = row;
-	return { ...record, publicKeys: pub, keys, created: false };
+	return { ...record, publicKeys: pub, keys, mlsKey, created: false };
 }
 
 /**
@@ -158,6 +167,7 @@ async function unwrapRow(
  */
 export function closeDevice(device: DeviceIdentity): void {
 	disposeDeviceKeys(device.keys);
+	device.mlsKey.fill(0);
 }
 
 /**
@@ -182,6 +192,7 @@ export async function openDevice(
 	const keyRef = newKeyRef();
 	const wrappingKey = randomBytes(WRAPPING_KEY_LENGTH);
 	let wrapped: Uint8Array;
+	let mlsKey: Uint8Array;
 	let kind: KeyStorageKind;
 	let reason: string | null = null;
 	try {
@@ -194,6 +205,7 @@ export async function openDevice(
 			);
 		}
 		wrapped = wrapDeviceKeys(keys, wrappingKey);
+		mlsKey = deriveMlsKey(wrappingKey);
 	} catch (error) {
 		disposeDeviceKeys(keys);
 		throw error;
@@ -232,15 +244,17 @@ export async function openDevice(
 		});
 	} catch (error) {
 		disposeDeviceKeys(keys);
+		mlsKey.fill(0);
 		await keystore.discardWrappingKey(kind, keyRef);
 		throw error;
 	}
 	if (winner) {
 		// Another process created the device first: these keys are never used.
 		disposeDeviceKeys(keys);
+		mlsKey.fill(0);
 		await keystore.discardWrappingKey(kind, keyRef);
 		return unwrapRow(winner, keystore);
 	}
 	const { wrapped: _wrapped, ...record } = row;
-	return { ...record, keys, created: true };
+	return { ...record, keys, mlsKey, created: true };
 }

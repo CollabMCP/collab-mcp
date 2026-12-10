@@ -364,9 +364,19 @@ export function mlsIdentityUnwrap(blob: Uint8Array | number[], mls_key: Uint8Arr
 export function mlsIdentityWrap(identity: MlsIdentityHandle, mls_key: Uint8Array | number[]): Uint8Array;
 
 /**
+ * Relay-independent check of a key package: `[deviceId, personIdHex, addedBy]`.
+ */
+export function mlsInspectKeyPackage(key_package: Uint8Array | number[]): string[];
+
+/**
  * Joins from a Welcome.
  */
 export function mlsJoinFromWelcome(pending: Uint8Array | number[], mls_key: Uint8Array | number[], pending_id: Uint8Array | number[], welcome: Uint8Array | number[], group_id: Uint8Array | number[], inviter: string): Uint8Array;
+
+/**
+ * The MLS key derived from the keychain root secret.
+ */
+export function mlsKeyFromRoot(root: Uint8Array | number[]): Uint8Array;
 
 /**
  * The members as JSON: `{"epoch": n, "members": [{"index", "deviceId", "personId"
@@ -528,7 +538,9 @@ export interface InitOutput {
     readonly mlsIdentityGenerate: (a: number, b: number) => [number, number, number];
     readonly mlsIdentityUnwrap: (a: number, b: number, c: number, d: number, e: number) => [number, number, number];
     readonly mlsIdentityWrap: (a: number, b: number, c: number) => [number, number, number, number];
+    readonly mlsInspectKeyPackage: (a: number, b: number) => [number, number, number, number];
     readonly mlsJoinFromWelcome: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number) => [number, number, number, number];
+    readonly mlsKeyFromRoot: (a: number, b: number) => [number, number, number, number];
     readonly mlsMembers: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
     readonly mlsMergePending: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
     readonly mlsProcess: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number) => [number, number, number];

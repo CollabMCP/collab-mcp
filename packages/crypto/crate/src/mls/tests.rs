@@ -801,3 +801,22 @@ fn a_member_invites_and_an_admin_commits_the_request() {
         "rule_violation"
     );
 }
+
+#[test]
+fn mls_key_from_root_uses_its_own_label() {
+    use hkdf::Hkdf;
+    use sha2::Sha256;
+    let root = [7u8; 32];
+    let key = crate::mls::state::mls_key_from_root(&root).unwrap();
+    let mut want = [0u8; 32];
+    Hkdf::<Sha256>::new(None, &root)
+        .expand(b"collab-mcp/v1/group-state", &mut want)
+        .unwrap();
+    assert_eq!(*key, want);
+    let mut wrap = [0u8; 32];
+    Hkdf::<Sha256>::new(None, &root)
+        .expand(b"collab-mcp/v1/wrap-key", &mut wrap)
+        .unwrap();
+    assert_ne!(*key, wrap);
+    assert!(crate::mls::state::mls_key_from_root(&[0u8; 31]).is_err());
+}
