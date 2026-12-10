@@ -30,6 +30,7 @@ contract.
 | 7   | [tasks.md](tasks.md)                 | task states and events, deadlines, payloads and text rules, server task engine                   |
 | 8   | [signals.md](signals.md)             | structured data, read receipts, signals (data without a message)                                 |
 | 8a  | [topics.md](topics.md)               | thread topics and session focus: routing a thread to the session that works on its subject       |
+| 8b  | [groups.md](groups.md)               | group chats: a group as a contact, MLS (RFC 9420) via OpenMLS, the relay as delivery service     |
 | 9   | [transport.md](transport.md)         | WebSocket frames and handshake, delivery, flow control, quotas, HTTP API                         |
 | 10  | [control-plane.md](control-plane.md) | discovery, OAuth login, access tokens, decision hooks, admin API, events, built-in control plane |
 | 11  | [schemas/](schemas/)                 | JSON Schemas exported from the Zod schemas (`urn:collab-mcp:schema:v1:<name>`)                   |
