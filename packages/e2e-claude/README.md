@@ -42,6 +42,7 @@ interactive scenarios cover the watcher.
 | H5  | a signal: reported by the hook as a signal (id only), read, not relayed to the user, not answered, no receipt                            |
 | H6  | asked to send structured data, the agent uses `send_signal` (or `data`), never JSON inside message text                                  |
 | H7  | a new thread gets a topic (`hints.topic`) that reaches the peer; the session sets its focus (`threads` action `focus`, lenient check)    |
+| H8  | a group message is reported as from its group and sender; the answer goes to the group (`group:<name>`), never privately to the sender |
 
 Interactive (Claude Code in a pseudo-terminal, tmux):
 
