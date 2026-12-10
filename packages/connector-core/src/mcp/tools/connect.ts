@@ -13,6 +13,7 @@ import { defineTool, type ServerState, type ToolContext } from "../context.ts";
 import { type FormRequest, renderMessage } from "../elicitation.ts";
 import { ToolError } from "../errors.ts";
 import { contactLabel, isoTime, untrusted } from "../format.ts";
+import { resolveGroup } from "./groups.ts";
 import { ensureConnected } from "./messages.ts";
 
 const HANDLE = /^[A-Za-z0-9._-]{1,64}@[A-Za-z0-9.:[\]-]{1,253}$/;
@@ -103,17 +104,30 @@ function requireDialogs(ctx: ToolContext): void {
 }
 
 /** The dialog that shows this device's code (to the user, never the model). */
-export function connectCodeForm(code: string, expiresAt: number): FormRequest {
+export function connectCodeForm(
+	code: string,
+	expiresAt: number,
+	group = false,
+): FormRequest {
 	return {
 		mode: "form",
-		message: renderMessage([
-			`collab: your connect code (single use, valid until ${isoTime(expiresAt)})`,
-			`    ${code}`,
-			`Read it to them. They tell their agent "enter a connect code" and type ${code} in its dialog.`,
-			"Read it by phone, in person or in a chat you trust. Do not paste it into this chat and never let the agent send it anywhere: whoever uses it first gets the confirmation dialog.",
-			"On their side, /collab:connect without the code would open their own window instead.",
-			'When they have used it, a confirmation dialog follows (connect action "wait").',
-		]),
+		message: renderMessage(
+			group
+				? [
+						`collab: your connect code for the group (single use, valid until ${isoTime(expiresAt)})`,
+						`    ${code}`,
+						`Read it only to the person you want in the group. They tell their agent "enter a connect code" and type ${code} in its dialog.`,
+						"Whoever uses it first is added to the group without a further question on this device (they confirm on theirs). Do not paste it into this chat and never let the agent send it anywhere.",
+					]
+				: [
+						`collab: your connect code (single use, valid until ${isoTime(expiresAt)})`,
+						`    ${code}`,
+						`Read it to them. They tell their agent "enter a connect code" and type ${code} in its dialog.`,
+						"Read it by phone, in person or in a chat you trust. Do not paste it into this chat and never let the agent send it anywhere: whoever uses it first gets the confirmation dialog.",
+						"On their side, /collab:connect without the code would open their own window instead.",
+						'When they have used it, a confirmation dialog follows (connect action "wait").',
+					],
+		),
 		requestedSchema: {
 			type: "object",
 			properties: {
@@ -156,11 +170,12 @@ async function showCode(
 	ctx: ToolContext,
 	code: string,
 	expiresAt: number,
+	group = false,
 ): Promise<boolean> {
 	const content = await ctx.bridge.form({
 		kind: "connect_code",
 		security: false,
-		request: connectCodeForm(code, expiresAt),
+		request: connectCodeForm(code, expiresAt, group),
 	});
 	return content !== undefined;
 }
@@ -179,9 +194,15 @@ async function enterCode(ctx: ToolContext): Promise<string | undefined> {
 export const connectTool = defineTool({
 	name: "connect",
 	description:
-		"Connect devices with a one-time code. open: show this device's code to the user, then wait (confirmation dialog). code: the user types the other person's code in a dialog. status. cancel: close this device's open window. Never repeat or forward codes. Required: action.",
+		"Connect devices with a one-time code. open: show this device's code to the user, then wait (dialog); with group: a group code (admins) adding a device to the group. code: the user types the other person's code in a dialog. status. cancel. Never repeat or forward codes. Required: action.",
 	input: z.strictObject({
 		action: z.enum(["open", "wait", "code", "status", "cancel"]),
+		group: z
+			.string()
+			.min(1)
+			.max(128)
+			.optional()
+			.describe("open: a group code for this group (name or id; admins only)"),
 		code: z
 			.string()
 			.min(4)
@@ -199,13 +220,45 @@ export const connectTool = defineTool({
 				await ensureConnected(rt);
 				void state.connect?.window.cancel();
 				state.connect = undefined;
-				const window = await rt.session.openConnectWindow();
+				const group = args.group
+					? resolveGroup(rt.session.groups, args.group)
+					: undefined;
+				if (group && !group.admin) {
+					throw new ToolError(
+						"not_admin",
+						"Only an admin of the group can open a group code.",
+					);
+				}
+				// A group code adds whoever types it: the user decides here.
+				if (
+					group &&
+					!(await bridge.confirm({
+						message:
+							"collab: open a connect code for the group below? Whoever types it is added to the group without a further question on this device (they confirm on theirs); no contact is made.",
+						yes: "Open the code",
+						no: "Cancel",
+						untrusted: {
+							text: `Group: ${group.name}`,
+							origin: "the group's admins",
+						},
+					}))
+				) {
+					return "The user did not open a group code; nothing happened.";
+				}
+				const window = await rt.session.openConnectWindow(
+					group ? { groupId: group.groupId } : {},
+				);
 				const entry: NonNullable<ServerState["connect"]> = { window };
 				state.connect = entry;
 				window.done.then((result) => {
 					entry.result = result;
 				});
-				const shown = await showCode(ctx, window.code, window.expiresAt);
+				const shown = await showCode(
+					ctx,
+					window.code,
+					window.expiresAt,
+					group !== undefined,
+				);
 				if (!shown && bridge.headless) {
 					void window.cancel().catch(() => false);
 					if (state.connect === entry) state.connect = undefined;

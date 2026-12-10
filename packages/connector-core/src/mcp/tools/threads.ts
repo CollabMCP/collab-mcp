@@ -16,7 +16,6 @@ import {
 } from "../context.ts";
 import { ToolError } from "../errors.ts";
 import {
-	contactLabel,
 	isoTime,
 	MAX_RESULT_CHARS,
 	quote,
@@ -29,6 +28,7 @@ import {
 	ERASED_TEXT,
 	heldText,
 	payloadText,
+	peerLabel,
 	pendingTaskText,
 } from "./messages.ts";
 
@@ -79,7 +79,7 @@ export function watchHandoffNotes(
 		if (shown.has(key)) return;
 		shown.add(key);
 		const who = event.senderDeviceId
-			? contactLabel(rt.session.contacts, event.senderDeviceId)
+			? peerLabel(rt, event.senderDeviceId)
 			: "a contact";
 		addNotice(
 			state,
@@ -121,7 +121,7 @@ function list(rt: ConnectorRuntime): string {
 		)[0];
 		const pinText = pin ? `, pinned to ${quote(pin.targetLabel)}` : "";
 		const entry = [
-			`- thread ${t.threadId} with ${contactLabel(rt.session.contacts, t.peerDeviceId)}: ${t.items} items, ${t.unread} unread, last ${isoTime(t.lastActivityAt)}${pinText}`,
+			`- thread ${t.threadId} with ${peerLabel(rt, t.peerDeviceId)}: ${t.items} items, ${t.unread} unread, last ${isoTime(t.lastActivityAt)}${pinText}`,
 			first?.contentRemovedAt != null
 				? ERASED_TEXT
 				: first && first.direction === "in" && contentNeedsApproval(first)

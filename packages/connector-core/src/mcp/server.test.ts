@@ -90,7 +90,7 @@ async function deliver(
 }
 
 describe("tools", () => {
-	test("twelve tools with short descriptions and strict input schemas", async () => {
+	test("thirteen tools with short descriptions and strict input schemas", async () => {
 		const h = await harness();
 		const { tools } = await h.client.listTools();
 		expect(tools.map((t) => t.name).sort()).toEqual(
@@ -98,6 +98,7 @@ describe("tools", () => {
 				"account",
 				"connect",
 				"contacts",
+				"groups",
 				"inbox",
 				"open_task",
 				"policy",

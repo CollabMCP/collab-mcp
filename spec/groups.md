@@ -299,8 +299,10 @@ built from the creator's GroupInfo and every accepted commit.
 - Payload: a `GroupPayload` inside an MLS application message (the group is the MLS
   group): `message` (the sender's item id, thread id, optional reply, text, optional data,
   hints with a topic), `group_name`, `add_request`.
-- The agent sends with `send_message` and `to` naming the group (`group:Tech`, or the
-  group's name when no contact has it).
+- The agent sends with `send_message` and `to` naming the group explicitly (`group:Tech`
+  or the group id). A bare name never means a group: a group named like a person must
+  not receive what was meant for that person. Group names are chosen by admins and are
+  shown only as untrusted data, never in the core text of a tool result.
 - Received group items use the same inbox, dialogs and untrusted-data framing, with the
   sender label and the group.
 - **Policy per group**: `allow`, `ask` or `deny` for messages; default `ask`. An `allow`
