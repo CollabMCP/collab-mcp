@@ -231,6 +231,7 @@ this table. Rules:
 | `collab-mcp/v1/connect-challenge`   | `[label, serverId, nonce, deviceId, instanceId]`                                                         | `transport.md` section 3   |
 | `collab-mcp/v1/device-registration` | `[label, serverId, accountId, deviceId, encryptionPublicKey, displayName, supportedVersions, timestamp]` | `transport.md` section 6.1 |
 | `collab-mcp/v1/device-request`      | `[label, serverId, METHOD, path, timestamp, deviceId]`                                                   | `transport.md` section 6.2 |
+| `collab-mcp/v1/mls-binding`         | `[label, deviceId, signingPublicKey, encryptionPublicKey, mlsSignaturePublicKey, createdMs]`             | `groups.md`                |
 
 The labels are distinct CBOR text strings, so no two structures can share a signature
 input. `collab-mcp/v1/device-id` (`crypto.md` section 2) is a hash prefix, not a signing

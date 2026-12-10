@@ -204,6 +204,503 @@ export class DeviceKeysHandle {
 if (Symbol.dispose) DeviceKeysHandle.prototype[Symbol.dispose] = DeviceKeysHandle.prototype.free;
 
 /**
+ * A verified binding.
+ */
+export class MlsBinding {
+    static __wrap(ptr) {
+        const obj = Object.create(MlsBinding.prototype);
+        obj.__wbg_ptr = ptr;
+        MlsBindingFinalization.register(obj, obj.__wbg_ptr, obj);
+        return obj;
+    }
+    __destroy_into_raw() {
+        const ptr = this.__wbg_ptr;
+        this.__wbg_ptr = 0;
+        MlsBindingFinalization.unregister(this);
+        return ptr;
+    }
+    free() {
+        const ptr = this.__destroy_into_raw();
+        wasm.__wbg_mlsbinding_free(ptr, 0);
+    }
+    /**
+     * Creation time (Unix ms).
+     * @returns {number}
+     */
+    get createdMs() {
+        const ret = wasm.mlsbinding_createdMs(this.__wbg_ptr);
+        return ret;
+    }
+    /**
+     * Device id.
+     * @returns {string}
+     */
+    get deviceId() {
+        let deferred1_0;
+        let deferred1_1;
+        try {
+            const ret = wasm.mlsbinding_deviceId(this.__wbg_ptr);
+            deferred1_0 = ret[0];
+            deferred1_1 = ret[1];
+            return getStringFromWasm0(ret[0], ret[1]);
+        } finally {
+            wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
+        }
+    }
+    /**
+     * Device encryption key.
+     * @returns {Uint8Array}
+     */
+    get encryptionPublicKey() {
+        const ret = wasm.mlsbinding_encryptionPublicKey(this.__wbg_ptr);
+        var v1 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
+        return v1;
+    }
+    /**
+     * MLS signature key.
+     * @returns {Uint8Array}
+     */
+    get mlsSignaturePublicKey() {
+        const ret = wasm.mlsbinding_mlsSignaturePublicKey(this.__wbg_ptr);
+        var v1 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
+        return v1;
+    }
+    /**
+     * Device signing key.
+     * @returns {Uint8Array}
+     */
+    get signingPublicKey() {
+        const ret = wasm.mlsbinding_signingPublicKey(this.__wbg_ptr);
+        var v1 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
+        return v1;
+    }
+}
+if (Symbol.dispose) MlsBinding.prototype[Symbol.dispose] = MlsBinding.prototype.free;
+
+/**
+ * The output of a commit or a resync.
+ */
+export class MlsCommit {
+    static __wrap(ptr) {
+        const obj = Object.create(MlsCommit.prototype);
+        obj.__wbg_ptr = ptr;
+        MlsCommitFinalization.register(obj, obj.__wbg_ptr, obj);
+        return obj;
+    }
+    __destroy_into_raw() {
+        const ptr = this.__wbg_ptr;
+        this.__wbg_ptr = 0;
+        MlsCommitFinalization.unregister(this);
+        return ptr;
+    }
+    free() {
+        const ptr = this.__destroy_into_raw();
+        wasm.__wbg_mlscommit_free(ptr, 0);
+    }
+    /**
+     * Device ids added.
+     * @returns {string[]}
+     */
+    get added() {
+        const ret = wasm.mlscommit_added(this.__wbg_ptr);
+        var v1 = getArrayJsValueFromWasm0(ret[0], ret[1]);
+        wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
+        return v1;
+    }
+    /**
+     * The commit.
+     * @returns {Uint8Array}
+     */
+    get commit() {
+        const ret = wasm.mlscommit_commit(this.__wbg_ptr);
+        var v1 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
+        return v1;
+    }
+    /**
+     * The GroupInfo of the new epoch.
+     * @returns {Uint8Array}
+     */
+    get groupInfo() {
+        const ret = wasm.mlscommit_groupInfo(this.__wbg_ptr);
+        var v1 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
+        return v1;
+    }
+    /**
+     * The new state.
+     * @returns {Uint8Array}
+     */
+    get state() {
+        const ret = wasm.mlscommit_state(this.__wbg_ptr);
+        var v1 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
+        return v1;
+    }
+    /**
+     * The Welcome, if devices were added.
+     * @returns {Uint8Array | undefined}
+     */
+    get welcome() {
+        const ret = wasm.mlscommit_welcome(this.__wbg_ptr);
+        let v1;
+        if (ret[0] !== 0) {
+            v1 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
+            wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
+        }
+        return v1;
+    }
+}
+if (Symbol.dispose) MlsCommit.prototype[Symbol.dispose] = MlsCommit.prototype.free;
+
+/**
+ * The device's MLS identity (signature key and binding). Opaque; freed by `free()`.
+ */
+export class MlsIdentityHandle {
+    static __wrap(ptr) {
+        const obj = Object.create(MlsIdentityHandle.prototype);
+        obj.__wbg_ptr = ptr;
+        MlsIdentityHandleFinalization.register(obj, obj.__wbg_ptr, obj);
+        return obj;
+    }
+    __destroy_into_raw() {
+        const ptr = this.__wbg_ptr;
+        this.__wbg_ptr = 0;
+        MlsIdentityHandleFinalization.unregister(this);
+        return ptr;
+    }
+    free() {
+        const ptr = this.__destroy_into_raw();
+        wasm.__wbg_mlsidentityhandle_free(ptr, 0);
+    }
+    /**
+     * The signed binding.
+     * @returns {Uint8Array}
+     */
+    binding() {
+        const ret = wasm.mlsidentityhandle_binding(this.__wbg_ptr);
+        var v1 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
+        return v1;
+    }
+    /**
+     * The device id.
+     * @returns {string}
+     */
+    deviceId() {
+        let deferred1_0;
+        let deferred1_1;
+        try {
+            const ret = wasm.mlsidentityhandle_deviceId(this.__wbg_ptr);
+            deferred1_0 = ret[0];
+            deferred1_1 = ret[1];
+            return getStringFromWasm0(ret[0], ret[1]);
+        } finally {
+            wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
+        }
+    }
+}
+if (Symbol.dispose) MlsIdentityHandle.prototype[Symbol.dispose] = MlsIdentityHandle.prototype.free;
+
+/**
+ * What an incoming message was.
+ */
+export class MlsIncoming {
+    static __wrap(ptr) {
+        const obj = Object.create(MlsIncoming.prototype);
+        obj.__wbg_ptr = ptr;
+        MlsIncomingFinalization.register(obj, obj.__wbg_ptr, obj);
+        return obj;
+    }
+    __destroy_into_raw() {
+        const ptr = this.__wbg_ptr;
+        this.__wbg_ptr = 0;
+        MlsIncomingFinalization.unregister(this);
+        return ptr;
+    }
+    free() {
+        const ptr = this.__destroy_into_raw();
+        wasm.__wbg_mlsincoming_free(ptr, 0);
+    }
+    /**
+     * Devices added (commit).
+     * @returns {string[]}
+     */
+    get added() {
+        const ret = wasm.mlsincoming_added(this.__wbg_ptr);
+        var v1 = getArrayJsValueFromWasm0(ret[0], ret[1]);
+        wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
+        return v1;
+    }
+    /**
+     * Admin devices after the commit, when it changed them (commit).
+     * @returns {string[] | undefined}
+     */
+    get admins() {
+        const ret = wasm.mlsincoming_admins(this.__wbg_ptr);
+        let v1;
+        if (ret[0] !== 0) {
+            v1 = getArrayJsValueFromWasm0(ret[0], ret[1]);
+            wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
+        }
+        return v1;
+    }
+    /**
+     * Committing device (commit).
+     * @returns {string | undefined}
+     */
+    get committer() {
+        const ret = wasm.mlsincoming_committer(this.__wbg_ptr);
+        let v1;
+        if (ret[0] !== 0) {
+            v1 = getStringFromWasm0(ret[0], ret[1]);
+            wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
+        }
+        return v1;
+    }
+    /**
+     * Sender device id (application).
+     * @returns {string}
+     */
+    get deviceId() {
+        let deferred1_0;
+        let deferred1_1;
+        try {
+            const ret = wasm.mlsincoming_deviceId(this.__wbg_ptr);
+            deferred1_0 = ret[0];
+            deferred1_1 = ret[1];
+            return getStringFromWasm0(ret[0], ret[1]);
+        } finally {
+            wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
+        }
+    }
+    /**
+     * New epoch (commit).
+     * @returns {number}
+     */
+    get epoch() {
+        const ret = wasm.mlsincoming_epoch(this.__wbg_ptr);
+        return ret;
+    }
+    /**
+     * `application`, `commit` or `proposal`.
+     * @returns {string}
+     */
+    get kind() {
+        let deferred1_0;
+        let deferred1_1;
+        try {
+            const ret = wasm.mlsincoming_kind(this.__wbg_ptr);
+            deferred1_0 = ret[0];
+            deferred1_1 = ret[1];
+            return getStringFromWasm0(ret[0], ret[1]);
+        } finally {
+            wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
+        }
+    }
+    /**
+     * Sender person id (application); undefined for a device no longer in the group.
+     * @returns {Uint8Array | undefined}
+     */
+    get personId() {
+        const ret = wasm.mlsincoming_personId(this.__wbg_ptr);
+        let v1;
+        if (ret[0] !== 0) {
+            v1 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
+            wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
+        }
+        return v1;
+    }
+    /**
+     * Plaintext (application).
+     * @returns {Uint8Array}
+     */
+    get plaintext() {
+        const ret = wasm.mlsincoming_plaintext(this.__wbg_ptr);
+        var v1 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
+        return v1;
+    }
+    /**
+     * Whether this device was removed (commit).
+     * @returns {boolean}
+     */
+    get removedSelf() {
+        const ret = wasm.mlsincoming_removedSelf(this.__wbg_ptr);
+        return ret !== 0;
+    }
+    /**
+     * Devices removed (commit).
+     * @returns {string[]}
+     */
+    get removed() {
+        const ret = wasm.mlsincoming_removed(this.__wbg_ptr);
+        var v1 = getArrayJsValueFromWasm0(ret[0], ret[1]);
+        wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
+        return v1;
+    }
+    /**
+     * Sender leaf (application).
+     * @returns {number}
+     */
+    get sender() {
+        const ret = wasm.mlsincoming_sender(this.__wbg_ptr);
+        return ret >>> 0;
+    }
+    /**
+     * The new state.
+     * @returns {Uint8Array}
+     */
+    get state() {
+        const ret = wasm.mlsincoming_state(this.__wbg_ptr);
+        var v1 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
+        return v1;
+    }
+}
+if (Symbol.dispose) MlsIncoming.prototype[Symbol.dispose] = MlsIncoming.prototype.free;
+
+/**
+ * A key package and its pending-join state.
+ */
+export class MlsKeyPackage {
+    static __wrap(ptr) {
+        const obj = Object.create(MlsKeyPackage.prototype);
+        obj.__wbg_ptr = ptr;
+        MlsKeyPackageFinalization.register(obj, obj.__wbg_ptr, obj);
+        return obj;
+    }
+    __destroy_into_raw() {
+        const ptr = this.__wbg_ptr;
+        this.__wbg_ptr = 0;
+        MlsKeyPackageFinalization.unregister(this);
+        return ptr;
+    }
+    free() {
+        const ptr = this.__destroy_into_raw();
+        wasm.__wbg_mlskeypackage_free(ptr, 0);
+    }
+    /**
+     * The key package (`MlsMessage`).
+     * @returns {Uint8Array}
+     */
+    get keyPackage() {
+        const ret = wasm.mlskeypackage_keyPackage(this.__wbg_ptr);
+        var v1 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
+        return v1;
+    }
+    /**
+     * The pending-join state.
+     * @returns {Uint8Array}
+     */
+    get pending() {
+        const ret = wasm.mlskeypackage_pending(this.__wbg_ptr);
+        var v1 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
+        return v1;
+    }
+}
+if (Symbol.dispose) MlsKeyPackage.prototype[Symbol.dispose] = MlsKeyPackage.prototype.free;
+
+/**
+ * The relay's public state of a group.
+ */
+export class MlsPublic {
+    static __wrap(ptr) {
+        const obj = Object.create(MlsPublic.prototype);
+        obj.__wbg_ptr = ptr;
+        MlsPublicFinalization.register(obj, obj.__wbg_ptr, obj);
+        return obj;
+    }
+    __destroy_into_raw() {
+        const ptr = this.__wbg_ptr;
+        this.__wbg_ptr = 0;
+        MlsPublicFinalization.unregister(this);
+        return ptr;
+    }
+    free() {
+        const ptr = this.__destroy_into_raw();
+        wasm.__wbg_mlspublic_free(ptr, 0);
+    }
+    /**
+     * Device ids in the roster.
+     * @returns {string[]}
+     */
+    get devices() {
+        const ret = wasm.mlspublic_devices(this.__wbg_ptr);
+        var v1 = getArrayJsValueFromWasm0(ret[0], ret[1]);
+        wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
+        return v1;
+    }
+    /**
+     * The epoch.
+     * @returns {number}
+     */
+    get epoch() {
+        const ret = wasm.mlspublic_epoch(this.__wbg_ptr);
+        return ret;
+    }
+    /**
+     * The public state.
+     * @returns {Uint8Array}
+     */
+    get state() {
+        const ret = wasm.mlspublic_state(this.__wbg_ptr);
+        var v1 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
+        return v1;
+    }
+}
+if (Symbol.dispose) MlsPublic.prototype[Symbol.dispose] = MlsPublic.prototype.free;
+
+/**
+ * A new state with a message.
+ */
+export class MlsStateMessage {
+    static __wrap(ptr) {
+        const obj = Object.create(MlsStateMessage.prototype);
+        obj.__wbg_ptr = ptr;
+        MlsStateMessageFinalization.register(obj, obj.__wbg_ptr, obj);
+        return obj;
+    }
+    __destroy_into_raw() {
+        const ptr = this.__wbg_ptr;
+        this.__wbg_ptr = 0;
+        MlsStateMessageFinalization.unregister(this);
+        return ptr;
+    }
+    free() {
+        const ptr = this.__destroy_into_raw();
+        wasm.__wbg_mlsstatemessage_free(ptr, 0);
+    }
+    /**
+     * The message.
+     * @returns {Uint8Array}
+     */
+    get message() {
+        const ret = wasm.mlsstatemessage_message(this.__wbg_ptr);
+        var v1 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
+        return v1;
+    }
+    /**
+     * The new state.
+     * @returns {Uint8Array}
+     */
+    get state() {
+        const ret = wasm.mlsstatemessage_state(this.__wbg_ptr);
+        var v1 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
+        return v1;
+    }
+}
+if (Symbol.dispose) MlsStateMessage.prototype[Symbol.dispose] = MlsStateMessage.prototype.free;
+
+/**
  * See [`crate::pake::connect_secret_to_password`].
  * @param {string} digits
  * @returns {Uint8Array}
@@ -345,6 +842,633 @@ export function deviceIdFromSigningKey(signing_public_key) {
 export function generateDeviceKeys() {
     const ret = wasm.generateDeviceKeys();
     return DeviceKeysHandle.__wrap(ret);
+}
+
+/**
+ * Drops the pending commit.
+ * @param {Uint8Array | number[]} state
+ * @param {Uint8Array | number[]} mls_key
+ * @param {Uint8Array | number[]} group_id
+ * @returns {Uint8Array}
+ */
+export function mlsClearPending(state, mls_key, group_id) {
+    let ptr0, len0, ptr1, len1, ptr2, len2;
+    try {
+        ptr0 = passArray8ToWasm0(state, wasm.__wbindgen_malloc);
+        len0 = WASM_VECTOR_LEN;
+        ptr1 = passArray8ToWasm0(mls_key, wasm.__wbindgen_malloc);
+        len1 = WASM_VECTOR_LEN;
+        ptr2 = passArray8ToWasm0(group_id, wasm.__wbindgen_malloc);
+        len2 = WASM_VECTOR_LEN;
+    } catch (e) {
+        if (ptr2) { wasm.__wbindgen_free(ptr2, len2 * 1, 1); }
+        if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
+        if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
+        throw e;
+    }
+    const ret = wasm.mlsClearPending(ptr0, len0, ptr1, len1, ptr2, len2);
+    if (ret[3]) {
+        throw takeFromExternrefTable0(ret[2]);
+    }
+    var v4 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
+    wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
+    return v4;
+}
+
+/**
+ * Builds and checks a commit (pending until merged).
+ * @param {Uint8Array | number[]} state
+ * @param {MlsIdentityHandle} identity
+ * @param {Uint8Array | number[]} mls_key
+ * @param {Uint8Array | number[]} group_id
+ * @param {Uint8Array | number[]} adds
+ * @param {Uint32Array | number[]} removes
+ * @param {string[] | null | undefined} admins
+ * @param {string[]} revoked
+ * @returns {MlsCommit}
+ */
+export function mlsCommit(state, identity, mls_key, group_id, adds, removes, admins, revoked) {
+    _assertClass(identity, MlsIdentityHandle);
+    let ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3, ptr4, len4, ptr5, len5, ptr6, len6;
+    try {
+        ptr0 = passArray8ToWasm0(state, wasm.__wbindgen_malloc);
+        len0 = WASM_VECTOR_LEN;
+        ptr1 = passArray8ToWasm0(mls_key, wasm.__wbindgen_malloc);
+        len1 = WASM_VECTOR_LEN;
+        ptr2 = passArray8ToWasm0(group_id, wasm.__wbindgen_malloc);
+        len2 = WASM_VECTOR_LEN;
+        ptr3 = passArray8ToWasm0(adds, wasm.__wbindgen_malloc);
+        len3 = WASM_VECTOR_LEN;
+        ptr4 = passArray32ToWasm0(removes, wasm.__wbindgen_malloc);
+        len4 = WASM_VECTOR_LEN;
+        ptr5 = isLikeNone(admins) ? 0 : passArrayJsValueToWasm0(admins, wasm.__wbindgen_malloc);
+        len5 = WASM_VECTOR_LEN;
+        ptr6 = passArrayJsValueToWasm0(revoked, wasm.__wbindgen_malloc);
+        len6 = WASM_VECTOR_LEN;
+    } catch (e) {
+        if (ptr6) { wasm.__externref_drop_slice(ptr6, len6); wasm.__wbindgen_free(ptr6, len6 * 4, 4); }
+        if (ptr5) { wasm.__externref_drop_slice(ptr5, len5); wasm.__wbindgen_free(ptr5, len5 * 4, 4); }
+        if (ptr4) { wasm.__wbindgen_free(ptr4, len4 * 4, 4); }
+        if (ptr3) { wasm.__wbindgen_free(ptr3, len3 * 1, 1); }
+        if (ptr2) { wasm.__wbindgen_free(ptr2, len2 * 1, 1); }
+        if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
+        if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
+        throw e;
+    }
+    const ret = wasm.mlsCommit(ptr0, len0, identity.__wbg_ptr, ptr1, len1, ptr2, len2, ptr3, len3, ptr4, len4, ptr5, len5, ptr6, len6);
+    if (ret[2]) {
+        throw takeFromExternrefTable0(ret[1]);
+    }
+    return MlsCommit.__wrap(ret[0]);
+}
+
+/**
+ * Creates a group; returns its state.
+ * @param {MlsIdentityHandle} identity
+ * @param {Uint8Array | number[]} mls_key
+ * @param {Uint8Array | number[]} group_id
+ * @param {Uint8Array | number[]} person
+ * @returns {Uint8Array}
+ */
+export function mlsCreateGroup(identity, mls_key, group_id, person) {
+    _assertClass(identity, MlsIdentityHandle);
+    let ptr0, len0, ptr1, len1, ptr2, len2;
+    try {
+        ptr0 = passArray8ToWasm0(mls_key, wasm.__wbindgen_malloc);
+        len0 = WASM_VECTOR_LEN;
+        ptr1 = passArray8ToWasm0(group_id, wasm.__wbindgen_malloc);
+        len1 = WASM_VECTOR_LEN;
+        ptr2 = passArray8ToWasm0(person, wasm.__wbindgen_malloc);
+        len2 = WASM_VECTOR_LEN;
+    } catch (e) {
+        if (ptr2) { wasm.__wbindgen_free(ptr2, len2 * 1, 1); }
+        if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
+        if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
+        throw e;
+    }
+    const ret = wasm.mlsCreateGroup(identity.__wbg_ptr, ptr0, len0, ptr1, len1, ptr2, len2);
+    if (ret[3]) {
+        throw takeFromExternrefTable0(ret[2]);
+    }
+    var v4 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
+    wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
+    return v4;
+}
+
+/**
+ * A fresh key package for one join.
+ * @param {MlsIdentityHandle} identity
+ * @param {Uint8Array | number[]} mls_key
+ * @param {Uint8Array | number[]} pending_id
+ * @param {Uint8Array | number[]} person
+ * @param {string} added_by
+ * @returns {MlsKeyPackage}
+ */
+export function mlsCreateKeyPackage(identity, mls_key, pending_id, person, added_by) {
+    _assertClass(identity, MlsIdentityHandle);
+    let ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3;
+    try {
+        ptr0 = passArray8ToWasm0(mls_key, wasm.__wbindgen_malloc);
+        len0 = WASM_VECTOR_LEN;
+        ptr1 = passArray8ToWasm0(pending_id, wasm.__wbindgen_malloc);
+        len1 = WASM_VECTOR_LEN;
+        ptr2 = passArray8ToWasm0(person, wasm.__wbindgen_malloc);
+        len2 = WASM_VECTOR_LEN;
+        ptr3 = passStringToWasm0(added_by, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        len3 = WASM_VECTOR_LEN;
+    } catch (e) {
+        if (ptr3) { wasm.__wbindgen_free(ptr3, len3 * 1, 1); }
+        if (ptr2) { wasm.__wbindgen_free(ptr2, len2 * 1, 1); }
+        if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
+        if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
+        throw e;
+    }
+    const ret = wasm.mlsCreateKeyPackage(identity.__wbg_ptr, ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3);
+    if (ret[2]) {
+        throw takeFromExternrefTable0(ret[1]);
+    }
+    return MlsKeyPackage.__wrap(ret[0]);
+}
+
+/**
+ * Encrypts an application message.
+ * @param {Uint8Array | number[]} state
+ * @param {MlsIdentityHandle} identity
+ * @param {Uint8Array | number[]} mls_key
+ * @param {Uint8Array | number[]} group_id
+ * @param {Uint8Array | number[]} plaintext
+ * @returns {MlsStateMessage}
+ */
+export function mlsEncrypt(state, identity, mls_key, group_id, plaintext) {
+    _assertClass(identity, MlsIdentityHandle);
+    let ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3;
+    try {
+        ptr0 = passArray8ToWasm0(state, wasm.__wbindgen_malloc);
+        len0 = WASM_VECTOR_LEN;
+        ptr1 = passArray8ToWasm0(mls_key, wasm.__wbindgen_malloc);
+        len1 = WASM_VECTOR_LEN;
+        ptr2 = passArray8ToWasm0(group_id, wasm.__wbindgen_malloc);
+        len2 = WASM_VECTOR_LEN;
+        ptr3 = passArray8ToWasm0(plaintext, wasm.__wbindgen_malloc);
+        len3 = WASM_VECTOR_LEN;
+    } catch (e) {
+        if (ptr3) { wasm.__wbindgen_free(ptr3, len3 * 1, 1); }
+        if (ptr2) { wasm.__wbindgen_free(ptr2, len2 * 1, 1); }
+        if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
+        if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
+        throw e;
+    }
+    const ret = wasm.mlsEncrypt(ptr0, len0, identity.__wbg_ptr, ptr1, len1, ptr2, len2, ptr3, len3);
+    if (ret[2]) {
+        throw takeFromExternrefTable0(ret[1]);
+    }
+    return MlsStateMessage.__wrap(ret[0]);
+}
+
+/**
+ * The GroupInfo of the current epoch.
+ * @param {Uint8Array | number[]} state
+ * @param {MlsIdentityHandle} identity
+ * @param {Uint8Array | number[]} mls_key
+ * @param {Uint8Array | number[]} group_id
+ * @returns {Uint8Array}
+ */
+export function mlsGroupInfo(state, identity, mls_key, group_id) {
+    _assertClass(identity, MlsIdentityHandle);
+    let ptr0, len0, ptr1, len1, ptr2, len2;
+    try {
+        ptr0 = passArray8ToWasm0(state, wasm.__wbindgen_malloc);
+        len0 = WASM_VECTOR_LEN;
+        ptr1 = passArray8ToWasm0(mls_key, wasm.__wbindgen_malloc);
+        len1 = WASM_VECTOR_LEN;
+        ptr2 = passArray8ToWasm0(group_id, wasm.__wbindgen_malloc);
+        len2 = WASM_VECTOR_LEN;
+    } catch (e) {
+        if (ptr2) { wasm.__wbindgen_free(ptr2, len2 * 1, 1); }
+        if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
+        if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
+        throw e;
+    }
+    const ret = wasm.mlsGroupInfo(ptr0, len0, identity.__wbg_ptr, ptr1, len1, ptr2, len2);
+    if (ret[3]) {
+        throw takeFromExternrefTable0(ret[2]);
+    }
+    var v4 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
+    wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
+    return v4;
+}
+
+/**
+ * A new MLS identity of `keys`.
+ * @param {DeviceKeysHandle} keys
+ * @param {number} created_ms
+ * @returns {MlsIdentityHandle}
+ */
+export function mlsIdentityGenerate(keys, created_ms) {
+    _assertClass(keys, DeviceKeysHandle);
+    const ret = wasm.mlsIdentityGenerate(keys.__wbg_ptr, created_ms);
+    if (ret[2]) {
+        throw takeFromExternrefTable0(ret[1]);
+    }
+    return MlsIdentityHandle.__wrap(ret[0]);
+}
+
+/**
+ * Decrypts an identity of `keys`.
+ * @param {Uint8Array | number[]} blob
+ * @param {Uint8Array | number[]} mls_key
+ * @param {DeviceKeysHandle} keys
+ * @returns {MlsIdentityHandle}
+ */
+export function mlsIdentityUnwrap(blob, mls_key, keys) {
+    _assertClass(keys, DeviceKeysHandle);
+    let ptr0, len0, ptr1, len1;
+    try {
+        ptr0 = passArray8ToWasm0(blob, wasm.__wbindgen_malloc);
+        len0 = WASM_VECTOR_LEN;
+        ptr1 = passArray8ToWasm0(mls_key, wasm.__wbindgen_malloc);
+        len1 = WASM_VECTOR_LEN;
+    } catch (e) {
+        if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
+        if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
+        throw e;
+    }
+    const ret = wasm.mlsIdentityUnwrap(ptr0, len0, ptr1, len1, keys.__wbg_ptr);
+    if (ret[2]) {
+        throw takeFromExternrefTable0(ret[1]);
+    }
+    return MlsIdentityHandle.__wrap(ret[0]);
+}
+
+/**
+ * Encrypts an identity under the MLS key.
+ * @param {MlsIdentityHandle} identity
+ * @param {Uint8Array | number[]} mls_key
+ * @returns {Uint8Array}
+ */
+export function mlsIdentityWrap(identity, mls_key) {
+    _assertClass(identity, MlsIdentityHandle);
+    const ptr0 = passArray8ToWasm0(mls_key, wasm.__wbindgen_malloc);
+    const len0 = WASM_VECTOR_LEN;
+    const ret = wasm.mlsIdentityWrap(identity.__wbg_ptr, ptr0, len0);
+    if (ret[3]) {
+        throw takeFromExternrefTable0(ret[2]);
+    }
+    var v2 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
+    wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
+    return v2;
+}
+
+/**
+ * Joins from a Welcome.
+ * @param {Uint8Array | number[]} pending
+ * @param {Uint8Array | number[]} mls_key
+ * @param {Uint8Array | number[]} pending_id
+ * @param {Uint8Array | number[]} welcome
+ * @param {Uint8Array | number[]} group_id
+ * @param {string} inviter
+ * @returns {Uint8Array}
+ */
+export function mlsJoinFromWelcome(pending, mls_key, pending_id, welcome, group_id, inviter) {
+    let ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3, ptr4, len4, ptr5, len5;
+    try {
+        ptr0 = passArray8ToWasm0(pending, wasm.__wbindgen_malloc);
+        len0 = WASM_VECTOR_LEN;
+        ptr1 = passArray8ToWasm0(mls_key, wasm.__wbindgen_malloc);
+        len1 = WASM_VECTOR_LEN;
+        ptr2 = passArray8ToWasm0(pending_id, wasm.__wbindgen_malloc);
+        len2 = WASM_VECTOR_LEN;
+        ptr3 = passArray8ToWasm0(welcome, wasm.__wbindgen_malloc);
+        len3 = WASM_VECTOR_LEN;
+        ptr4 = passArray8ToWasm0(group_id, wasm.__wbindgen_malloc);
+        len4 = WASM_VECTOR_LEN;
+        ptr5 = passStringToWasm0(inviter, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        len5 = WASM_VECTOR_LEN;
+    } catch (e) {
+        if (ptr5) { wasm.__wbindgen_free(ptr5, len5 * 1, 1); }
+        if (ptr4) { wasm.__wbindgen_free(ptr4, len4 * 1, 1); }
+        if (ptr3) { wasm.__wbindgen_free(ptr3, len3 * 1, 1); }
+        if (ptr2) { wasm.__wbindgen_free(ptr2, len2 * 1, 1); }
+        if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
+        if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
+        throw e;
+    }
+    const ret = wasm.mlsJoinFromWelcome(ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3, ptr4, len4, ptr5, len5);
+    if (ret[3]) {
+        throw takeFromExternrefTable0(ret[2]);
+    }
+    var v7 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
+    wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
+    return v7;
+}
+
+/**
+ * The members as JSON: `{"epoch": n, "members": [{"index", "deviceId", "personId"
+ * (hex), "addedBy", "admin"}]}`. Values are ids and hex only.
+ * @param {Uint8Array | number[]} state
+ * @param {Uint8Array | number[]} mls_key
+ * @param {Uint8Array | number[]} group_id
+ * @returns {string}
+ */
+export function mlsMembers(state, mls_key, group_id) {
+    let deferred5_0;
+    let deferred5_1;
+    try {
+        let ptr0, len0, ptr1, len1, ptr2, len2;
+        try {
+            ptr0 = passArray8ToWasm0(state, wasm.__wbindgen_malloc);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passArray8ToWasm0(mls_key, wasm.__wbindgen_malloc);
+            len1 = WASM_VECTOR_LEN;
+            ptr2 = passArray8ToWasm0(group_id, wasm.__wbindgen_malloc);
+            len2 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr2) { wasm.__wbindgen_free(ptr2, len2 * 1, 1); }
+            if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
+            throw e;
+        }
+        const ret = wasm.mlsMembers(ptr0, len0, ptr1, len1, ptr2, len2);
+        var ptr4 = ret[0];
+        var len4 = ret[1];
+        if (ret[3]) {
+            ptr4 = 0; len4 = 0;
+            throw takeFromExternrefTable0(ret[2]);
+        }
+        deferred5_0 = ptr4;
+        deferred5_1 = len4;
+        return getStringFromWasm0(ptr4, len4);
+    } finally {
+        wasm.__wbindgen_free(deferred5_0, deferred5_1, 1);
+    }
+}
+
+/**
+ * Merges the pending commit.
+ * @param {Uint8Array | number[]} state
+ * @param {Uint8Array | number[]} mls_key
+ * @param {Uint8Array | number[]} group_id
+ * @returns {Uint8Array}
+ */
+export function mlsMergePending(state, mls_key, group_id) {
+    let ptr0, len0, ptr1, len1, ptr2, len2;
+    try {
+        ptr0 = passArray8ToWasm0(state, wasm.__wbindgen_malloc);
+        len0 = WASM_VECTOR_LEN;
+        ptr1 = passArray8ToWasm0(mls_key, wasm.__wbindgen_malloc);
+        len1 = WASM_VECTOR_LEN;
+        ptr2 = passArray8ToWasm0(group_id, wasm.__wbindgen_malloc);
+        len2 = WASM_VECTOR_LEN;
+    } catch (e) {
+        if (ptr2) { wasm.__wbindgen_free(ptr2, len2 * 1, 1); }
+        if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
+        if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
+        throw e;
+    }
+    const ret = wasm.mlsMergePending(ptr0, len0, ptr1, len1, ptr2, len2);
+    if (ret[3]) {
+        throw takeFromExternrefTable0(ret[2]);
+    }
+    var v4 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
+    wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
+    return v4;
+}
+
+/**
+ * Processes an incoming message.
+ * @param {Uint8Array | number[]} state
+ * @param {Uint8Array | number[]} mls_key
+ * @param {Uint8Array | number[]} group_id
+ * @param {Uint8Array | number[]} message
+ * @param {string[]} revoked
+ * @returns {MlsIncoming}
+ */
+export function mlsProcess(state, mls_key, group_id, message, revoked) {
+    let ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3, ptr4, len4;
+    try {
+        ptr0 = passArray8ToWasm0(state, wasm.__wbindgen_malloc);
+        len0 = WASM_VECTOR_LEN;
+        ptr1 = passArray8ToWasm0(mls_key, wasm.__wbindgen_malloc);
+        len1 = WASM_VECTOR_LEN;
+        ptr2 = passArray8ToWasm0(group_id, wasm.__wbindgen_malloc);
+        len2 = WASM_VECTOR_LEN;
+        ptr3 = passArray8ToWasm0(message, wasm.__wbindgen_malloc);
+        len3 = WASM_VECTOR_LEN;
+        ptr4 = passArrayJsValueToWasm0(revoked, wasm.__wbindgen_malloc);
+        len4 = WASM_VECTOR_LEN;
+    } catch (e) {
+        if (ptr4) { wasm.__externref_drop_slice(ptr4, len4); wasm.__wbindgen_free(ptr4, len4 * 4, 4); }
+        if (ptr3) { wasm.__wbindgen_free(ptr3, len3 * 1, 1); }
+        if (ptr2) { wasm.__wbindgen_free(ptr2, len2 * 1, 1); }
+        if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
+        if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
+        throw e;
+    }
+    const ret = wasm.mlsProcess(ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3, ptr4, len4);
+    if (ret[2]) {
+        throw takeFromExternrefTable0(ret[1]);
+    }
+    return MlsIncoming.__wrap(ret[0]);
+}
+
+/**
+ * Relay: checks a GroupInfo against the public state.
+ * @param {Uint8Array | number[]} state
+ * @param {Uint8Array | number[]} group_id
+ * @param {Uint8Array | number[]} group_info
+ */
+export function mlsPublicCheckGroupInfo(state, group_id, group_info) {
+    let ptr0, len0, ptr1, len1, ptr2, len2;
+    try {
+        ptr0 = passArray8ToWasm0(state, wasm.__wbindgen_malloc);
+        len0 = WASM_VECTOR_LEN;
+        ptr1 = passArray8ToWasm0(group_id, wasm.__wbindgen_malloc);
+        len1 = WASM_VECTOR_LEN;
+        ptr2 = passArray8ToWasm0(group_info, wasm.__wbindgen_malloc);
+        len2 = WASM_VECTOR_LEN;
+    } catch (e) {
+        if (ptr2) { wasm.__wbindgen_free(ptr2, len2 * 1, 1); }
+        if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
+        if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
+        throw e;
+    }
+    const ret = wasm.mlsPublicCheckGroupInfo(ptr0, len0, ptr1, len1, ptr2, len2);
+    if (ret[1]) {
+        throw takeFromExternrefTable0(ret[0]);
+    }
+}
+
+/**
+ * Relay: checks and applies a commit.
+ * @param {Uint8Array | number[]} state
+ * @param {Uint8Array | number[]} group_id
+ * @param {Uint8Array | number[]} commit
+ * @param {string[]} revoked
+ * @returns {MlsPublic}
+ */
+export function mlsPublicCommit(state, group_id, commit, revoked) {
+    let ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3;
+    try {
+        ptr0 = passArray8ToWasm0(state, wasm.__wbindgen_malloc);
+        len0 = WASM_VECTOR_LEN;
+        ptr1 = passArray8ToWasm0(group_id, wasm.__wbindgen_malloc);
+        len1 = WASM_VECTOR_LEN;
+        ptr2 = passArray8ToWasm0(commit, wasm.__wbindgen_malloc);
+        len2 = WASM_VECTOR_LEN;
+        ptr3 = passArrayJsValueToWasm0(revoked, wasm.__wbindgen_malloc);
+        len3 = WASM_VECTOR_LEN;
+    } catch (e) {
+        if (ptr3) { wasm.__externref_drop_slice(ptr3, len3); wasm.__wbindgen_free(ptr3, len3 * 4, 4); }
+        if (ptr2) { wasm.__wbindgen_free(ptr2, len2 * 1, 1); }
+        if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
+        if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
+        throw e;
+    }
+    const ret = wasm.mlsPublicCommit(ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3);
+    if (ret[2]) {
+        throw takeFromExternrefTable0(ret[1]);
+    }
+    return MlsPublic.__wrap(ret[0]);
+}
+
+/**
+ * Relay: starts tracking a group from its creator's GroupInfo.
+ * @param {Uint8Array | number[]} group_id
+ * @param {Uint8Array | number[]} group_info
+ * @returns {MlsPublic}
+ */
+export function mlsPublicCreate(group_id, group_info) {
+    let ptr0, len0, ptr1, len1;
+    try {
+        ptr0 = passArray8ToWasm0(group_id, wasm.__wbindgen_malloc);
+        len0 = WASM_VECTOR_LEN;
+        ptr1 = passArray8ToWasm0(group_info, wasm.__wbindgen_malloc);
+        len1 = WASM_VECTOR_LEN;
+    } catch (e) {
+        if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
+        if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
+        throw e;
+    }
+    const ret = wasm.mlsPublicCreate(ptr0, len0, ptr1, len1);
+    if (ret[2]) {
+        throw takeFromExternrefTable0(ret[1]);
+    }
+    return MlsPublic.__wrap(ret[0]);
+}
+
+/**
+ * Relay: stores a self-removal proposal.
+ * @param {Uint8Array | number[]} state
+ * @param {Uint8Array | number[]} group_id
+ * @param {Uint8Array | number[]} proposal
+ * @returns {Uint8Array}
+ */
+export function mlsPublicProposal(state, group_id, proposal) {
+    let ptr0, len0, ptr1, len1, ptr2, len2;
+    try {
+        ptr0 = passArray8ToWasm0(state, wasm.__wbindgen_malloc);
+        len0 = WASM_VECTOR_LEN;
+        ptr1 = passArray8ToWasm0(group_id, wasm.__wbindgen_malloc);
+        len1 = WASM_VECTOR_LEN;
+        ptr2 = passArray8ToWasm0(proposal, wasm.__wbindgen_malloc);
+        len2 = WASM_VECTOR_LEN;
+    } catch (e) {
+        if (ptr2) { wasm.__wbindgen_free(ptr2, len2 * 1, 1); }
+        if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
+        if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
+        throw e;
+    }
+    const ret = wasm.mlsPublicProposal(ptr0, len0, ptr1, len1, ptr2, len2);
+    if (ret[3]) {
+        throw takeFromExternrefTable0(ret[2]);
+    }
+    var v4 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
+    wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
+    return v4;
+}
+
+/**
+ * Resyncs from a GroupInfo (the returned state has the commit merged).
+ * @param {MlsIdentityHandle} identity
+ * @param {Uint8Array | number[]} mls_key
+ * @param {Uint8Array | number[]} group_id
+ * @param {Uint8Array | number[]} group_info
+ * @param {Uint8Array | number[]} person
+ * @param {string} added_by
+ * @param {number} min_epoch
+ * @returns {MlsCommit}
+ */
+export function mlsResync(identity, mls_key, group_id, group_info, person, added_by, min_epoch) {
+    _assertClass(identity, MlsIdentityHandle);
+    const val6 = +min_epoch;
+    let ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3, ptr4, len4;
+    try {
+        ptr0 = passArray8ToWasm0(mls_key, wasm.__wbindgen_malloc);
+        len0 = WASM_VECTOR_LEN;
+        ptr1 = passArray8ToWasm0(group_id, wasm.__wbindgen_malloc);
+        len1 = WASM_VECTOR_LEN;
+        ptr2 = passArray8ToWasm0(group_info, wasm.__wbindgen_malloc);
+        len2 = WASM_VECTOR_LEN;
+        ptr3 = passArray8ToWasm0(person, wasm.__wbindgen_malloc);
+        len3 = WASM_VECTOR_LEN;
+        ptr4 = passStringToWasm0(added_by, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        len4 = WASM_VECTOR_LEN;
+    } catch (e) {
+        if (ptr4) { wasm.__wbindgen_free(ptr4, len4 * 1, 1); }
+        if (ptr3) { wasm.__wbindgen_free(ptr3, len3 * 1, 1); }
+        if (ptr2) { wasm.__wbindgen_free(ptr2, len2 * 1, 1); }
+        if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
+        if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
+        throw e;
+    }
+    const ret = wasm.mlsResync(identity.__wbg_ptr, ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3, ptr4, len4, val6);
+    if (ret[2]) {
+        throw takeFromExternrefTable0(ret[1]);
+    }
+    return MlsCommit.__wrap(ret[0]);
+}
+
+/**
+ * Proposes to leave.
+ * @param {Uint8Array | number[]} state
+ * @param {MlsIdentityHandle} identity
+ * @param {Uint8Array | number[]} mls_key
+ * @param {Uint8Array | number[]} group_id
+ * @returns {MlsStateMessage}
+ */
+export function mlsSelfRemove(state, identity, mls_key, group_id) {
+    _assertClass(identity, MlsIdentityHandle);
+    let ptr0, len0, ptr1, len1, ptr2, len2;
+    try {
+        ptr0 = passArray8ToWasm0(state, wasm.__wbindgen_malloc);
+        len0 = WASM_VECTOR_LEN;
+        ptr1 = passArray8ToWasm0(mls_key, wasm.__wbindgen_malloc);
+        len1 = WASM_VECTOR_LEN;
+        ptr2 = passArray8ToWasm0(group_id, wasm.__wbindgen_malloc);
+        len2 = WASM_VECTOR_LEN;
+    } catch (e) {
+        if (ptr2) { wasm.__wbindgen_free(ptr2, len2 * 1, 1); }
+        if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
+        if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
+        throw e;
+    }
+    const ret = wasm.mlsSelfRemove(ptr0, len0, identity.__wbg_ptr, ptr1, len1, ptr2, len2);
+    if (ret[2]) {
+        throw takeFromExternrefTable0(ret[1]);
+    }
+    return MlsStateMessage.__wrap(ret[0]);
+}
+
+/**
+ * Verifies a binding; `undefined` when invalid.
+ * @param {Uint8Array | number[]} signed
+ * @returns {MlsBinding | undefined}
+ */
+export function mlsVerifyBinding(signed) {
+    const ptr0 = passArray8ToWasm0(signed, wasm.__wbindgen_malloc);
+    const len0 = WASM_VECTOR_LEN;
+    const ret = wasm.mlsVerifyBinding(ptr0, len0);
+    return ret === 0 ? undefined : MlsBinding.__wrap(ret);
 }
 
 /**
@@ -765,12 +1889,24 @@ export function wrapDeviceKeys(keys, wrapping_key) {
 function __wbg_get_imports() {
     const import0 = {
         __proto__: null,
+        __wbg___wbindgen_string_get_7ce8eee7fd327545: function(arg0, arg1) {
+            const obj = arg1;
+            const ret = typeof(obj) === 'string' ? obj : undefined;
+            var ptr1 = isLikeNone(ret) ? 0 : passStringToWasm0(ret, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            var len1 = WASM_VECTOR_LEN;
+            getDataViewMemory0().setInt32((arg0 >>> 0) + 4 * 1, len1, true);
+            getDataViewMemory0().setInt32((arg0 >>> 0) + 4 * 0, ptr1, true);
+        },
         __wbg___wbindgen_throw_4c88d8bf264fd984: function(arg0, arg1) {
             throw new Error(getStringFromWasm0(arg0, arg1));
         },
         __wbg_getRandomValues_8b6f1f663e6f188d: function() { return handleError(function (arg0, arg1) {
             globalThis.crypto.getRandomValues(getArrayU8FromWasm0(arg0, arg1));
         }, arguments); },
+        __wbg_now_463ac581d2fc7ea3: function() {
+            const ret = Date.now();
+            return ret;
+        },
         __wbindgen_generic_0000000000000001: function(arg0, arg1) {
             // Cast intrinsic for `Ref(String) -> Externref`.
             const ret = getStringFromWasm0(arg0, arg1);
@@ -800,6 +1936,27 @@ const CpaceResponderHandleFinalization = (typeof FinalizationRegistry === 'undef
 const DeviceKeysHandleFinalization = (typeof FinalizationRegistry === 'undefined')
     ? { register: () => {}, unregister: () => {} }
     : new FinalizationRegistry(ptr => wasm.__wbg_devicekeyshandle_free(ptr, 1));
+const MlsBindingFinalization = (typeof FinalizationRegistry === 'undefined')
+    ? { register: () => {}, unregister: () => {} }
+    : new FinalizationRegistry(ptr => wasm.__wbg_mlsbinding_free(ptr, 1));
+const MlsCommitFinalization = (typeof FinalizationRegistry === 'undefined')
+    ? { register: () => {}, unregister: () => {} }
+    : new FinalizationRegistry(ptr => wasm.__wbg_mlscommit_free(ptr, 1));
+const MlsIdentityHandleFinalization = (typeof FinalizationRegistry === 'undefined')
+    ? { register: () => {}, unregister: () => {} }
+    : new FinalizationRegistry(ptr => wasm.__wbg_mlsidentityhandle_free(ptr, 1));
+const MlsIncomingFinalization = (typeof FinalizationRegistry === 'undefined')
+    ? { register: () => {}, unregister: () => {} }
+    : new FinalizationRegistry(ptr => wasm.__wbg_mlsincoming_free(ptr, 1));
+const MlsKeyPackageFinalization = (typeof FinalizationRegistry === 'undefined')
+    ? { register: () => {}, unregister: () => {} }
+    : new FinalizationRegistry(ptr => wasm.__wbg_mlskeypackage_free(ptr, 1));
+const MlsPublicFinalization = (typeof FinalizationRegistry === 'undefined')
+    ? { register: () => {}, unregister: () => {} }
+    : new FinalizationRegistry(ptr => wasm.__wbg_mlspublic_free(ptr, 1));
+const MlsStateMessageFinalization = (typeof FinalizationRegistry === 'undefined')
+    ? { register: () => {}, unregister: () => {} }
+    : new FinalizationRegistry(ptr => wasm.__wbg_mlsstatemessage_free(ptr, 1));
 
 function addToExternrefTable0(obj) {
     const idx = wasm.__externref_table_alloc();
@@ -813,14 +1970,41 @@ function _assertClass(instance, klass) {
     }
 }
 
+function getArrayJsValueFromWasm0(ptr, len) {
+    ptr = ptr >>> 0;
+    const mem = getDataViewMemory0();
+    const result = [];
+    for (let i = ptr; i < ptr + 4 * len; i += 4) {
+        result.push(wasm.__wbindgen_externrefs.get(mem.getUint32(i, true)));
+    }
+    wasm.__externref_drop_slice(ptr, len);
+    return result;
+}
+
 function getArrayU8FromWasm0(ptr, len) {
     ptr = ptr >>> 0;
     return getUint8ArrayMemory0().subarray(ptr / 1, ptr / 1 + len);
 }
 
+let cachedDataViewMemory0 = null;
+function getDataViewMemory0() {
+    if (cachedDataViewMemory0 === null || cachedDataViewMemory0.buffer.detached === true || (cachedDataViewMemory0.buffer.detached === undefined && cachedDataViewMemory0.buffer !== wasm.memory.buffer)) {
+        cachedDataViewMemory0 = new DataView(wasm.memory.buffer);
+    }
+    return cachedDataViewMemory0;
+}
+
 function getStringFromWasm0(ptr, len) {
     ptr = ptr >>> 0;
     return decodeText(getUint8ArrayMemory0().subarray(ptr, ptr + len));
+}
+
+let cachedUint32ArrayMemory0 = null;
+function getUint32ArrayMemory0() {
+    if (cachedUint32ArrayMemory0 === null || cachedUint32ArrayMemory0.byteLength === 0) {
+        cachedUint32ArrayMemory0 = new Uint32Array(wasm.memory.buffer);
+    }
+    return cachedUint32ArrayMemory0;
 }
 
 let cachedUint8ArrayMemory0 = null;
@@ -840,10 +2024,31 @@ function handleError(f, args) {
     }
 }
 
+function isLikeNone(x) {
+    return x === undefined || x === null;
+}
+
+function passArray32ToWasm0(arg, malloc) {
+    const ptr = malloc(arg.length * 4, 4) >>> 0;
+    getUint32ArrayMemory0().set(arg, ptr / 4);
+    WASM_VECTOR_LEN = arg.length;
+    return ptr;
+}
+
 function passArray8ToWasm0(arg, malloc) {
     const ptr = malloc(arg.length * 1, 1) >>> 0;
     getUint8ArrayMemory0().set(arg, ptr / 1);
     WASM_VECTOR_LEN = arg.length;
+    return ptr;
+}
+
+function passArrayJsValueToWasm0(array, malloc) {
+    const ptr = malloc(array.length * 4, 4) >>> 0;
+    for (let i = 0; i < array.length; i++) {
+        const add = addToExternrefTable0(array[i]);
+        getDataViewMemory0().setUint32(ptr + 4 * i, add, true);
+    }
+    WASM_VECTOR_LEN = array.length;
     return ptr;
 }
 
@@ -924,6 +2129,8 @@ function __wbg_finalize_init(instance, module) {
     wasmInstance = instance;
     wasm = instance.exports;
     wasmModule = module;
+    cachedDataViewMemory0 = null;
+    cachedUint32ArrayMemory0 = null;
     cachedUint8ArrayMemory0 = null;
     wasm.__wbindgen_start();
     return wasm;

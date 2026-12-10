@@ -7,6 +7,7 @@
 	"description": "The collab-mcp encryption core: implemented in Rust, compiled to WebAssembly, wrapped in TypeScript.",
 	"exports": {
 		".": "./src/index.ts",
+		"./mls": "./src/mls.ts",
 		"./testing": "./src/testing/unsafe-deterministic.ts"
 	},
 	"devDependencies": {

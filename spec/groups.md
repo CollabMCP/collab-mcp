@@ -131,8 +131,11 @@ collab device keys sign only CBOR arrays with a registered domain label (`crypto
 - The group **name** travels as an encrypted application message `group_name` from an
   admin device; members accept it only from a device that is an admin at the message's
   epoch; the latest wins.
-- Every device updates its leaf at least every 7 days it is active in a group, and when it
-  replaces its MLS signature key.
+- Every device updates its leaf (a commit with a path) right after it joined, then at
+  least every 7 days it is active in a group, and before it replaces its MLS signature
+  key (a resync finds the old leaf by its MLS signature key). A leaf keeps the lifetime of
+  its key package (24 hours) until its device updates it; devices check leaf lifetimes
+  when an Add is made and not again when they join or resync from a tree.
 - `max_past_epochs` = 2: application messages of up to 2 epochs back still decrypt; the
   relay refuses `group_send` for older epochs, so the sender re-encrypts.
 
@@ -156,9 +159,11 @@ closed):
 
 - A commit that removes an admin device's last leaf must also remove the device from
   `collab_admins` in the same commit, whoever commits it.
-- **Successor**: when no admin device is left in the group, the member device with the
-  lowest leaf index may commit a `collab_admins` change naming itself (computable from
-  the tree by everyone); the relay accepts it only when no admin device is left.
+- **Successor**: when no admin device is left in the group (every admin device is
+  revoked or removed by the same commit), the device with the lowest leaf index among
+  those that stay and are not revoked may commit a `collab_admins` change naming devices
+  of its own person (computable from the tree by everyone); the relay accepts it only in
+  that case.
 - **Leaving**: a member's devices send `SelfRemove` proposals (OpenMLS; if the pinned
   version lacks it, a Remove proposal of the own leaf, which RFC 9420 allows as a
   proposal); the relay stops delivering to them at once; the next commit must include
@@ -191,11 +196,16 @@ built from the creator's GroupInfo and every accepted commit.
   works even when the committer's path secrets were garbage; the committer remains a
   member (it already was) until an admin removes it, which the notice suggests. There is
   no rollback: the relay never undoes an accepted commit.
+- **Proposals**: the relay receives every by-reference proposal (a `SelfRemove`) as well,
+  checks that its sender removes only itself, and keeps it, so it can check the commit
+  that includes it.
 - **Resync**: a device whose state is broken or that missed commits beyond what the relay
   keeps rejoins with an external commit from the latest GroupInfo, removing its own old
   leaf. The relay accepts it only from a roster device; clients accept it only when the
   new leaf's binding is signed by the same device signing key as the leaf it replaces and
-  its `collab_person` is identical. Every resync is a notice to the group.
+  its `collab_person` is identical. Every resync is a notice to the group. The device
+  keeps its own person (person id and added-by device) per group outside the MLS state
+  for this, and refuses a GroupInfo older than the last epoch it knew.
 - **Application messages**: one upload (`group_send`: ciphertext, epoch); one stored copy
   per roster device except the sender. Unlike `send` (`transport.md` 5.4: refused when
   over quota), delivery is per recipient: a recipient whose queue is full, or whose queue
@@ -246,8 +256,25 @@ built from the creator's GroupInfo and every accepted commit.
   create a contact when a `group_join` window completes; one join per window. The joiner
   accepts the Welcome only when its signer is the admin device CPace authenticated.
 - **Own devices**: see "People and their devices".
-- A device advertises group support in its directory entry (`capabilities: ["groups"]`);
-  invites go only to devices that advertise it.
+- Every client of protocol version 1 supports groups (version 1 is amended in place
+  while the specification is a draft); there is no capability flag.
+
+## Wire format
+
+- 1:1 payloads (`tasks.md`, "Payloads"; header kind `message`): `group_invite` (group id,
+  name, the person id the invitee's leaves carry, member count and handles) and
+  `group_join` (the answer: a key package as base64url, or none when declined).
+- Group frames (`transport.md` section 5.5): `group_create`, `group_commit`,
+  `group_proposal`, `group_send`, `group_ack`, `group_commit_failed` from devices;
+  `group_item` and `group_accepted` from the relay; refusals are `error` frames with the
+  frame's `ref` (`conflict` for a stale epoch, `forbidden` for a rule violation,
+  `not_found` for an unknown group or a sender that is not a member).
+- The plaintext of an MLS application message is deterministic CBOR of a
+  `GroupPayload`: `message` (thread id, optional reply, text, hints, data), `group_name`,
+  or `add_request` (a key package, the person id it carries, an optional handle).
+- Group connect windows (`connect.md` section 8): `cw_open` with `groupId`, a CI with
+  its own label that binds the group, and one sealed `cw_data` per direction.
+- Schemas: `packages/protocol/src/group-frames.ts` and `payloads.ts`.
 
 ## Sending and receiving
 
@@ -344,7 +371,7 @@ Each phase ends with a review round and `bun run check` in both repositories.
 2. **Protocol**: group payloads (`group_invite`, `group_join`, `group_name`, `add_request`,
    group `message`), frames (`commit` with GroupInfo, `welcome`, `group_send`,
    `group_gap`, `commit_failed`, resync), the `group_join` connect window and
-   its key package frame, capabilities, label registries, schemas, test vectors.
+   its key package frame, label registries, schemas, test vectors.
 3. **Relay**: `PublicGroup` per group, commit validation and ordering, GroupInfo,
    recovery, fan-out with gaps, handshake budget, Welcome routing, revocation, group
    directory, `group_join` windows, SQLite and Postgres, cluster, contract tests,

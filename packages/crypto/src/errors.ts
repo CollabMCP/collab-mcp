@@ -63,7 +63,59 @@ export class CpaceError extends Error {
 	}
 }
 
+/**
+ * Machine-readable reason for a failed group (MLS) operation (spec/groups.md).
+ *
+ * - `invalid_input`: a malformed argument.
+ * - `mls_failed`: the MLS library refused the operation or the message.
+ * - `rule_violation`: a commit or group breaks collab's membership rules.
+ * - `wrong_group`: the state, Welcome or GroupInfo is of another group.
+ * - `wrong_sender`: a Welcome or message from an unexpected device.
+ * - `no_pending_commit`: nothing to merge.
+ * - `state_failed`: an encrypted state or identity could not be decrypted.
+ */
+export type MlsErrorCode =
+	| "invalid_input"
+	| "mls_failed"
+	| "rule_violation"
+	| "wrong_group"
+	| "wrong_sender"
+	| "no_pending_commit"
+	| "state_failed";
+
+/** Error thrown by the group (MLS) functions. Messages never contain secrets. */
+export class MlsError extends Error {
+	readonly code: MlsErrorCode;
+
+	constructor(code: MlsErrorCode, message: string) {
+		super(message);
+		this.name = "MlsError";
+		this.code = code;
+	}
+}
+
 // ---- module-internal (not exported from index.ts) ----
+
+const MLS_CODES: ReadonlySet<string> = new Set<MlsErrorCode>([
+	"invalid_input",
+	"mls_failed",
+	"rule_violation",
+	"wrong_group",
+	"wrong_sender",
+	"no_pending_commit",
+	"state_failed",
+]);
+
+/** Runs a call into the WebAssembly module and turns its failures into MlsError. */
+export function callMls<T>(fn: () => T): T {
+	try {
+		return fn();
+	} catch (thrown) {
+		const failure = parseFailure(thrown, MLS_CODES);
+		if (failure === undefined) throw thrown;
+		throw new MlsError(failure.code as MlsErrorCode, failure.message);
+	}
+}
 
 const CRYPTO_CODES: ReadonlySet<string> = new Set<CryptoErrorCode>([
 	"invalid_input",
