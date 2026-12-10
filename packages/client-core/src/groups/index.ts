@@ -8,5 +8,7 @@ export type {
 	InviteStatus,
 	RequestRow,
 	RequestStatus,
+	ReviewRow,
+	ReviewStatus,
 } from "./store.ts";
 export { groupNameOf, pendingGroupDecisions } from "./store.ts";

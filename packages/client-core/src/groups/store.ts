@@ -579,9 +579,93 @@ export function groupNameOf(db: Db, groupId: string): string | undefined {
 export function pendingGroupDecisions(db: Db): {
 	invites: InviteRow[];
 	requests: RequestRow[];
+	reviews: ReviewRow[];
 } {
 	return {
 		invites: listInvites(db, "pending"),
 		requests: listRequests(db),
+		reviews: listReviews(db),
 	};
+}
+
+/** Devices ever seen in the group's roster (own devices among them are never re-invited). */
+export function readKnownDevices(db: Db, groupId: string): string[] {
+	const r = db
+		.prepare("SELECT known_devices FROM groups WHERE group_id = ?")
+		.get(groupId);
+	return r ? parseList(r.known_devices) : [];
+}
+
+export function addKnownDevices(
+	db: Db,
+	groupId: string,
+	devices: readonly string[],
+): void {
+	const known = new Set(readKnownDevices(db, groupId));
+	let changed = false;
+	for (const d of devices) {
+		if (!known.has(d)) {
+			known.add(d);
+			changed = true;
+		}
+	}
+	if (!changed) return;
+	db.prepare("UPDATE groups SET known_devices = ? WHERE group_id = ?").run(
+		JSON.stringify([...known]),
+		groupId,
+	);
+}
+
+export type ReviewStatus = "pending" | "kept" | "removed" | "gone";
+
+/** A device added by one of this person's devices that was removed or revoked. */
+export interface ReviewRow {
+	groupId: string;
+	deviceId: string;
+	removedAdder: string;
+	status: ReviewStatus;
+	at: number;
+}
+
+export function insertReview(db: Db, r: Omit<ReviewRow, "status">): boolean {
+	return (
+		db
+			.prepare(
+				"INSERT OR IGNORE INTO group_reviews (group_id, device_id, removed_adder, status, at) VALUES (?, ?, ?, 'pending', ?)",
+			)
+			.run(r.groupId, r.deviceId, r.removedAdder, r.at).changes === 1
+	);
+}
+
+export function listReviews(db: Db, groupId?: string): ReviewRow[] {
+	const rows =
+		groupId === undefined
+			? db
+					.prepare(
+						"SELECT * FROM group_reviews WHERE status = 'pending' ORDER BY at",
+					)
+					.all()
+			: db
+					.prepare(
+						"SELECT * FROM group_reviews WHERE status = 'pending' AND group_id = ? ORDER BY at",
+					)
+					.all(groupId);
+	return rows.map((r) => ({
+		groupId: String(r.group_id),
+		deviceId: String(r.device_id),
+		removedAdder: String(r.removed_adder),
+		status: String(r.status) as ReviewStatus,
+		at: n(r.at),
+	}));
+}
+
+export function setReview(
+	db: Db,
+	groupId: string,
+	deviceId: string,
+	status: ReviewStatus,
+): void {
+	db.prepare(
+		"UPDATE group_reviews SET status = ? WHERE group_id = ? AND device_id = ?",
+	).run(status, groupId, deviceId);
 }

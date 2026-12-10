@@ -222,7 +222,10 @@ async function sendToGroup(
 	let checkedPeer: string | undefined;
 	for (const m of group.members) {
 		if (m.self) continue;
-		const c = await checkOutgoing(ctx, m.deviceId, "message", content);
+		const c = await checkOutgoing(ctx, m.deviceId, "message", content, {
+			groupId: group.groupId,
+			people: group.people,
+		});
 		if (c.status === "withheld") return c.text;
 		if (c.status === "approved") {
 			check = c;

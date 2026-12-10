@@ -320,12 +320,15 @@ export function createHookHandlers(options: HookHandlerOptions): HookHandlers {
 		instanceId: string,
 	): string | undefined {
 		try {
-			const { invites, requests } = pendingGroupDecisions(view.store.db);
+			const { invites, requests, reviews } = pendingGroupDecisions(
+				view.store.db,
+			);
 			const keys = [
 				...invites.map(
 					(i) => `group-invite:${i.groupId}:${i.inviterDevice}:${i.itemId}`,
 				),
 				...requests.map((r) => `group-request:${r.groupId}:${r.requestId}`),
+				...reviews.map((r) => `group-review:${r.groupId}:${r.deviceId}`),
 			];
 			if (keys.length === 0) return undefined;
 			const claimed = claimKeys(view.stateDir, instanceId, keys, now());
@@ -333,14 +336,20 @@ export function createHookHandlers(options: HookHandlerOptions): HookHandlers {
 			const nInvites = claimed.filter((k) =>
 				k.startsWith("group-invite:"),
 			).length;
-			const nRequests = claimed.length - nInvites;
+			const nReviews = claimed.filter((k) =>
+				k.startsWith("group-review:"),
+			).length;
+			const nRequests = claimed.length - nInvites - nReviews;
 			const parts = [
 				nInvites > 0 ? `${nInvites} group invitation(s)` : "",
 				nRequests > 0
 					? `${nRequests} request(s) to add someone to a group you administer`
 					: "",
+				nReviews > 0
+					? `${nReviews} device(s) added to a group by one of the user's removed devices (keep or remove)`
+					: "",
 			].filter((p) => p !== "");
-			return `collab: ${parts.join(" and ")} wait for the user's decision. Tell the user (groups action list or show); only the user decides, in the dialog of groups action accept/decline or approve/reject.`;
+			return `collab: ${parts.join(" and ")} wait for the user's decision. Tell the user (groups action list or show); only the user decides, in the dialog of groups action accept/decline, approve/reject or keep/remove.`;
 		} catch {
 			return undefined;
 		}
