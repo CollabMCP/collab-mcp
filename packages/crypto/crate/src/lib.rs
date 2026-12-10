@@ -11,6 +11,7 @@
 //!
 //! - No I/O. Randomness comes from the platform CSPRNG through `getrandom`.
 //! - Primitives come only from the dalek and RustCrypto crates; nothing is hand-rolled.
+//!   OpenMLS (audited) provides the MLS protocol logic (`mls`), on this crate's primitives.
 //! - Private keys live in opaque handles and leave the crate only wrapped (encrypted).
 //! - Secrets are zeroized on drop and compared in constant time.
 //! - All untrusted input is validated; every failure is closed (an error, never a
@@ -23,6 +24,7 @@ mod bytes;
 mod errors;
 mod hpke;
 mod keys;
+pub mod mls;
 pub mod pake;
 mod sign;
 #[cfg(test)]
@@ -30,7 +32,7 @@ mod test_util;
 #[cfg(any(test, feature = "unsafe-testing"))]
 pub mod testing;
 #[cfg(target_arch = "wasm32")]
-mod wasm;
+pub(crate) mod wasm;
 mod wrap;
 
 pub use bytes::{constant_time_equal, random_bytes, MAX_RANDOM_BYTES};

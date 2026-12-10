@@ -229,7 +229,7 @@ equals the empty header map. The server acts only on the header.
 ## Payloads
 
 Payload schemas are in `packages/protocol/src/payloads.ts` and
-`schemas/item-payload.json`. Kinds in protocol version 1: `message`, `task_request`,
+`schemas/item-payload.json`. Kinds in protocol version 1: `message`, `group_invite` and `group_join` (`groups.md`), `task_request`,
 `task_progress`, `task_input_request`, `task_input_answer`, `task_result`,
 `task_declined`, `task_cancel`, `receipt`, `signal`. Receipts, signals and the
 optional structured `data` of `message`, `task_request`, `task_progress` and
@@ -271,6 +271,9 @@ that the worst case of every payload kind stays below the inline limit:
 | hints: repo remote             | 2,048         |
 | hints: file paths              | 50 x 1,024    |
 | hints: topic                   | 200           |
+| group name                     | 128           |
+| invite member handles          | 50 x 299      |
+| key package (base64url chars)  | 16,384        |
 
 Worst cases (all optional fields present, every string at its limit): hints about
 52 KiB; `data` about 64 KiB; `task_request` about 885 KiB (instructions, title, hints,

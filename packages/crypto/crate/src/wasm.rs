@@ -106,13 +106,13 @@ fn run_in_own_frame<T>(work: impl FnOnce() -> T) -> T {
 
 /// Runs the body of an export and then bleaches the stack it used. `T` must not carry
 /// secrets by value: results are public bytes, booleans, strings or boxed handles.
-fn guarded<T>(work: impl FnOnce() -> T) -> T {
+pub(crate) fn guarded<T>(work: impl FnOnce() -> T) -> T {
     let result = run_in_own_frame(work);
     bleach_stack();
     result
 }
 
-fn error_value(code: &str, message: &str) -> JsValue {
+pub(crate) fn error_value(code: &str, message: &str) -> JsValue {
     JsValue::from_str(&format!("{code}\n{message}"))
 }
 
@@ -128,7 +128,7 @@ fn cpace_error(e: CpaceError) -> JsValue {
 /// garbage collector through the finalization registry of the generated glue. The keys
 /// are boxed, so the handle itself is only a pointer.
 #[wasm_bindgen]
-pub struct DeviceKeysHandle(Box<DeviceKeys>);
+pub struct DeviceKeysHandle(pub(crate) Box<DeviceKeys>);
 
 #[wasm_bindgen]
 impl DeviceKeysHandle {

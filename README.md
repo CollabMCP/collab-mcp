@@ -71,7 +71,8 @@ machine.
 | Cursor                   | Under development |                    |                  |                        |                       |                |             |
 | VS Code (GitHub Copilot) | Under development |                    |                  |                        |                       |                |             |
 
-Every supported agent has contacts, policies, read receipts, signals and pausing.
+Every supported agent has contacts, group chats, policies, read receipts, signals and
+pausing.
 Messages and tasks reach headless sessions too; approvals wait for an interactive one.
 
 1. With Claude Code channels (research preview, `COLLAB_CHANNELS=1`). Without it, new

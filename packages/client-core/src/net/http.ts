@@ -2,10 +2,13 @@
 
 import type { DeviceKeys } from "@collabmcp/crypto";
 import {
+	base64UrlDecode,
 	buildDeviceRegistration,
 	ContactList,
 	DeviceInfo,
 	ErrorCode,
+	GroupDevicesResponse,
+	GroupInfoResponse,
 	SUPPORTED_PROTOCOL_VERSIONS,
 	signDeviceRequest,
 } from "@collabmcp/protocol";
@@ -46,6 +49,13 @@ export interface ServerClient {
 	 * does not know it as a contact (404, also after an earlier removal).
 	 */
 	removeContact(token: string, deviceId: string): Promise<boolean>;
+	/** GET /v1/groups/:id/info (members only): the latest GroupInfo. */
+	groupInfo(
+		token: string,
+		groupId: string,
+	): Promise<{ epoch: number; groupInfo: Uint8Array }>;
+	/** GET /v1/groups/:id/devices (members only): handles and revocation states. */
+	groupDevices(token: string, groupId: string): Promise<GroupDevicesResponse>;
 }
 
 async function call(
@@ -153,6 +163,37 @@ export function createServerClient(options: ServerClientOptions): ServerClient {
 				if (error instanceof NetError && error.status === 404) return false;
 				throw error;
 			}
+		},
+		async groupInfo(token, groupId) {
+			const res = await call(
+				options,
+				"GET",
+				`/v1/groups/${encodeURIComponent(groupId)}/info`,
+				token,
+				{ signed: true },
+			);
+			const info = GroupInfoResponse.safeParse(res.body);
+			const bytes = info.success
+				? base64UrlDecode(info.data.groupInfo)
+				: undefined;
+			if (!info.success || info.data.groupId !== groupId || !bytes) {
+				throw new NetError("bad_response", "invalid group info");
+			}
+			return { epoch: info.data.epoch, groupInfo: bytes };
+		},
+		async groupDevices(token, groupId) {
+			const res = await call(
+				options,
+				"GET",
+				`/v1/groups/${encodeURIComponent(groupId)}/devices`,
+				token,
+				{ signed: true },
+			);
+			const list = GroupDevicesResponse.safeParse(res.body);
+			if (!list.success || list.data.groupId !== groupId) {
+				throw new NetError("bad_response", "invalid group devices");
+			}
+			return list.data;
 		},
 		async self(token) {
 			const res = await call(options, "GET", "/v1/devices/self", token, {

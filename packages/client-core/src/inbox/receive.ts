@@ -45,6 +45,8 @@ import type { DeviceKeys } from "@collabmcp/crypto";
 import {
 	EnvelopeError,
 	type EnvelopeHeader,
+	type GroupInvitePayload,
+	type GroupJoinPayload,
 	type ItemPayload,
 	openEnvelope,
 	parseEnvelopeHeader,
@@ -59,6 +61,7 @@ import type { IncomingItem, ItemKind } from "../dispatch/types.ts";
 import type { Notifier, NotifyKind } from "../notify/types.ts";
 import { evaluatePolicy } from "../policy/rules.ts";
 import type { PolicyAction } from "../policy/types.ts";
+import type { Db } from "../store/db.ts";
 import type { Store } from "../store/store.ts";
 import {
 	type Inbox,
@@ -91,6 +94,16 @@ export type DeliveryOutcome =
 			updated: string[];
 	  }
 	| { status: "duplicate"; senderDeviceId: string; itemId: string }
+	/**
+	 * A group invitation or the answer to one (acked, not stored in the inbox):
+	 * applied to the group tables by `ReceiverOptions.groupPayload`.
+	 */
+	| {
+			status: "group";
+			senderDeviceId: string;
+			itemId: string;
+			kind: "group_invite" | "group_join";
+	  }
 	/** Denied by the policy or unrelated to this device: acked, metadata only. */
 	| {
 			status: "denied";
@@ -139,6 +152,21 @@ export interface ReceiverOptions {
 	maxAgeMs?: number;
 	now?: () => number;
 	onError?: (error: unknown) => void;
+	/**
+	 * Applies a `group_invite` or `group_join` from a trusted contact inside the
+	 * store transaction (spec/groups.md, "Joining"). Without it they are denied.
+	 */
+	groupPayload?: (
+		tx: Db,
+		input: {
+			from: string;
+			itemId: string;
+			payload: GroupInvitePayload | GroupJoinPayload;
+			createdMs: number;
+		},
+	) => void;
+	/** The name a notification shows for a group item (by group id). */
+	groupName?: (groupId: string) => string | undefined;
 }
 
 /**
@@ -207,6 +235,11 @@ function notifyKindFor(kind: string): NotifyKind {
 
 export interface Receiver {
 	handle(envelope: Uint8Array): Promise<DeliveryOutcome>;
+	/**
+	 * Dispatches and notifies an item stored by another path (a group item);
+	 * a dispatch failure leaves it undispatched for `redispatch`.
+	 */
+	stored(item: InboxItem): void;
 	/** Dispatches items that were stored but not dispatched (crash recovery). */
 	redispatch(): number;
 }
@@ -279,11 +312,15 @@ export function createReceiver(options: ReceiverOptions): Receiver {
 			// unreadable setting: notify as usual
 		}
 		const contact = options.contacts.directory.lookup(item.senderDeviceId);
+		const group =
+			item.memberDeviceId === null
+				? undefined
+				: options.groupName?.(item.senderDeviceId);
 		void options.notifier
 			.notify({
 				id: `item:${item.senderDeviceId}:${item.itemId}`,
 				// Only the local name: the server display name is chosen by the peer.
-				senderName: contact?.localName || item.senderDeviceId,
+				senderName: group ?? (contact?.localName || item.senderDeviceId),
 				kind: notifyKindFor(item.kind),
 			})
 			.catch(report);
@@ -409,6 +446,33 @@ export function createReceiver(options: ReceiverOptions): Receiver {
 					updated,
 				};
 			}
+			if (
+				options.groupPayload &&
+				(payload.kind === "group_invite" || payload.kind === "group_join")
+			) {
+				const apply = options.groupPayload;
+				try {
+					options.store.db.transaction((tx) =>
+						apply(tx, {
+							from: header.from,
+							itemId: header.itemId,
+							payload,
+							createdMs: opened.header.createdMs,
+						}),
+					);
+				} catch (error) {
+					report(error);
+					return { status: "dropped", reason: "store_failed", ...ids };
+				}
+				options.replayGuard.remember(header.from, header.itemId);
+				options.ack(header.from, header.itemId);
+				return {
+					status: "group",
+					senderDeviceId: header.from,
+					itemId: header.itemId,
+					kind: payload.kind,
+				};
+			}
 			const action = policyActionFor(payload.kind);
 			let effect: PolicyEffectRecord = "none";
 			let resultCheck = false;
@@ -489,6 +553,14 @@ export function createReceiver(options: ReceiverOptions): Receiver {
 			}
 			notify(item);
 			return { status: "stored", item };
+		},
+		stored(item) {
+			try {
+				dispatch(item);
+			} catch (error) {
+				report(error);
+			}
+			notify(item);
 		},
 		redispatch() {
 			let count = 0;

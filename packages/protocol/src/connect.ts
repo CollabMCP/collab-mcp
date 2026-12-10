@@ -26,6 +26,12 @@ export const CONNECT_SID_DOMAIN = "collab-mcp/v1/connect-sid";
 export const CONNECT_CI_DOMAIN = "collab-mcp/v1/connect-ci";
 /** Domain label of the CPace associated data (AD) of each device. */
 export const CONNECT_AD_DOMAIN = "collab-mcp/v1/connect-ad";
+/** CI label of a group connect window (spec/groups.md, "Joining"). */
+export const GROUP_CONNECT_CI_DOMAIN = "collab-mcp/v1/group-connect-ci";
+/** AAD label of the sealed data of a group connect window. */
+export const GROUP_CONNECT_DATA_DOMAIN = "collab-mcp/v1/group-connect-data";
+/** Largest sealed data of a group connect window (one key package, or the invite). */
+export const MAX_CONNECT_DATA_BYTES = 32 * 1024;
 
 export const CONNECT_NAME_MAX_LENGTH = 32;
 /**
@@ -292,6 +298,59 @@ export function connectCi(
 	]);
 }
 
+/**
+ * CI of a group connect window: CBOR ["collab-mcp/v1/group-connect-ci",
+ * routingCode, initiatorDeviceId, responderDeviceId, groupId]. A server that
+ * lies about the group makes the two CI values differ and the run fail.
+ */
+export function groupConnectCi(
+	routingCode: string,
+	initiatorDeviceId: string,
+	responderDeviceId: string,
+	groupId: string,
+): Uint8Array {
+	if (
+		!ROUTING_CODE_PATTERN.test(routingCode) ||
+		!DeviceId.safeParse(initiatorDeviceId).success ||
+		!DeviceId.safeParse(responderDeviceId).success ||
+		!UuidV7.safeParse(groupId).success
+	) {
+		throw new RangeError("invalid group connect ci input");
+	}
+	return encodeCanonical([
+		GROUP_CONNECT_CI_DOMAIN,
+		routingCode,
+		initiatorDeviceId,
+		responderDeviceId,
+		groupId,
+	]);
+}
+
+/**
+ * AAD of the data sealed in a group connect window (HPKE Auth between the two
+ * devices the PAKE verified): CBOR ["collab-mcp/v1/group-connect-data",
+ * windowId, groupId, direction] with direction "owner" (owner to typer) or
+ * "typer".
+ */
+export function groupConnectDataAad(
+	windowId: string,
+	groupId: string,
+	direction: "owner" | "typer",
+): Uint8Array {
+	if (
+		!UuidV7.safeParse(windowId).success ||
+		!UuidV7.safeParse(groupId).success
+	) {
+		throw new RangeError("invalid group connect data input");
+	}
+	return encodeCanonical([
+		GROUP_CONNECT_DATA_DOMAIN,
+		windowId,
+		groupId,
+		direction,
+	]);
+}
+
 /** A device's identity as carried in its CPace AD. */
 export interface ConnectAd {
 	deviceId: string;
@@ -460,6 +519,8 @@ export type ConnectFailureReason = z.infer<typeof ConnectFailureReason>;
 export const CwOpenFrame = z.strictObject({
 	t: z.literal("cw_open"),
 	routingCode: RoutingCode,
+	/** A group connect window: the joiner joins this group, no contact is made. */
+	groupId: UuidV7.optional(),
 });
 export type CwOpenFrame = z.infer<typeof CwOpenFrame>;
 
@@ -490,6 +551,20 @@ export const CwConfirmFrame = z.strictObject({
 	tagA: ConfirmationTag,
 });
 export type CwConfirmFrame = z.infer<typeof CwConfirmFrame>;
+
+/**
+ * Data of a group connect window, after key confirmation, once per direction:
+ * `enc || ciphertext` of HPKE Auth from this device to the peer's device keys
+ * from the verified AD, AAD `groupConnectDataAad`. The owner sends the
+ * invitation (group name, person id), the typer its key package. The server
+ * relays it unread.
+ */
+export const CwDataFrame = z.strictObject({
+	t: z.literal("cw_data"),
+	windowId: WindowId,
+	data: Bytes(1, MAX_CONNECT_DATA_BYTES),
+});
+export type CwDataFrame = z.infer<typeof CwDataFrame>;
 
 export const CwAcceptFrame = z.strictObject({
 	t: z.literal("cw_accept"),
@@ -525,6 +600,8 @@ export const CwJoinOkFrame = z.strictObject({
 	windowId: WindowId,
 	routingCode: RoutingCode,
 	ownerDeviceId: DeviceId,
+	/** A group connect window: the group (bound into CI). */
+	groupId: UuidV7.optional(),
 	/** Server-attested handle of the owner's account (absent if it has none). */
 	ownerHandle: AccountHandle.optional(),
 	/** Always sent by this server; optional for older relays and test doubles. */
@@ -559,6 +636,14 @@ export const CwConfirmedFrame = z.strictObject({
 });
 export type CwConfirmedFrame = z.infer<typeof CwConfirmedFrame>;
 
+/** The peer's data of a group connect window (see `CwDataFrame`). */
+export const CwDataRelayedFrame = z.strictObject({
+	t: z.literal("cw_data_relayed"),
+	windowId: WindowId,
+	data: Bytes(1, MAX_CONNECT_DATA_BYTES),
+});
+export type CwDataRelayedFrame = z.infer<typeof CwDataRelayedFrame>;
+
 export const CwDoneFrame = z.strictObject({
 	t: z.literal("cw_done"),
 	windowId: WindowId,
@@ -588,6 +673,7 @@ export const ConnectClientFrame = z.discriminatedUnion("t", [
 	CwStartFrame,
 	CwRespondFrame,
 	CwConfirmFrame,
+	CwDataFrame,
 	CwAcceptFrame,
 	CwRejectFrame,
 	CwAbortFrame,
@@ -601,6 +687,7 @@ export const ConnectServerFrame = z.discriminatedUnion("t", [
 	CwJoinedFrame,
 	CwRespondedFrame,
 	CwConfirmedFrame,
+	CwDataRelayedFrame,
 	CwDoneFrame,
 	CwFailedFrame,
 ]);

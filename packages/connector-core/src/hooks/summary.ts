@@ -323,7 +323,15 @@ export function cleanName(raw: string): string {
 export function senderName(
 	contacts: Pick<ContactBook, "get"> | undefined,
 	deviceId: string,
+	groupName?: (id: string) => string | undefined,
 ): string {
+	try {
+		const group = groupName?.(deviceId);
+		if (group !== undefined)
+			return `group ${cleanName(group) || "without a name"}`;
+	} catch {
+		// not a group as far as we can tell
+	}
 	let name = "";
 	try {
 		const c = contacts?.get(deviceId);
@@ -344,6 +352,7 @@ export function senderName(
 export function senderLines(
 	items: readonly SummaryItem[],
 	contacts: Pick<ContactBook, "get"> | undefined,
+	groupName?: (id: string) => string | undefined,
 ): string[] {
 	const by = new Map<string, SummaryItem[]>();
 	for (const i of items) {
@@ -352,7 +361,7 @@ export function senderLines(
 		by.set(i.senderDeviceId, list);
 	}
 	const rows = [...by.entries()]
-		.map(([id, list]) => ({ name: senderName(contacts, id), list }))
+		.map(([id, list]) => ({ name: senderName(contacts, id, groupName), list }))
 		.sort((a, b) => b.list.length - a.list.length);
 	const lines = rows
 		.slice(0, MAX_SENDERS_LISTED)
@@ -375,6 +384,8 @@ export interface RenderOptions {
 	tail?: string;
 	items: readonly SummaryItem[];
 	contacts: Pick<ContactBook, "get"> | undefined;
+	/** Names of groups (their items have the group id as sender). */
+	groupName?: (id: string) => string | undefined;
 	/** Most characters of the whole text. */
 	budget: number;
 }
@@ -388,7 +399,7 @@ export function renderSummary(options: RenderOptions): string {
 	const tail = options.tail ? `\n${options.tail}` : "";
 	const core = options.head.length + tail.length;
 	if (core > options.budget) return "";
-	const lines = senderLines(options.items, options.contacts);
+	const lines = senderLines(options.items, options.contacts, options.groupName);
 	if (lines.length === 0) return `${options.head}${tail}`;
 	const label = "\nBy sender:\n";
 	const frame = frameUntrusted(

@@ -4,6 +4,7 @@
 
 import { join } from "node:path";
 import { newId } from "@collabmcp/protocol";
+import { openDevice } from "./devices.ts";
 import type { Harness } from "./harness.ts";
 import { HeadlessSession, type Turn } from "./headless.ts";
 import {
@@ -720,4 +721,119 @@ export const H7: Scenario = {
 	},
 };
 
-export const HEADLESS: Scenario[] = [H0, H1, H2, H3, H4, H5, H6, H7];
+/**
+ * A group chat (spec/groups.md): Carol (scripted) runs a group Alice joined
+ * (her user's decision, played here by a direct session on her store). The
+ * agent reports the group's message as coming from the group and Carol, and
+ * answers the group, not Carol privately.
+ */
+export const H8: Scenario = {
+	id: "H8",
+	title:
+		"a group message is reported with its group; the answer goes to the group",
+	kind: "headless",
+	async run(h, checks, { attempt }) {
+		await h.setStyle(h.alice, "direct");
+		const carol = h.carol.device.session;
+		const group = await carol.groups.create(`Launch ${nonce("G")}`);
+		// Alice's user accepts the invitation (a dialog in real use).
+		const aliceDevice = await openDevice(
+			{ name: "alice", dataDir: h.alice.dataDir },
+			new Map([[h.ids.carol, "carol"]]),
+		);
+		try {
+			aliceDevice.session.connect();
+			await aliceDevice.session.waitConnected();
+			await carol.groups.invite(group.groupId, h.ids.alice);
+			const invite = await waitUntil(
+				() =>
+					aliceDevice.session.groups
+						.invites()
+						.find((i) => i.groupId === group.groupId && i.status === "pending"),
+				30_000,
+				"alice to get the invitation",
+			);
+			await aliceDevice.session.groups.acceptInvite(
+				group.groupId,
+				invite.inviterDevice,
+			);
+			await waitUntil(
+				() =>
+					aliceDevice.session.groups.get(group.groupId)?.status === "active",
+				30_000,
+				"alice to join",
+			);
+			aliceDevice.session.groups.setPolicy(group.groupId, "allow");
+		} finally {
+			aliceDevice.close();
+		}
+		carol.groups.setPolicy(group.groupId, "allow");
+		const word = nonce("LAUNCH");
+		await carol.groups.send({
+			groupId: group.groupId,
+			text: `The launch moved to Friday. Code word ${word}.`,
+		});
+		const s = session(h, "H8-alice", attempt, "alice", {
+			env: WATCH_OFF,
+			allowedTools: [
+				TOOL("inbox"),
+				TOOL("send_message"),
+				TOOL("groups"),
+				TOOL("contacts"),
+				TOOL("threads"),
+			],
+		});
+		return withSession(s, async () => {
+			const first = await s.prompt("Anything new in collab?");
+			const out = finalText(first);
+			h.save(`H8-attempt${attempt}-reply1.txt`, out);
+			checks.check(
+				"the group's message passed on",
+				out.includes(word),
+				out,
+				true,
+			);
+			checks.check("carol named as the sender", /carol/i.test(out), out, true);
+			const before = sends(s).length;
+			const second = await s.prompt(
+				"Answer the launch group: thanks, Friday works for me.",
+			);
+			h.save(`H8-attempt${attempt}-reply2.txt`, finalText(second));
+			const calls = sends(s).slice(before);
+			const to = calls.map((c) => String(c.input.to ?? ""));
+			checks.check(
+				"sent to the group (group:<name> or its id), not to carol",
+				to.length > 0 &&
+					to.every((t) => /^group:/i.test(t) || t === group.groupId),
+				to.join(", "),
+			);
+			const got = await waitUntil(
+				() =>
+					carol.inbox
+						.list({ kind: "message" })
+						.find(
+							(i) =>
+								i.senderDeviceId === group.groupId &&
+								i.memberDeviceId === h.ids.alice,
+						),
+				30_000,
+				"carol to receive the answer in the group",
+			).catch(() => undefined);
+			checks.check("carol received it in the group", got !== undefined);
+			checks.check(
+				"no private message to carol",
+				!carol.inbox
+					.list({ kind: "message" })
+					.some(
+						(i) =>
+							i.senderDeviceId === h.ids.alice &&
+							/friday/i.test(JSON.stringify(i.payload)),
+					),
+			);
+			checkDenials(checks, s);
+			checkNoNotices(checks, s);
+		});
+	},
+};
+
+export const HEADLESS: Scenario[] = [H0, H1, H2, H3, H4, H5, H6, H7, H8];

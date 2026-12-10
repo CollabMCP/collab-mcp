@@ -20,6 +20,24 @@ function report(
 			sanitizeForTerminal(result.message),
 		);
 	}
+	if (result.group !== undefined) {
+		const group = result.group;
+		ctx.out.result(
+			{
+				role: result.role,
+				group,
+				serverHost: result.serverHost,
+				warnings: result.warnings,
+			},
+			() => [
+				result.role === "owner"
+					? `The device that typed the code was added to the group ${quoted(group.name, 64)}.`
+					: `Joining the group ${quoted(group.name, 64)}: you are a member once the admin's device has added this device.`,
+				...result.warnings.map((w) => `Warning: ${sanitizeForTerminal(w)}`),
+			],
+		);
+		return 0;
+	}
 	const contact = contactJson(
 		result.contact,
 		// Pinned by the code just now: trusted whatever the vouch setting.

@@ -26,7 +26,14 @@ The package depends on no other package of the monorepo.
 ## What is implemented where
 
 Everything that touches key material is Rust. The primitives come only from the dalek
-and RustCrypto crates; nothing is hand-rolled:
+and RustCrypto crates; nothing is hand-rolled. One exception, for group chats: the MLS
+protocol logic (RFC 9420) comes from OpenMLS 0.9.2, pinned exactly, which had an
+independent security audit (SRLabs). OpenMLS runs on this crate's own provider
+(`crate/src/mls/provider.rs`), so every primitive it uses is still one of the table below
+(strict Ed25519 verification included); what it adds is protocol code and its
+serialization crates (`tls_codec`, `serde`, `thiserror`, `log`, `rayon`, `zeroize`, and
+`web-time` in WebAssembly). The MLS API is the `@collabmcp/crypto/mls` subpath
+(`spec/groups.md`).
 
 | Function                           | Crates                                                                   |
 | ---------------------------------- | ------------------------------------------------------------------------ |

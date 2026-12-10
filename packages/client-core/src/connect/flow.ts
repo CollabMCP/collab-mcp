@@ -46,6 +46,7 @@ import {
 	CONNECT_WINDOW_TTL_MS,
 	type ConnectFailureReason,
 	CwConfirmedFrame,
+	CwDataRelayedFrame,
 	CwDoneFrame,
 	CwFailedFrame,
 	CwJoinedFrame,
@@ -56,11 +57,17 @@ import {
 	connectCi,
 	connectNameFromDisplayName,
 	connectSid,
+	decodeCanonical,
 	type ErrorFrame,
+	encodeCanonical,
 	encodeConnectAd,
 	fallbackConnectName,
 	formatConnectCode,
+	GroupConnectInvite,
+	GroupConnectJoin,
 	generateConnectCode,
+	groupConnectCi,
+	groupConnectDataAad,
 	type OutgoingFrame,
 	parseConnectCode,
 	type RawFrame,
@@ -104,8 +111,42 @@ export interface ConnectTransport {
 	subscribe(listener: (event: ConnectTransportEvent) => void): () => void;
 }
 
+/**
+ * Group connect windows (spec/connect.md section 8): what the connector needs
+ * from the group manager and the device keys. The data of each direction is
+ * sealed with HPKE Auth between the two devices the PAKE verified.
+ */
+export interface GroupWindowHooks {
+	/** Owner: the invitation, deterministic CBOR of a GroupConnectInvite. */
+	invitation(groupId: string): Uint8Array;
+	/** HPKE Auth seal to the peer (enc || ciphertext). */
+	seal(
+		peerEncryptionPublicKey: Uint8Array,
+		plaintext: Uint8Array,
+		aad: Uint8Array,
+	): Promise<Uint8Array>;
+	open(
+		peerEncryptionPublicKey: Uint8Array,
+		data: Uint8Array,
+		aad: Uint8Array,
+	): Promise<Uint8Array>;
+	/**
+	 * Typer, after its user accepted: records the invitation (the Welcome is
+	 * accepted only from `ownerDeviceId`) and returns a fresh key package.
+	 */
+	keyPackage(invite: GroupConnectInvite, ownerDeviceId: string): Uint8Array;
+	/** Owner, after `cw_done`: adds the device (commit and Welcome). */
+	add(
+		groupId: string,
+		peer: VerifiedPeer,
+		keyPackage: Uint8Array,
+	): Promise<void>;
+}
+
 export interface ConnectorOptions {
 	transport: ConnectTransport;
+	/** Group connect windows; without them a group code is refused. */
+	groupWindows?: GroupWindowHooks;
 	contacts: ContactBook;
 	deviceId: string;
 	publicKeys: DevicePublicKeys;
@@ -167,6 +208,8 @@ export interface ConnectWindow {
 export interface ConnectOptions {
 	/** Overrides the connector's prompter. */
 	prompter?: ConnectPrompter;
+	/** Owner: a group connect window for this group (admins). */
+	groupId?: string;
 	/** Cancels the attempt (as `cancel()`), at any step. */
 	signal?: AbortSignal;
 }
@@ -319,6 +362,8 @@ type RunState =
 	| "started"
 	| "responded"
 	| "prompting"
+	/** Group window: key confirmation done, the sealed data is exchanged. */
+	| "data"
 	| "accepted"
 	| "finishing"
 	| "ended";
@@ -586,8 +631,18 @@ export function createConnector(options: ConnectorOptions): Connector {
 		attestedHandle?: string;
 		/** Typer: who supplied the code. */
 		codeFrom?: "user" | "agent";
+		/** A group connect window: its group. */
+		groupId?: string;
 	}): Run {
 		const { role, windowId, routingCode, prompter, ownAd } = init;
+		const groupId = init.groupId;
+		/** Owner of a group window: the joiner's key package. */
+		let groupKeyPackage: Uint8Array | undefined;
+		let groupName = "";
+		const ciFor = (typer: string, owner: string) =>
+			groupId === undefined
+				? connectCi(routingCode, typer, owner)
+				: groupConnectCi(routingCode, typer, owner, groupId);
 		let secret = init.secret;
 		let state: RunState = role === "owner" ? "open" : "started";
 		let initiator: CpaceInitiator | undefined;
@@ -664,6 +719,7 @@ export function createConnector(options: ConnectorOptions): Connector {
 					state === "started" ||
 					state === "responded" ||
 					state === "prompting" ||
+					state === "data" ||
 					state === "accepted"
 				) {
 					abort("possible_interception", "timeout");
@@ -909,6 +965,153 @@ export function createConnector(options: ConnectorOptions): Connector {
 			});
 		};
 
+		const hooks = options.groupWindows;
+		const dataAad = (direction: "owner" | "typer") =>
+			groupConnectDataAad(windowId, groupId ?? "", direction);
+
+		/** Owner of a group window: sends the sealed invitation. */
+		const sendInvitation = async (p: VerifiedPeer) => {
+			peer = p;
+			state = "data";
+			if (!hooks || groupId === undefined) return interception();
+			let data: Uint8Array;
+			try {
+				data = await hooks.seal(
+					p.encryptionPublicKey,
+					hooks.invitation(groupId),
+					dataAad("owner"),
+				);
+			} catch {
+				return abort("possible_interception", "protocol_error");
+			}
+			if (state !== "data") return;
+			if (!transport.send({ t: "cw_data", windowId, data }))
+				fail("disconnected");
+		};
+
+		/** The other side's sealed data of a group window. */
+		const onData = async (frame: CwDataRelayedFrame) => {
+			const p = peer;
+			if (!hooks || groupId === undefined || !p) return interception();
+			let plain: Uint8Array;
+			try {
+				plain = await hooks.open(
+					p.encryptionPublicKey,
+					frame.data,
+					dataAad(role === "owner" ? "typer" : "owner"),
+				);
+			} catch {
+				return interception();
+			}
+			if (state !== "data") return;
+			let decoded: unknown;
+			try {
+				decoded = decodeCanonical(plain);
+			} catch {
+				return interception();
+			}
+			if (role === "owner") {
+				const join = GroupConnectJoin.safeParse(decoded);
+				if (!join.success || join.data.groupId !== groupId)
+					return interception();
+				groupKeyPackage = join.data.keyPackage;
+				state = "accepted";
+				if (!transport.send({ t: "cw_accept", windowId })) fail("disconnected");
+				return;
+			}
+			const invite = GroupConnectInvite.safeParse(decoded);
+			if (!invite.success || invite.data.groupId !== groupId) {
+				return interception();
+			}
+			groupName = invite.data.groupName;
+			state = "prompting";
+			let shown: ConnectPromptPeer;
+			try {
+				shown = promptPeer(p);
+			} catch {
+				return abort("possible_interception", "protocol_error");
+			}
+			const others = invite.data.memberCount;
+			const answer = await ask<"connect_confirm">({
+				kind: "connect_confirm",
+				role,
+				peer: shown,
+				codeFrom: init.codeFrom ?? ("user" as const),
+				summary: [
+					`The device that opened the code ${routingCode} proved it knows the code and invites this device to the group "${escapeName(oneLine(groupName, MAX_PROMPT_DISPLAY_LENGTH))}" (${others} ${others === 1 ? "member" : "members"}).`,
+					`Inviting device: ${p.deviceId}, it calls itself "${escapeName(shown.displayName)}".`,
+					init.codeFrom === "agent"
+						? "The code came from the agent, not from you: join only if you expected this invitation."
+						: "",
+					"Join only if you expected this invitation. Being in the group does not make its members your contacts.",
+				]
+					.filter((l) => l !== "")
+					.join(" "),
+				suggestedLocalName: "",
+				options: CONNECT_CONFIRM_OPTIONS,
+			});
+			if (state !== "prompting") return;
+			if (
+				answer.kind !== "connect_confirm" ||
+				"dismissed" in answer ||
+				answer.choice !== "accept"
+			) {
+				transport.send({ t: "cw_reject", windowId });
+				fail("rejected", "You did not join the group.");
+				return;
+			}
+			let data: Uint8Array;
+			try {
+				const keyPackage = hooks.keyPackage(invite.data, p.deviceId);
+				data = await hooks.seal(
+					p.encryptionPublicKey,
+					encodeCanonical({ groupId, keyPackage }),
+					dataAad("typer"),
+				);
+			} catch {
+				return abort("possible_interception", "protocol_error");
+			}
+			if (state !== "prompting") return;
+			state = "accepted";
+			if (
+				!transport.send({ t: "cw_data", windowId, data }) ||
+				!transport.send({ t: "cw_accept", windowId })
+			) {
+				fail("disconnected");
+			}
+		};
+
+		/** cw_done of a group window: no contact; the owner adds the device. */
+		const finishGroup = async (frame: CwDoneFrame) => {
+			const p = peer;
+			if (!p || groupId === undefined) return interception();
+			if (frame.peerDeviceId !== p.deviceId) {
+				fail("possible_interception");
+				return;
+			}
+			state = "finishing";
+			if (timer !== undefined) clearTimeout(timer);
+			const warnings: string[] = [];
+			if (role === "owner") {
+				try {
+					if (!hooks || !groupKeyPackage) throw new Error("no key package");
+					await hooks.add(groupId, p, groupKeyPackage);
+				} catch (error) {
+					warnings.push(
+						`The device could not be added to the group: ${(error as Error).message}`,
+					);
+				}
+			}
+			end({
+				ok: true,
+				role,
+				group: { groupId, name: groupName },
+				peer: p,
+				serverHost: frame.serverHost ?? safeHost(),
+				warnings,
+			});
+		};
+
 		const onJoined = (frame: CwJoinedFrame) => {
 			if (frame.typerDeviceId === deviceId) return interception();
 			peerCiDeviceId = frame.typerDeviceId;
@@ -922,7 +1125,7 @@ export function createConnector(options: ConnectorOptions): Connector {
 					{
 						password,
 						sid: connectSid(windowId),
-						ci: connectCi(routingCode, frame.typerDeviceId, deviceId),
+						ci: ciFor(frame.typerDeviceId, deviceId),
 						ad: ownAd,
 					},
 					frame.msgA,
@@ -957,7 +1160,8 @@ export function createConnector(options: ConnectorOptions): Connector {
 			const check = checkPeerConnectAd(r.peerAd, ownAd, peerCiDeviceId);
 			if (!check.ok) return interception();
 			guard(confirmGuardMs);
-			void confirmPeer(check.peer);
+			if (groupId !== undefined) void sendInvitation(check.peer);
+			else void confirmPeer(check.peer);
 		};
 
 		const onResponded = (frame: CwRespondedFrame) => {
@@ -977,7 +1181,13 @@ export function createConnector(options: ConnectorOptions): Connector {
 				return fail("disconnected");
 			}
 			guard(confirmGuardMs);
-			void confirmPeer(check.peer);
+			if (groupId !== undefined) {
+				// Group window: the owner's sealed invitation comes next.
+				peer = check.peer;
+				state = "data";
+			} else {
+				void confirmPeer(check.peer);
+			}
 		};
 
 		const onFailed = (raw: RawFrame) => {
@@ -1052,7 +1262,18 @@ export function createConnector(options: ConnectorOptions): Connector {
 					// cw_done before this side accepted means the server connected
 					// without our user's consent: never pin.
 					if (expect(state === "accepted", () => f) && f.data) {
-						void finishDone(f.data);
+						if (groupId !== undefined) void finishGroup(f.data);
+						else void finishDone(f.data);
+					}
+					return;
+				}
+				case "cw_data_relayed": {
+					const f = CwDataRelayedFrame.safeParse(raw);
+					if (
+						expect(groupId !== undefined && state === "data", () => f) &&
+						f.data
+					) {
+						void onData(f.data);
 					}
 					return;
 				}
@@ -1143,7 +1364,7 @@ export function createConnector(options: ConnectorOptions): Connector {
 				initiator = cpaceInitiator({
 					password,
 					sid: connectSid(windowId),
-					ci: connectCi(routingCode, deviceId, init.ownerDeviceId ?? ""),
+					ci: ciFor(deviceId, init.ownerDeviceId ?? ""),
 					ad: ownAd,
 				});
 			} catch {
@@ -1173,6 +1394,12 @@ export function createConnector(options: ConnectorOptions): Connector {
 			if (!prompter?.canPrompt()) throw new ConnectError("needs_interactive");
 			if (!transport.connected()) throw new ConnectError("not_connected");
 			if (opts.signal?.aborted) throw new ConnectError("cancelled");
+			if (opts.groupId !== undefined && !options.groupWindows) {
+				throw new ConnectError(
+					"protocol_error",
+					"group codes are not available",
+				);
+			}
 			const ownAd = encodeOwnAd();
 			if (!ownAd) throw new ConnectError("protocol_error", INVALID_IDENTITY);
 			const name = connectCodeName(
@@ -1184,7 +1411,11 @@ export function createConnector(options: ConnectorOptions): Connector {
 			const secret = code.secret;
 			for (let attempt = 1; ; attempt++) {
 				const reply = await request(
-					{ t: "cw_open", routingCode: code.routingCode },
+					{
+						t: "cw_open",
+						routingCode: code.routingCode,
+						...(opts.groupId !== undefined ? { groupId: opts.groupId } : {}),
+					},
 					"cw_opened",
 					CwOpenedFrame,
 					opts.signal,
@@ -1208,6 +1439,7 @@ export function createConnector(options: ConnectorOptions): Connector {
 						ownAd,
 						prompter,
 						expiresAt: opened.expiresAt,
+						...(opts.groupId !== undefined ? { groupId: opts.groupId } : {}),
 						...(opts.signal ? { signal: opts.signal } : {}),
 					});
 					return {
@@ -1286,6 +1518,17 @@ export function createConnector(options: ConnectorOptions): Connector {
 				});
 				return fail("cancelled");
 			}
+			if (joined.groupId !== undefined && !options.groupWindows) {
+				transport.send({
+					t: "cw_abort",
+					windowId: joined.windowId,
+					reason: "cancelled",
+				});
+				return fail(
+					"protocol_error",
+					"This is a group code; group codes are not available here.",
+				);
+			}
 			const handle = joined.ownerHandle;
 			const run = startRun({
 				role: "typer",
@@ -1298,6 +1541,7 @@ export function createConnector(options: ConnectorOptions): Connector {
 				...(handle !== undefined ? { attestedHandle: handle } : {}),
 				...(opts.codeFrom ? { codeFrom: opts.codeFrom } : {}),
 				...(opts.signal ? { signal: opts.signal } : {}),
+				...(joined.groupId !== undefined ? { groupId: joined.groupId } : {}),
 			});
 			return run.done;
 		},

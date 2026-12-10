@@ -235,6 +235,24 @@ decides the error:
 `wrapDeviceKeys` likewise rejects a wrapping key that is not exactly 32 bytes with
 `invalid_input`.
 
+## 5a. MLS (group chats)
+
+Group chats use MLS (RFC 9420), cipher suite 0x0003
+(`MLS_128_DHKEMX25519_CHACHA20POLY1305_SHA256_Ed25519`), as `groups.md` specifies. The
+protocol logic comes from OpenMLS 0.9.2 (audited); every primitive it uses is this
+module's own (`crate/src/mls/provider.rs`): SHA-256, HKDF and HMAC, ChaCha20Poly1305, HPKE
+in mode_base (RFC 9180, built on the same steps as the Auth mode of section 4 and pinned by
+the A.2.1 vector in `test-vectors/rfc9180-base-x25519-sha256-chacha20poly1305.json`),
+Ed25519 signing, and Ed25519 verification with the strict rules of section 3.1.
+
+- MLS signatures use a separate per-device key (the MLS signature key), never the device
+  signing key, because MLS signs its own structures (`SignWithLabel`) and device-key
+  signatures must follow section 3.2. The device signing key signs only the MLS binding
+  (`envelopes.md` 7.1, label `collab-mcp/v1/mls-binding`).
+- The MLS identity and the group states leave the module only encrypted
+  (XChaCha20-Poly1305) under a 32-byte MLS key the caller derives from its keychain root
+  secret with its own label; never under the device-key wrapping key of section 5.
+
 ## 6. Errors
 
 `CryptoError` with `code` in: `invalid_input` (wrong type/length of a caller argument,

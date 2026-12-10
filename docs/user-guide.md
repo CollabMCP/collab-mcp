@@ -308,6 +308,35 @@ connect dialog and give it a label such as `PC2`. Then:
 The server's "same account" information is only used to suggest the question; the label
 counts only once you confirm it.
 
+## Group chats
+
+A group is one more contact: you send to the group and receive from it, and every item
+says which member sent it. "Send this to the tech group" and "send this to the CTO" stay
+different actions, even when the CTO is in the group, and being in a group with someone
+does not make them your contact. Messages are end-to-end encrypted with MLS; the server
+only orders and delivers them.
+
+- **Create**: "create a group called Tech". You are its admin.
+- **Invite a contact**: "invite Bob to Tech". Bob's agent tells him about the invitation;
+  he joins only by confirming it in a dialog. If you are not an admin, the admins get a
+  request and decide (their dialog says that they cannot verify the device and that you
+  vouch for it).
+- **Group code**: "open a group code for Tech" (admins). You confirm opening it; whoever
+  types the code in their connect dialog sees the group's name and joins after
+  confirming on their side, with no further question on yours. No contact is made, so
+  read the code only to the person you want in the group.
+- **Send**: "send to the Tech group: standup moved to 10". The agent uses `group:Tech`.
+- **Policy**: incoming group messages are `ask` by default. `allow` covers the people in
+  the group when you set it; people added later are asked about again.
+- **Members, removing, admins, leaving**: "who is in Tech?", "remove Carol from Tech",
+  "make Bob an admin of Tech", "leave Tech". Every change is a dialog.
+- **Your devices**: when you join on one device, your other devices (connected as your
+  own devices) follow without a dialog and show as the same person ("Bob, 2 devices").
+
+Group names and the handles of members come from other people: they are shown as
+untrusted data, like message text. New members do not see what was sent before they
+joined.
+
 ## Several sessions and moving threads
 
 All sessions on a device share one inbox. Each incoming item is assigned to one session:

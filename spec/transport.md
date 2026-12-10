@@ -287,6 +287,47 @@ Each authenticated connection has its own delivery window:
   sender may retry once the recipient has drained its queue. A resend of an item that is
   already stored is still answered idempotently.
 
+### 5.5 Group frames
+
+Group chats (`groups.md`) add frames for the relay's MLS delivery service. Schemas:
+`packages/protocol/src/group-frames.ts`.
+
+| Frame (device -> relay) | Fields                                                    | Relay                                                                       |
+| ----------------------- | --------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `group_create`          | groupId, groupInfo (epoch 0, the creator alone), ref      | starts the group's public state and roster                                  |
+| `group_commit`          | groupId, epoch, commit, groupInfo, welcome?, ref          | checks the commit (rules, epoch), stores it for every roster device         |
+| `group_proposal`        | groupId, epoch, proposal (a SelfRemove), ref              | checks and keeps it; stops delivering to the leaving device                 |
+| `group_send`            | groupId, epoch, itemId, message (MLS PrivateMessage), ref | one copy per other roster device; a resend of the itemId is stored once     |
+| `group_commit_failed`   | groupId, epoch                                            | tells the admins; repeated reports block the committer's commits; no answer |
+
+The relay answers `group_accepted` (ref, groupId, the epoch afterwards) or an `error`
+frame with the ref: `conflict` (stale epoch: the client processes the winning commit
+and retries), `forbidden` (the membership rules), `not_found` (unknown group, or the
+sender is not in the roster), `rate_limited`, `payload_too_large`.
+
+A resync is a `group_commit` (an external commit) without a Welcome. A `group_send` on an
+epoch more than 2 behind the group's is refused with `conflict` (the client re-encrypts).
+Group items are queue items: they count against the delivery window (5.3) and are acked
+with the transport `ack` frame (`from`: the item's sender).
+
+`group_item` (relay -> device) carries one stored item: groupId, a server item id,
+kind (`commit`, `welcome`, `proposal`, `message`, `gap`, `commit_failed`), epoch, the
+uploading device, its time, and the MLS bytes (none for `gap` and `commit_failed`). Items
+of a group are delivered in order, commits before the application messages of their
+epoch, and stay stored until the device acks them.
+
+Quotas: unlike `send` (5.4: refused when over quota), `group_send` is stored per
+recipient: a recipient whose queue is full, or whose share for this sender is used up,
+misses the item and later gets a `gap` item with the count. Rate limits count every
+copy. Commits, proposals and Welcome messages are never refused for a full queue, so a
+full queue never desynchronizes a device; they are limited by a per-device handshake
+rate instead (`groups.md`, "Handshake rate").
+
+Group HTTP endpoints (device-authenticated, members of the group only; 404 otherwise):
+`GET /v1/groups/:id/info` (the latest GroupInfo, for resyncs) and
+`GET /v1/groups/:id/devices` (the roster with the attested handle and revocation state
+of each device; a label source only, never the basis for accepting a leaf).
+
 ## 6. HTTP API
 
 JSON bodies. Byte strings are unpadded base64url (32-byte keys: 43 characters, 64-byte

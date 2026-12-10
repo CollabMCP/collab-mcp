@@ -359,6 +359,7 @@ function failure(r: ConnectResult) {
 
 function success(r: ConnectResult) {
 	if (!r.ok) throw new Error(`expected success, got ${r.reason}`);
+	if (r.group !== undefined) throw new Error("expected a contact, got a group");
 	return r;
 }
 

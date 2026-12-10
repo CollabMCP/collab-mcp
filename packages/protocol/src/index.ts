@@ -5,6 +5,7 @@ export * from "./connect.ts";
 export * from "./delivery.ts";
 export * from "./envelope.ts";
 export * from "./errors.ts";
+export * from "./group-frames.ts";
 export * from "./hints.ts";
 export * from "./ids.ts";
 export * from "./payloads.ts";

@@ -25,7 +25,11 @@ import {
 	type HookInput,
 	type HookResult,
 } from "@collabmcp/cli";
-import { readReportStyle } from "@collabmcp/client-core";
+import {
+	groupNameOf,
+	pendingGroupDecisions,
+	readReportStyle,
+} from "@collabmcp/client-core";
 import { noteExposure } from "../mcp/format.ts";
 import { type ResolveOptions, resolveHookInstance } from "./instance.ts";
 import { claimNewItems, newItemsFor, pauseOf } from "./pending.ts";
@@ -250,6 +254,7 @@ export function createHookHandlers(options: HookHandlerOptions): HookHandlers {
 				tail: nextStepsText(mine, { style: readReportStyle(view.store.db) }),
 				items: mine,
 				contacts: view.contacts,
+				groupName: (id) => groupNameOf(view.store.db, id),
 				budget: budgetOf(ctx),
 			});
 			noteExposure(view.dispatcher, instanceId, context);
@@ -284,18 +289,62 @@ export function createHookHandlers(options: HookHandlerOptions): HookHandlers {
 					: r;
 			const notice = pauseNotice(view, instanceId);
 			if (notice !== undefined) return withOnce(notice);
+			const decisions = groupDecisionNotice(view, instanceId);
+			const withDecisions = (r: HookResult): HookResult =>
+				decisions
+					? withOnce({
+							...r,
+							context: r.context ? `${r.context}\n${decisions}` : decisions,
+						})
+					: withOnce(r);
 			const fresh = takeNew(view, instanceId, "user-prompt-submit", ctx);
-			if (fresh.length === 0) return withOnce({});
+			if (fresh.length === 0) return withDecisions({});
 			const context = renderSummary({
 				head: `collab: new for this session: you have ${youHaveText(countItems(fresh))}.`,
 				tail: nextStepsText(fresh, { style: readReportStyle(view.store.db) }),
 				items: fresh,
 				contacts: view.contacts,
+				groupName: (id) => groupNameOf(view.store.db, id),
 				budget: budgetOf(ctx),
 			});
 			noteExposure(view.dispatcher, instanceId, context);
-			return withOnce(context ? { context } : {});
+			return withDecisions(context ? { context } : {});
 		});
+
+	/**
+	 * Group invitations and add requests that wait for the user, told once per
+	 * session each. Counts and our own words only (names stay in the tool).
+	 */
+	function groupDecisionNotice(
+		view: DeviceView,
+		instanceId: string,
+	): string | undefined {
+		try {
+			const { invites, requests } = pendingGroupDecisions(view.store.db);
+			const keys = [
+				...invites.map(
+					(i) => `group-invite:${i.groupId}:${i.inviterDevice}:${i.itemId}`,
+				),
+				...requests.map((r) => `group-request:${r.groupId}:${r.requestId}`),
+			];
+			if (keys.length === 0) return undefined;
+			const claimed = claimKeys(view.stateDir, instanceId, keys, now());
+			if (claimed.length === 0) return undefined;
+			const nInvites = claimed.filter((k) =>
+				k.startsWith("group-invite:"),
+			).length;
+			const nRequests = claimed.length - nInvites;
+			const parts = [
+				nInvites > 0 ? `${nInvites} group invitation(s)` : "",
+				nRequests > 0
+					? `${nRequests} request(s) to add someone to a group you administer`
+					: "",
+			].filter((p) => p !== "");
+			return `collab: ${parts.join(" and ")} wait for the user's decision. Tell the user (groups action list or show); only the user decides, in the dialog of groups action accept/decline or approve/reject.`;
+		} catch {
+			return undefined;
+		}
+	}
 
 	/**
 	 * The harness's one-time line for the user (promptNotice), the first

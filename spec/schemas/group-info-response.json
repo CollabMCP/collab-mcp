@@ -1,0 +1,29 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "urn:collab-mcp:schema:v1:group-info-response",
+	"title": "group-info-response",
+	"type": "object",
+	"properties": {
+		"groupId": {
+			"type": "string",
+			"pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+		},
+		"epoch": {
+			"type": "integer",
+			"minimum": 0,
+			"maximum": 9007199254740991
+		},
+		"groupInfo": {
+			"type": "string",
+			"minLength": 1,
+			"maxLength": 349526,
+			"pattern": "^[A-Za-z0-9_-]+$"
+		}
+	},
+	"required": [
+		"groupId",
+		"epoch",
+		"groupInfo"
+	],
+	"additionalProperties": false
+}

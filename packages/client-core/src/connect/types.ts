@@ -99,6 +99,21 @@ export type ConnectResult =
 			serverHost: string;
 			/** Things that did not work out after the keys were pinned (invalid names, a label that could not be saved). */
 			warnings: string[];
+			group?: undefined;
+	  }
+	/**
+	 * A group connect window (spec/connect.md section 8): no contact is made.
+	 * The owner added the device (see `warnings`); the typer joins when the
+	 * Welcome arrives.
+	 */
+	| {
+			ok: true;
+			role: ConnectRole;
+			group: { groupId: string; name: string };
+			peer: VerifiedPeer;
+			serverHost: string;
+			warnings: string[];
+			contact?: undefined;
 	  }
 	| {
 			ok: false;

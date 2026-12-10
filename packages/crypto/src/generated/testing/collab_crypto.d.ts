@@ -77,6 +77,218 @@ export class DeviceKeysHandle {
 }
 
 /**
+ * A verified binding.
+ */
+export class MlsBinding {
+    private constructor();
+    free(): void;
+    [Symbol.dispose](): void;
+    /**
+     * Creation time (Unix ms).
+     */
+    readonly createdMs: number;
+    /**
+     * Device id.
+     */
+    readonly deviceId: string;
+    /**
+     * Device encryption key.
+     */
+    readonly encryptionPublicKey: Uint8Array;
+    /**
+     * MLS signature key.
+     */
+    readonly mlsSignaturePublicKey: Uint8Array;
+    /**
+     * Device signing key.
+     */
+    readonly signingPublicKey: Uint8Array;
+}
+
+/**
+ * The output of a commit or a resync.
+ */
+export class MlsCommit {
+    private constructor();
+    free(): void;
+    [Symbol.dispose](): void;
+    /**
+     * Device ids added.
+     */
+    readonly added: string[];
+    /**
+     * The commit.
+     */
+    readonly commit: Uint8Array;
+    /**
+     * The GroupInfo of the new epoch.
+     */
+    readonly groupInfo: Uint8Array;
+    /**
+     * The new state.
+     */
+    readonly state: Uint8Array;
+    /**
+     * The Welcome, if devices were added.
+     */
+    readonly welcome: Uint8Array | undefined;
+}
+
+/**
+ * The device's MLS identity (signature key and binding). Opaque; freed by `free()`.
+ */
+export class MlsIdentityHandle {
+    private constructor();
+    free(): void;
+    [Symbol.dispose](): void;
+    /**
+     * The signed binding.
+     */
+    binding(): Uint8Array;
+    /**
+     * The device id.
+     */
+    deviceId(): string;
+}
+
+/**
+ * What an incoming message was.
+ */
+export class MlsIncoming {
+    private constructor();
+    free(): void;
+    [Symbol.dispose](): void;
+    /**
+     * Devices added (commit).
+     */
+    readonly added: string[];
+    /**
+     * Admin devices after the commit, when it changed them (commit).
+     */
+    readonly admins: string[] | undefined;
+    /**
+     * Committing device (commit).
+     */
+    readonly committer: string | undefined;
+    /**
+     * Sender device id (application).
+     */
+    readonly deviceId: string;
+    /**
+     * New epoch (commit).
+     */
+    readonly epoch: number;
+    /**
+     * `application`, `commit` or `proposal`.
+     */
+    readonly kind: string;
+    /**
+     * Sender person id (application); undefined for a device no longer in the group.
+     */
+    readonly personId: Uint8Array | undefined;
+    /**
+     * Plaintext (application).
+     */
+    readonly plaintext: Uint8Array;
+    /**
+     * Whether this device was removed (commit).
+     */
+    readonly removedSelf: boolean;
+    /**
+     * Devices removed (commit).
+     */
+    readonly removed: string[];
+    /**
+     * Sender leaf (application).
+     */
+    readonly sender: number;
+    /**
+     * The new state.
+     */
+    readonly state: Uint8Array;
+}
+
+/**
+ * A key package and its pending-join state.
+ */
+export class MlsKeyPackage {
+    private constructor();
+    free(): void;
+    [Symbol.dispose](): void;
+    /**
+     * The key package (`MlsMessage`).
+     */
+    readonly keyPackage: Uint8Array;
+    /**
+     * The pending-join state.
+     */
+    readonly pending: Uint8Array;
+}
+
+/**
+ * The relay's public state of a group.
+ */
+export class MlsPublic {
+    private constructor();
+    free(): void;
+    [Symbol.dispose](): void;
+    /**
+     * Device ids in the roster.
+     */
+    readonly devices: string[];
+    /**
+     * The epoch.
+     */
+    readonly epoch: number;
+    /**
+     * Devices added as own devices of their person (a commit).
+     */
+    readonly ownAdds: string[];
+    /**
+     * The committing device (a commit).
+     */
+    readonly sender: string | undefined;
+    /**
+     * The public state.
+     */
+    readonly state: Uint8Array;
+}
+
+/**
+ * Relay: a stored self-removal proposal and its proposing device.
+ */
+export class MlsPublicProposal {
+    private constructor();
+    free(): void;
+    [Symbol.dispose](): void;
+    /**
+     * The proposing device.
+     */
+    readonly sender: string;
+    /**
+     * The new public state.
+     */
+    readonly state: Uint8Array;
+}
+
+/**
+ * A new state with a message.
+ */
+export class MlsStateMessage {
+    private constructor();
+    free(): void;
+    [Symbol.dispose](): void;
+    /**
+     * The message.
+     */
+    readonly message: Uint8Array;
+    /**
+     * The new state.
+     */
+    readonly state: Uint8Array;
+}
+
+/**
  * See [`crate::pake::connect_secret_to_password`].
  */
 export function connectSecretToPassword(digits: string): Uint8Array;
@@ -105,6 +317,117 @@ export function deviceIdFromSigningKey(signing_public_key: Uint8Array | number[]
  * See [`crate::generate_device_keys`].
  */
 export function generateDeviceKeys(): DeviceKeysHandle;
+
+/**
+ * Drops the pending commit.
+ */
+export function mlsClearPending(state: Uint8Array | number[], mls_key: Uint8Array | number[], group_id: Uint8Array | number[]): Uint8Array;
+
+/**
+ * Builds and checks a commit (pending until merged).
+ */
+export function mlsCommit(state: Uint8Array | number[], identity: MlsIdentityHandle, mls_key: Uint8Array | number[], group_id: Uint8Array | number[], adds: Uint8Array | number[], removes: Uint32Array | number[], admins: string[] | null | undefined, revoked: string[]): MlsCommit;
+
+/**
+ * Creates a group; returns its state.
+ */
+export function mlsCreateGroup(identity: MlsIdentityHandle, mls_key: Uint8Array | number[], group_id: Uint8Array | number[], person: Uint8Array | number[]): Uint8Array;
+
+/**
+ * A fresh key package for one join.
+ */
+export function mlsCreateKeyPackage(identity: MlsIdentityHandle, mls_key: Uint8Array | number[], pending_id: Uint8Array | number[], person: Uint8Array | number[], added_by: string): MlsKeyPackage;
+
+/**
+ * Encrypts an application message.
+ */
+export function mlsEncrypt(state: Uint8Array | number[], identity: MlsIdentityHandle, mls_key: Uint8Array | number[], group_id: Uint8Array | number[], plaintext: Uint8Array | number[]): MlsStateMessage;
+
+/**
+ * The GroupInfo of the current epoch.
+ */
+export function mlsGroupInfo(state: Uint8Array | number[], identity: MlsIdentityHandle, mls_key: Uint8Array | number[], group_id: Uint8Array | number[]): Uint8Array;
+
+/**
+ * A new MLS identity of `keys`.
+ */
+export function mlsIdentityGenerate(keys: DeviceKeysHandle, created_ms: number): MlsIdentityHandle;
+
+/**
+ * Decrypts an identity of `keys`.
+ */
+export function mlsIdentityUnwrap(blob: Uint8Array | number[], mls_key: Uint8Array | number[], keys: DeviceKeysHandle): MlsIdentityHandle;
+
+/**
+ * Encrypts an identity under the MLS key.
+ */
+export function mlsIdentityWrap(identity: MlsIdentityHandle, mls_key: Uint8Array | number[]): Uint8Array;
+
+/**
+ * Relay-independent check of a key package: `[deviceId, personIdHex, addedBy]`.
+ */
+export function mlsInspectKeyPackage(key_package: Uint8Array | number[]): string[];
+
+/**
+ * Joins from a Welcome.
+ */
+export function mlsJoinFromWelcome(pending: Uint8Array | number[], mls_key: Uint8Array | number[], pending_id: Uint8Array | number[], welcome: Uint8Array | number[], group_id: Uint8Array | number[], inviter: string): Uint8Array;
+
+/**
+ * The MLS key derived from the keychain root secret.
+ */
+export function mlsKeyFromRoot(root: Uint8Array | number[]): Uint8Array;
+
+/**
+ * The members as JSON: `{"epoch": n, "members": [{"index", "deviceId", "personId"
+ * (hex), "addedBy", "admin"}]}`. Values are ids and hex only.
+ */
+export function mlsMembers(state: Uint8Array | number[], mls_key: Uint8Array | number[], group_id: Uint8Array | number[]): string;
+
+/**
+ * Merges the pending commit.
+ */
+export function mlsMergePending(state: Uint8Array | number[], mls_key: Uint8Array | number[], group_id: Uint8Array | number[]): Uint8Array;
+
+/**
+ * Processes an incoming message.
+ */
+export function mlsProcess(state: Uint8Array | number[], mls_key: Uint8Array | number[], group_id: Uint8Array | number[], message: Uint8Array | number[], revoked: string[]): MlsIncoming;
+
+/**
+ * Relay: checks a GroupInfo against the public state.
+ */
+export function mlsPublicCheckGroupInfo(state: Uint8Array | number[], group_id: Uint8Array | number[], group_info: Uint8Array | number[]): void;
+
+/**
+ * Relay: checks and applies a commit.
+ */
+export function mlsPublicCommit(state: Uint8Array | number[], group_id: Uint8Array | number[], commit: Uint8Array | number[], revoked: string[]): MlsPublic;
+
+/**
+ * Relay: starts tracking a group from its creator's GroupInfo.
+ */
+export function mlsPublicCreate(group_id: Uint8Array | number[], group_info: Uint8Array | number[]): MlsPublic;
+
+/**
+ * Relay: stores a self-removal proposal.
+ */
+export function mlsPublicProposal(state: Uint8Array | number[], group_id: Uint8Array | number[], proposal: Uint8Array | number[]): MlsPublicProposal;
+
+/**
+ * Resyncs from a GroupInfo (the returned state has the commit merged).
+ */
+export function mlsResync(identity: MlsIdentityHandle, mls_key: Uint8Array | number[], group_id: Uint8Array | number[], group_info: Uint8Array | number[], person: Uint8Array | number[], added_by: string, min_epoch: number): MlsCommit;
+
+/**
+ * Proposes to leave.
+ */
+export function mlsSelfRemove(state: Uint8Array | number[], identity: MlsIdentityHandle, mls_key: Uint8Array | number[], group_id: Uint8Array | number[]): MlsStateMessage;
+
+/**
+ * Verifies a binding; `undefined` when invalid.
+ */
+export function mlsVerifyBinding(signed: Uint8Array | number[]): MlsBinding | undefined;
 
 /**
  * See [`crate::open`].
@@ -181,6 +504,14 @@ export interface InitOutput {
     readonly __wbg_cpaceinitiatorhandle_free: (a: number, b: number) => void;
     readonly __wbg_cpaceresponderhandle_free: (a: number, b: number) => void;
     readonly __wbg_devicekeyshandle_free: (a: number, b: number) => void;
+    readonly __wbg_mlsbinding_free: (a: number, b: number) => void;
+    readonly __wbg_mlscommit_free: (a: number, b: number) => void;
+    readonly __wbg_mlsidentityhandle_free: (a: number, b: number) => void;
+    readonly __wbg_mlsincoming_free: (a: number, b: number) => void;
+    readonly __wbg_mlskeypackage_free: (a: number, b: number) => void;
+    readonly __wbg_mlspublic_free: (a: number, b: number) => void;
+    readonly __wbg_mlspublicproposal_free: (a: number, b: number) => void;
+    readonly __wbg_mlsstatemessage_free: (a: number, b: number) => void;
     readonly connectSecretToPassword: (a: number, b: number) => [number, number, number, number];
     readonly constantTimeEqual: (a: number, b: number, c: number, d: number) => number;
     readonly cpaceInitiator: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => [number, number, number];
@@ -198,6 +529,63 @@ export interface InitOutput {
     readonly devicekeyshandle_encryptionPublicKey: (a: number) => [number, number];
     readonly devicekeyshandle_signingPublicKey: (a: number) => [number, number];
     readonly generateDeviceKeys: () => number;
+    readonly mlsClearPending: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
+    readonly mlsCommit: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number, m: number, n: number, o: number) => [number, number, number];
+    readonly mlsCreateGroup: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => [number, number, number, number];
+    readonly mlsCreateKeyPackage: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => [number, number, number];
+    readonly mlsEncrypt: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => [number, number, number];
+    readonly mlsGroupInfo: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => [number, number, number, number];
+    readonly mlsIdentityGenerate: (a: number, b: number) => [number, number, number];
+    readonly mlsIdentityUnwrap: (a: number, b: number, c: number, d: number, e: number) => [number, number, number];
+    readonly mlsIdentityWrap: (a: number, b: number, c: number) => [number, number, number, number];
+    readonly mlsInspectKeyPackage: (a: number, b: number) => [number, number, number, number];
+    readonly mlsJoinFromWelcome: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number) => [number, number, number, number];
+    readonly mlsKeyFromRoot: (a: number, b: number) => [number, number, number, number];
+    readonly mlsMembers: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
+    readonly mlsMergePending: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
+    readonly mlsProcess: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number) => [number, number, number];
+    readonly mlsPublicCheckGroupInfo: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number];
+    readonly mlsPublicCommit: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => [number, number, number];
+    readonly mlsPublicCreate: (a: number, b: number, c: number, d: number) => [number, number, number];
+    readonly mlsPublicProposal: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number];
+    readonly mlsResync: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number) => [number, number, number];
+    readonly mlsSelfRemove: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => [number, number, number];
+    readonly mlsVerifyBinding: (a: number, b: number) => number;
+    readonly mlsbinding_createdMs: (a: number) => number;
+    readonly mlsbinding_deviceId: (a: number) => [number, number];
+    readonly mlsbinding_encryptionPublicKey: (a: number) => [number, number];
+    readonly mlsbinding_mlsSignaturePublicKey: (a: number) => [number, number];
+    readonly mlsbinding_signingPublicKey: (a: number) => [number, number];
+    readonly mlscommit_added: (a: number) => [number, number];
+    readonly mlscommit_commit: (a: number) => [number, number];
+    readonly mlscommit_groupInfo: (a: number) => [number, number];
+    readonly mlscommit_state: (a: number) => [number, number];
+    readonly mlscommit_welcome: (a: number) => [number, number];
+    readonly mlsidentityhandle_binding: (a: number) => [number, number];
+    readonly mlsidentityhandle_deviceId: (a: number) => [number, number];
+    readonly mlsincoming_added: (a: number) => [number, number];
+    readonly mlsincoming_admins: (a: number) => [number, number];
+    readonly mlsincoming_committer: (a: number) => [number, number];
+    readonly mlsincoming_deviceId: (a: number) => [number, number];
+    readonly mlsincoming_epoch: (a: number) => number;
+    readonly mlsincoming_kind: (a: number) => [number, number];
+    readonly mlsincoming_personId: (a: number) => [number, number];
+    readonly mlsincoming_plaintext: (a: number) => [number, number];
+    readonly mlsincoming_removed: (a: number) => [number, number];
+    readonly mlsincoming_removedSelf: (a: number) => number;
+    readonly mlsincoming_sender: (a: number) => number;
+    readonly mlsincoming_state: (a: number) => [number, number];
+    readonly mlskeypackage_keyPackage: (a: number) => [number, number];
+    readonly mlskeypackage_pending: (a: number) => [number, number];
+    readonly mlspublic_devices: (a: number) => [number, number];
+    readonly mlspublic_epoch: (a: number) => number;
+    readonly mlspublic_ownAdds: (a: number) => [number, number];
+    readonly mlspublic_sender: (a: number) => [number, number];
+    readonly mlspublic_state: (a: number) => [number, number];
+    readonly mlspublicproposal_sender: (a: number) => [number, number];
+    readonly mlspublicproposal_state: (a: number) => [number, number];
+    readonly mlsstatemessage_message: (a: number) => [number, number];
+    readonly mlsstatemessage_state: (a: number) => [number, number];
     readonly open: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => [number, number, number, number];
     readonly randomBytes: (a: number) => [number, number, number, number];
     readonly seal: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => [number, number, number, number];
@@ -211,13 +599,14 @@ export interface InitOutput {
     readonly unwrapDeviceKeys: (a: number, b: number, c: number, d: number) => [number, number, number];
     readonly verify: (a: number, b: number, c: number, d: number, e: number, f: number) => number;
     readonly wrapDeviceKeys: (a: number, b: number, c: number) => [number, number, number, number];
-    readonly __wbindgen_exn_store: (a: number) => void;
-    readonly __externref_table_alloc: () => number;
-    readonly __wbindgen_externrefs: WebAssembly.Table;
     readonly __wbindgen_malloc: (a: number, b: number) => number;
     readonly __wbindgen_realloc: (a: number, b: number, c: number, d: number) => number;
     readonly __wbindgen_free: (a: number, b: number, c: number) => void;
+    readonly __wbindgen_exn_store: (a: number) => void;
+    readonly __externref_table_alloc: () => number;
+    readonly __wbindgen_externrefs: WebAssembly.Table;
     readonly __externref_table_dealloc: (a: number) => void;
+    readonly __externref_drop_slice: (a: number, b: number) => void;
     readonly __wbindgen_start: () => void;
 }
 

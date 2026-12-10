@@ -34,26 +34,31 @@ pub const HPKE_ENC_LENGTH: usize = 32;
 /// AEAD tag length; a ciphertext is plaintext length + 16.
 pub const HPKE_TAG_LENGTH: usize = 16;
 
-const N_SECRET: usize = 32; // DHKEM(X25519, HKDF-SHA256) Nsecret
-const N_K: usize = 32; // ChaCha20Poly1305 Nk
-const N_N: usize = 12; // ChaCha20Poly1305 Nn
-const N_H: usize = 32; // HKDF-SHA256 Nh
+pub(crate) const N_SECRET: usize = 32; // DHKEM(X25519, HKDF-SHA256) Nsecret
+pub(crate) const N_K: usize = 32; // ChaCha20Poly1305 Nk
+pub(crate) const N_N: usize = 12; // ChaCha20Poly1305 Nn
+pub(crate) const N_H: usize = 32; // HKDF-SHA256 Nh
 
 const HPKE_V1: &[u8] = b"HPKE-v1";
 /// RFC 9180 4.1: `suite_id = "KEM" || I2OSP(kem_id, 2)`.
-const KEM_SUITE_ID: &[u8] = b"KEM\x00\x20";
+pub(crate) const KEM_SUITE_ID: &[u8] = b"KEM\x00\x20";
 /// RFC 9180 5.1: `suite_id = "HPKE" || I2OSP(kem_id, 2) || I2OSP(kdf_id, 2) || I2OSP(aead_id, 2)`.
-const HPKE_SUITE_ID: &[u8] = b"HPKE\x00\x20\x00\x01\x00\x03";
+pub(crate) const HPKE_SUITE_ID: &[u8] = b"HPKE\x00\x20\x00\x01\x00\x03";
 
-type Secret<const N: usize> = Zeroizing<[u8; N]>;
+pub(crate) type Secret<const N: usize> = Zeroizing<[u8; N]>;
 
 /// Marker for an internal failure; mapped to `seal_failed` or `open_failed` by the caller
 /// so that nothing but the code leaves the module.
-struct Failed;
+pub(crate) struct Failed;
 
 /// RFC 9180 4: `LabeledExtract(salt, label, ikm)`. The labeled ikm is fed to HMAC in
 /// pieces, so the secret `ikm` is never copied into a temporary buffer.
-fn labeled_extract(suite_id: &[u8], salt: &[u8], label: &[u8], ikm: &[u8]) -> Secret<N_H> {
+pub(crate) fn labeled_extract(
+    suite_id: &[u8],
+    salt: &[u8],
+    label: &[u8],
+    ikm: &[u8],
+) -> Secret<N_H> {
     let mut extract = HkdfExtract::<Sha256>::new(Some(salt));
     extract.input_ikm(HPKE_V1);
     extract.input_ikm(suite_id);
@@ -67,7 +72,7 @@ fn labeled_extract(suite_id: &[u8], salt: &[u8], label: &[u8], ikm: &[u8]) -> Se
 }
 
 /// RFC 9180 4: `LabeledExpand(prk, label, info, L)`.
-fn labeled_expand<const L: usize>(
+pub(crate) fn labeled_expand<const L: usize>(
     suite_id: &[u8],
     prk: &[u8; N_H],
     label: &[u8],
@@ -84,11 +89,34 @@ fn labeled_expand<const L: usize>(
     out
 }
 
+/// RFC 9180 4: `LabeledExpand(prk, label, info, L)` for a length known only at run time
+/// (the HPKE exporter). `Err` when `L` exceeds the HKDF limit or two bytes.
+pub(crate) fn labeled_expand_vec(
+    suite_id: &[u8],
+    prk: &[u8; N_H],
+    label: &[u8],
+    info: &[u8],
+    length: usize,
+) -> Result<Zeroizing<Vec<u8>>, Failed> {
+    let l = u16::try_from(length).map_err(|_| Failed)?;
+    let hkdf = Hkdf::<Sha256>::from_prk(prk).map_err(|_| Failed)?;
+    let mut out = Zeroizing::new(vec![0u8; length]);
+    hkdf.expand_multi_info(
+        &[&l.to_be_bytes(), HPKE_V1, suite_id, label, info],
+        &mut out[..],
+    )
+    .map_err(|_| Failed)?;
+    Ok(out)
+}
+
 /// X25519 DH. As RFC 9180 7.1.4 requires, fails on an all-zero output; that is exactly the
 /// case of a low-order public value (u = 0, 1, p - 1, the two order-8 points and their
 /// non-canonical encodings), because the clamped scalar is a multiple of the cofactor.
 /// The check is constant time.
-fn dh(secret_key: &[u8; KEY_LENGTH], public_key: &[u8; KEY_LENGTH]) -> Result<Secret<32>, Failed> {
+pub(crate) fn dh(
+    secret_key: &[u8; KEY_LENGTH],
+    public_key: &[u8; KEY_LENGTH],
+) -> Result<Secret<32>, Failed> {
     let out = Zeroizing::new(x25519(*secret_key, *public_key));
     if bool::from(out.ct_eq(&[0u8; 32])) {
         return Err(Failed);
@@ -140,9 +168,8 @@ fn key_schedule_auth(shared_secret: &[u8; N_SECRET], info: &[u8]) -> (Secret<N_K
 }
 
 /// RFC 9180 7.1.3 `DeriveKeyPair(ikm)` for DHKEM(X25519, HKDF-SHA256), returning only the
-/// secret key. Used to reproduce test vectors (fixed ephemeral input keying material);
-/// never on a production path.
-#[cfg(any(test, feature = "unsafe-testing"))]
+/// secret key. Used by MLS (`DeriveKeyPair` of HPKE keys from secrets) and to reproduce
+/// test vectors.
 pub(crate) fn derive_x25519_secret(ikm: &[u8]) -> Secret<KEY_LENGTH> {
     let dkp_prk = labeled_extract(KEM_SUITE_ID, b"", b"dkp_prk", ikm);
     labeled_expand(KEM_SUITE_ID, &dkp_prk, b"sk", b"")

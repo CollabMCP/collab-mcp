@@ -130,7 +130,7 @@ A CBOR map with text keys. Encoded order (deterministic): `v`, `to`, `from`, `ki
 | `to`            | text | yes       | recipient device ID                                                                                        |
 | `itemId`        | text | yes       | item ID, canonical lowercase UUIDv7, chosen by the sender                                                  |
 | `createdMs`     | uint | yes       | sender's creation time, Unix ms, 0..2^48-1                                                                 |
-| `kind`          | text | yes       | server kind: `message`, `task_event`, `result` or `signal`                                                 |
+| `kind`          | text | yes       | server kind: `message` (also `group_invite`, `group_join`), `task_event`, `result` or `signal`             |
 | `deliveryClass` | text | yes       | `durable` or `live_only` (all kinds)                                                                       |
 | `taskId`        | text | see rules | task ID (UUIDv7) of task items                                                                             |
 | `deadlines`     | map  | see rules | `{ claimMs?, approvalMs?, overallMs? }`, uints 1..604800000 (7 days), `TaskDeadlines` schema; may be empty |
@@ -231,6 +231,7 @@ this table. Rules:
 | `collab-mcp/v1/connect-challenge`   | `[label, serverId, nonce, deviceId, instanceId]`                                                         | `transport.md` section 3   |
 | `collab-mcp/v1/device-registration` | `[label, serverId, accountId, deviceId, encryptionPublicKey, displayName, supportedVersions, timestamp]` | `transport.md` section 6.1 |
 | `collab-mcp/v1/device-request`      | `[label, serverId, METHOD, path, timestamp, deviceId]`                                                   | `transport.md` section 6.2 |
+| `collab-mcp/v1/mls-binding`         | `[label, deviceId, signingPublicKey, encryptionPublicKey, mlsSignaturePublicKey, createdMs]`             | `groups.md`                |
 
 The labels are distinct CBOR text strings, so no two structures can share a signature
 input. `collab-mcp/v1/device-id` (`crypto.md` section 2) is a hash prefix, not a signing
