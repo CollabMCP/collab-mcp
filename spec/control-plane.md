@@ -190,6 +190,7 @@ are always rejected. Claims:
 | `exp`    | number | expiry (seconds); `exp - iat` must be > 0 and <= 86400                              |
 | `jti`    | string | unique token id, 1-128 characters                                                   |
 | `ent`    | object | entitlements (first four fields required, `null` = unlimited)                       |
+| `grp`    | object | optional: group limits outside `ent` (below)                                        |
 
 An issuer trusted by several relays (staging and production, two regions) gives each
 relay its own audience so a token for one relay is not accepted by another.
@@ -210,13 +211,21 @@ Entitlements (`ent`):
 | `maxGroupMembers`             | int >= 1, null | optional: people per group owned by the account (absent: 25)                                           |
 | `maxGroupDevices`             | int >= 1, null | optional: devices per group owned by the account (absent: 50)                                          |
 
+Group limits (`grp`, optional): an object with only the four group fields above
+(`maxCreatedGroups`, `maxGroups`, `maxGroupMembers`, `maxGroupDevices`), same types and
+bounds, each optional. The server merges them into the entitlements; a field also set in
+`ent` (including `null`) wins. A control plane that also serves relays from before group
+chats sends the group limits here: those relays parse `ent` strictly but ignore claims
+they do not know. Any other field, or a value out of bounds, makes the token `invalid`.
+
 The compact token is at most 3584 characters: it must fit the 4 KiB pre-auth `hello`
 frame (`transport.md` section 2). Recommended lifetime: 15 minutes (built-in default). Plan changes take effect at the
 next refresh; immediate effects use the admin API.
 
 Server verification (fail closed): signature with a key from the issuer's JWKS using
 an allowed algorithm, `typ`, `iss`, `aud`, `exp`/`iat` with 60 s clock skew tolerance,
-`iat` not in the future (beyond the skew), required claims, entitlements schema,
+`iat` not in the future (beyond the skew), required claims, entitlements schema, `grp`
+schema when present,
 maximum lifetime; then the account must not be suspended or deleted. Results: valid,
 `invalid` (malformed, bad signature, unknown key, wrong algorithm or `typ`, wrong
 issuer or audience, bad claims, suspended or deleted account), `expired`,
